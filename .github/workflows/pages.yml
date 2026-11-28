@@ -27,8 +27,9 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p _site
-          cp play/index.html _site/index.html
-          cp privacy.html terms.html _site/
+          cp *.html site.css favicon.png robots.txt sitemap.xml _site/
+          cp -r img play game-data _site/
+          cp -r game-data _site/play/
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -4,7 +4,7 @@
 
 A 3D school-hallway endless runner. Dodge crowds, teachers and bosses on the way to class. It runs in any modern browser on phone or computer. Swipe on a phone, or use the arrow keys / WASD on a computer (Q push, E heel wheels, X combo finisher, P pause, R restart, M menu, L leaderboard, O modes, U duel a friend, 1-4 difficulty, N music, V sound effects).
 
-- `play/index.html` is the whole game in one self-contained file (three.js, models, sounds and fonts embedded). It works offline once loaded, and you can also just download it and open it.
+- `play/index.html` is the game code. The big files live in `game-data/` at the root: `assets-<hash>.js` (runners, pets, animations, voice lines) and `music/*.mp3` (each track loads only when it plays). The game asks for them relative to `/play/`, and `_redirects` serves `/play/game-data/*` from `/game-data/*`. Their names change whenever their contents change, so browsers can keep them cached for a year (see `_headers`). Rebuild it from the source repo with `python3 tools/web_build_split.py <dir>` and copy the result to `play/index.html`, keeping its `/play/` title, description and canonical tags.
 - `index.html` and the other `.html` pages at the root are the website: home page, guides (how to play, obstacles, power-ups, campaign, modes, tips), updates, FAQ, parents & teachers, about, contact, privacy and terms. They share `site.css`, the pictures in `img/`, and the same header and footer.
 - `privacy.html` is the privacy policy (also used by the Google Play listing).
 - `sitemap.xml`, `robots.txt` and `404.html` are for search engines; `_redirects` keeps old links working.
