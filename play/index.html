@@ -6528,8 +6528,12 @@ function patternTick() { // bonus once you're past the last row of a combo witho
 }
 // round 40 (Ilan): about 4 more obstacles every 100 m. Rows come closer together (~7 -> ~11 obstacles per 100 m on Normal);
 // what's in each row, the safe-lane rules, jump and head-hops are unchanged. Not in the tutorial or the Level Maker.
-const ROW_DENS40 = 0.64;
-function gap() { return clamp(G.speed / speedMode().mul * 0.95, 11, 26) * (G.cfg.gapMul || 1) * diff().gap * (G.mode === 'tutorial' || G.mode === 'maker' ? 1 : ROW_DENS40); }
+// Ilan also wants difficulty to matter more: harder settings pack rows tighter, easier ones leave more room. A row is never
+// closer than ~0.45 s of running to the last one, so there's always time to switch lanes.
+const ROW_DENS40 = { easy: 0.8, normal: 0.64, hard: 0.56, insane: 0.5 };
+function gap() { const g0 = clamp(G.speed / speedMode().mul * 0.95, 11, 26) * (G.cfg.gapMul || 1) * diff().gap;
+  if (G.mode === 'tutorial' || G.mode === 'maker') return g0;
+  return Math.max(g0 * (ROW_DENS40[runDiff()] || 0.64), 6, (G.speed || 0) * 0.45); }
 
 /* ---------------- SPAWNING ---------------- */
 // a small (jumpable) obstacle must never sit right behind coins or other pickups, where they'd hide it
@@ -6826,7 +6830,7 @@ G.lastQuiz = 0; G.lastShortcut = 0; G.lastLetter = -999; G.tpStart = undefined; 
   if (mode !== 'tutorial') { if (cheatOn('flyer')) G.pw.cheat = pwTime('cheat') + 3; if (cheatOn('juiced')) G.pw.energy = pwTime('energy') + 3; }
   G.adminRun37 = adminOn() || ADM.used; G.cheated = unfairCheats() || G.adminRun37; G.shield = mode !== 'tutorial' && charDef().ab === 'shield' ? 1 : 0; P.dj = false;
   dayBest(); setText('hTop', (save.best || 0).toLocaleString()); setText('hToday', (save.dayBest.s || 0).toLocaleString()); $('hBadges').style.display = G.mode === 'infinite' && !G.fun ? '' : 'none';
-  showScreen(null); $('popCol').innerHTML = ''; $('tutSkip').classList.toggle('show', mode === 'tutorial' || G.firstRun); $('hud').classList.add('show'); $('heelyBtn').classList.toggle('show', mode === 'tutorial' || ((save.heelys || 0) > 0 && ftueOpen())); $('pushBtn').classList.toggle('show', mode !== 'tutorial' && pushUnlocked());
+  showScreen(null); $('popCol').innerHTML = ''; $('tutSkip').classList.toggle('show', mode === 'tutorial' || G.firstRun); $('hud').classList.add('show'); $('heelyBtn').classList.toggle('show', mode !== 'maker'); $('pushBtn').classList.toggle('show', mode !== 'tutorial' && pushUnlocked());
   if (mode !== 'tutorial' && pushUnlocked() && !save.pushIntro) { save.pushIntro = 1; persist(); setTimeout(() => { if (G.scene === 'play') toast('NEW: ✋ PUSH', 'Tap it to shove people out of your lane', 2200); }, 2600); }
   if (G.fun === 'coinrush') G.timeLeft = 60;
   $('hCamp').style.visibility = mode === 'campaign' || G.fun === 'coinrush' || G.fun === 'trial' ? 'visible' : 'hidden';
@@ -7627,7 +7631,7 @@ function updateHUD() {
   { const sc = Math.floor(G.score); if (hudCache.scN !== sc) { hudCache.scN = sc; setText('hScore', sc.toLocaleString()); } } // toLocaleString only when the number changes
   { const cb = $('hCombo'), on = (G.chain || 0) > 0; setStyle('hCombo', 'display', on ? 'block' : 'none'); if (on) { setText('hComboT', 'COMBO x' + comboMul() + ' · ' + G.chain); setStyle('hComboBar', 'width', Math.round(clamp(G.chainT / COMBO_TIME * 100, 0, 100) * 2) / 2 + '%'); cb.classList.toggle('hot', comboMul() >= 3); } }
   { const d = Math.floor(G.dist); if (hudCache.dN !== d) { hudCache.dN = d; setText('hDist', d + ' m'); } } setText('hMult', 'x' + scoreMult());
-  setText('heelyCount', String(save.heelys || 0)); $('heelyBtn').classList.toggle('on', G.heely > 0); $('heelyBtn').classList.toggle('show', G.scene === 'play' && G.mode !== 'maker' && (G.mode === 'tutorial' || ((save.heelys || 0) > 0 && ftueOpen()) || G.heely > 0));
+  setText('heelyCount', String(save.heelys || 0)); $('heelyBtn').classList.toggle('on', G.heely > 0); $('heelyBtn').classList.toggle('show', G.scene === 'play' && G.mode !== 'maker'); // round 40: always there in a run (like Push), even at 0: a tap says where to get more
   { const on = G.scene === 'play' && G.stumble > 0 && !G.dying; $('chaseMeter').classList.toggle('show', on); if (on) setStyle('chaseFill', 'width', Math.round(clamp(G.stumble / chaseTime() * 100, 0, 100) * 2) / 2 + '%'); }
   { const m = scoreMult(); if (hudCache.mult !== m) { if (hudCache.mult !== undefined && G.scene === 'play') bumpEl('hMult', 1.5); hudCache.mult = m; } }
   setText('hCoins', '$' + G.coins); if (hudCache.coins !== G.coins) { if (G.coins > (hudCache.coins || 0) && G.scene === 'play') bumpEl('hCoins', 1.22); hudCache.coins = G.coins; }
