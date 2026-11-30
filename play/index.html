@@ -22,7 +22,7 @@
      until the player chooses to watch an ad (or a between-runs break comes up). Under-13s get child-directed ads only;
      personalized ads only for 16+ players who leave them on. On hallwaydash.org the site adds the adsbygoogle.js tag. -->
 <script>(window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1; window.adsbygoogle.requestNonPersonalizedAds = 1;</script>
-<!-- Google Analytics (GA4): counts visits and traffic sources only. No cookies, no saved visitor id, no Google signals or ad features, so no visit is tied to a person.
+<!-- Google Analytics (GA4): counts visits, active players and traffic sources. One first-party cookie holds the anonymous player id; no Google signals or ad features, so no visit is tied to a person.
      It only starts for players who told the game's age check they're 16+ (and left usage stats on). To use a different GA4 property, change the Measurement ID on the next line. -->
 <script>window.HALLWAY_WEB_PAGE = true; window.GA_MEASUREMENT_ID = 'G-8XZRP9PG7J';
 (function (id) {
@@ -31,7 +31,7 @@
   if (!sv || sv.age !== 'adult' || (sv.privacy && sv.privacy.analytics === false)) return; // only players who said they're 16+ and left usage stats on
   window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date());
-  gtag('config', id, { client_storage: 'none', client_id: sv.pid || undefined, allow_google_signals: false, allow_ad_personalization_signals: false }); // same anonymous player id the game uses, so a returning player counts once in Active users
+  gtag('config', id, { client_id: sv.pid || undefined, cookie_flags: 'SameSite=Lax;Secure', cookie_expires: 34128000, allow_google_signals: false, allow_ad_personalization_signals: false }); // same anonymous player id the game uses, kept in GA's first-party cookie so a returning player counts as returning (not new) in Active users
   var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id); document.head.appendChild(s);
   window.GA_LOADED = true;
 })(window.GA_MEASUREMENT_ID);</script>
@@ -5774,17 +5774,38 @@ const Online = {
 
 /* ---------- analytics (Google Analytics 4 / Firebase Analytics via gtag) ---------- */
 const Analytics = {
-  on: false,
+  on: false, hb: 0,
+  // round 41: real Active users. On the website GA keeps its anonymous id (our own player id) in a first-party cookie,
+  // so a returning 16+ player counts as RETURNING (not new) and one visit stays one session across pages. Before this
+  // every page load looked like a brand-new user. The APK (file://, no cookies) keeps the old cookieless mode.
+  web: () => location.protocol === 'https:' && !/; wv\)/.test(navigator.userAgent),
+  cfg() {
+    const c = { client_id: save.pid || undefined, allow_google_signals: false, allow_ad_personalization_signals: false };
+    if (this.web()) { c.cookie_flags = 'SameSite=Lax;Secure'; c.cookie_expires = 34128000; } else c.client_storage = 'none'; // cookie lasts 395 days
+    return c;
+  },
   init() {
     const id = window.ANALYTICS && ANALYTICS.measurementId; if (!id || this.on || !PRIV.analytics()) return;
     try {
+      window['ga-disable-' + id] = false;
       window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
       gtag('js', new Date());
-      // The APK runs from file://, where cookies don't work, so GA gets our own anonymous player id instead.
-      gtag('config', id, { client_storage: 'none', client_id: save.pid || undefined, allow_google_signals: false, allow_ad_personalization_signals: false, send_page_view: !!(window.HALLWAY_WEB_PAGE && !window.GA_LOADED), app_name: 'Hallway Dash' }); // website: count this visit if the page's own tag didn't (it waits for the age check)
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+      gtag('config', id, Object.assign(this.cfg(), { send_page_view: !!(window.HALLWAY_WEB_PAGE && !window.GA_LOADED), app_name: 'Hallway Dash' })); // website: count this visit if the page's own tag didn't (it waits for the age check)
       if (!window.GA_LOADED) { const sc = document.createElement('script'); sc.async = true; sc.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id); document.head.appendChild(sc); }
       this.on = true; this.log('app_open', { runs: (save.stats && save.stats.runs) || 0 });
+      // heartbeat: GA's Realtime only lists people with an event in the last 30 minutes and adds up engagement time when
+      // an event is sent, so a long Infinite run used to look idle. Every 2 minutes while the tab is on screen and the
+      // player touched a key/screen in the last 90 s we send one tiny 'play_ping' (no extra data).
+      if (!this.hb) this.hb = setInterval(() => { if (!document.hidden && Date.now() - PlayStats.lastInput < 90000) this.log('play_ping', { in_run: G.scene === 'play' && !G.paused ? 1 : 0 }); }, 120000);
     } catch (e) { this.on = false; }
+  },
+  // switched off in Settings (or the age changed): stop sending and delete GA's cookies
+  off() {
+    const id = window.ANALYTICS && ANALYTICS.measurementId;
+    try { if (window.gtag) gtag('consent', 'update', { analytics_storage: 'denied' }); } catch (e) {}
+    if (id) window['ga-disable-' + id] = true; this.on = false;
+    try { const host = location.hostname.split('.'); document.cookie.split(';').map(c => c.split('=')[0].trim()).filter(n => /^_ga(_|$)/.test(n)).forEach(n => { for (let i = 0; i < host.length; i++) document.cookie = n + '=; Max-Age=0; path=/; domain=' + host.slice(i).join('.'); document.cookie = n + '=; Max-Age=0; path=/'; }); } catch (e) {}
   },
   log(name, params) { if (this.on && window.gtag && PRIV.analytics()) try { gtag('event', name, params || {}); } catch (e) {} }
 };
@@ -5884,7 +5905,7 @@ function applyPrivacy() {
   if (!save.age) return;
   try { window.HallwayPrivacy && HallwayPrivacy.setAudience(save.age, PRIV.personalAds()); } catch (e) {}
   try { initWebAds(); } catch (e) {}
-  if (PRIV.analytics()) Analytics.init(); else if (Analytics.on && window.gtag) { try { gtag('consent', 'update', { analytics_storage: 'denied' }); } catch (e) {} Analytics.on = false; }
+  if (PRIV.analytics()) Analytics.init(); else if (Analytics.on || window.GA_LOADED) Analytics.off();
   if (PRIV.cloud()) Cloud.boot();
 }
 function openAgeGate(then) {
@@ -5903,7 +5924,7 @@ function openAgeGate(then) {
 }
 async function deleteMyData() {
   const ok = await Online.remove();
-  const keepQ = save.quality; localStorage.removeItem(SAVE_KEY); try { window.HallwayCloud && HallwayCloud.available() && Cloud.signedIn && HallwayCloud.save('{}', 'deleted'); } catch (e) {}
+  const keepQ = save.quality; localStorage.removeItem(SAVE_KEY); try { Analytics.off(); } catch (e) {} /* also drops Google Analytics' cookie */ try { window.HallwayCloud && HallwayCloud.available() && Cloud.signedIn && HallwayCloud.save('{}', 'deleted'); } catch (e) {}
   toast(ok ? 'All your data was deleted' : 'Local data deleted', ok ? '' : 'Online score couldn\'t be removed (offline?)', 1800);
   setTimeout(() => { localStorage.setItem(SAVE_KEY, JSON.stringify({ quality: keepQ })); location.reload(); }, 1500);
 }

@@ -9,7 +9,7 @@
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9841041313313334"
      crossorigin="anonymous" data-tag-for-child-directed-treatment="1"></script>
 <!-- ADSENSE-TAG:END -->
-<!-- Google Analytics (GA4): visit counts only, no cookies, no visitor id, no Google signals or ad features. It only runs for people who told the game they're 16+. -->
+<!-- Google Analytics (GA4): visits and active players. One first-party cookie holds the game's anonymous player id; no Google signals or ad features. It only runs for people who told the game they're 16+. -->
 <script>window.GA_MEASUREMENT_ID = 'G-8XZRP9PG7J';
 (function (id) {
   if (!id || location.protocol !== 'https:' || /; wv\)/.test(navigator.userAgent)) return; // website only, never the Android app
@@ -17,8 +17,9 @@
   if (!sv || sv.age !== 'adult' || (sv.privacy && sv.privacy.analytics === false)) return; // only players who told the game they're 16+ and left usage stats on
   window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
   gtag('js', new Date());
-  gtag('config', id, { client_storage: 'none', allow_google_signals: false, allow_ad_personalization_signals: false });
+  gtag('config', id, { client_id: sv.pid || undefined, cookie_flags: 'SameSite=Lax;Secure', cookie_expires: 34128000, allow_google_signals: false, allow_ad_personalization_signals: false }); // the game's anonymous player id, kept in GA's first-party cookie, so a returning player counts as returning instead of a new user on every page
   var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id); document.head.appendChild(s);
+  window.GA_LOADED = true;
 })(window.GA_MEASUREMENT_ID);</script>
 <title>Terms of Service | Hallway Dash</title>
 <meta name="description" content="Hallway Dash terms of service: who can play, virtual items, purchases, ads, fair play rules and your data.">
