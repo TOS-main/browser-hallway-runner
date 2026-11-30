@@ -6526,7 +6526,10 @@ function patternTick() { // bonus once you're past the last row of a combo witho
   const pts = Math.round(400 * scoreMult()); G.score += pts; popup('🧩 ' + P2.name + ' CLEARED! +' + pts.toLocaleString(), '#9bf6ff'); sfx('bill'); addChain(2);
   stats().patterns = (stats().patterns || 0) + 1;
 }
-function gap() { return clamp(G.speed / speedMode().mul * 0.95, 11, 26) * (G.cfg.gapMul || 1) * diff().gap; }
+// round 40 (Ilan): about 4 more obstacles every 100 m. Rows come closer together (~7 -> ~11 obstacles per 100 m on Normal);
+// what's in each row, the safe-lane rules, jump and head-hops are unchanged. Not in the tutorial or the Level Maker.
+const ROW_DENS40 = 0.64;
+function gap() { return clamp(G.speed / speedMode().mul * 0.95, 11, 26) * (G.cfg.gapMul || 1) * diff().gap * (G.mode === 'tutorial' || G.mode === 'maker' ? 1 : ROW_DENS40); }
 
 /* ---------------- SPAWNING ---------------- */
 // a small (jumpable) obstacle must never sit right behind coins or other pickups, where they'd hide it
