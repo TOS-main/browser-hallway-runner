@@ -875,6 +875,28 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 #owGate{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#1d2340;color:#fff;opacity:0;pointer-events:none;transition:opacity .28s;font:400 34px/1.1 'Luckiest Guy',sans-serif;text-align:center}
 #owGate.show{opacity:1}#owGate small{font:800 15px/1.3 system-ui,sans-serif;opacity:.85;margin-top:8px}
 #owHud{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 22px);max-width:calc(100% - 200px);overflow:hidden;text-overflow:ellipsis;transform:translateX(-50%);z-index:6;background:rgba(29,35,64,.82);color:#fff;border-radius:12px;padding:4px 10px;font-weight:900;font-size:13px;display:none;white-space:nowrap}
+
+/* round 43: live challenge */
+.chSeg2{grid-template-columns:1fr 1fr;margin-bottom:6px}
+.chRuleBig{text-align:center;font-weight:900;font-size:16px;margin:2px 0 8px}
+.chalHud{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 96px);z-index:6;pointer-events:none;width:min(330px,94vw);font-family:'Luckiest Guy',sans-serif;color:#fff}
+.chalHud .chTop{display:none;text-align:center;font-size:22px;color:#ffd60a;-webkit-text-stroke:1px #1d2340;text-shadow:0 2px 0 #1d2340;margin-bottom:3px}
+.chalHud .chSplit{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chalHud .chSide{display:flex;gap:6px;align-items:center;background:rgba(15,20,45,.78);border:3px solid #1d2340;border-radius:14px;padding:4px 6px;box-shadow:0 3px 0 #1d2340;min-width:0}
+.chalHud .chSide.me{border-color:#06d6a0}.chalHud .chSide.them{border-color:#ff9f1c}
+.chalHud canvas{width:33px;height:42px;flex:none;border-radius:6px;background:#2a3266}
+.chalHud .chSide div{display:flex;flex-direction:column;min-width:0;flex:1;line-height:1.05}
+.chalHud .chSide span{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+.chalHud .chSide b{font-weight:400;font-size:18px}.chalHud .chSide.me b{color:#7dff9a}.chalHud .chSide.them b{color:#ffb35c}
+.chalHud .chSide small{font-size:11px;font-family:system-ui,sans-serif;font-weight:800;opacity:.85}
+.chalHud .chBar{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:2px}.chalHud .chBar u{display:block;height:100%;width:0;background:#7dff9a}.chalHud .them .chBar u{background:#ffb35c}
+.chalHud .chSide.out{opacity:.6}
+.chalHud .chLead{text-align:center;font-size:15px;color:#ffe066;margin-top:3px;-webkit-text-stroke:.6px #1d2340;text-shadow:0 2px 0 #1d2340}
+.chalCount{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:31;background:rgba(8,12,34,.55);color:#fff;font-family:'Luckiest Guy',sans-serif;text-align:center;pointer-events:none}
+.chalCount b{font-size:110px;font-weight:400;-webkit-text-stroke:3px #1d2340;text-shadow:0 6px 0 #1d2340}.chalCount small{font-size:20px;margin-top:6px;-webkit-text-stroke:.8px #1d2340}
+.chResRows{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
+.chResRows div{display:flex;justify-content:space-between;align-items:center;border:3px solid var(--ink);border-radius:12px;padding:7px 10px;font-weight:900;background:#fff;color:#1d2340}
+.chResRows div.win{background:#c9ffd9}.chResRows div small{font-weight:700;opacity:.75}
 </style>
 <!-- SITE-CONTENT:HEAD:START -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Hallway Dash", "url": "https://hallwaydash.org/play/", "description": "A free 3D endless runner set in school hallways: dodge crowds, teachers and bosses on the way to class, in any modern browser.", "genre": ["Endless runner", "Arcade"], "gamePlatform": ["Web browser", "Android"], "applicationCategory": "Game", "operatingSystem": "Any (web browser)", "playMode": "SinglePlayer", "inLanguage": "en", "image": "https://hallwaydash.org/img/og-image.jpg", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Hallway Dash", "url": "https://hallwaydash.org/"}}</script>
@@ -1170,6 +1192,35 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
   </div>
 </div>
 <div id="raceHud" class="raceHud" style="display:none"></div>
+<!-- round 43: LIVE CHALLENGE. Two players, same hallway, same moment, each sees the other running. -->
+<div class="screen" id="sChal">
+  <div class="panel">
+    <h2>⚔️ Challenge a Friend</h2>
+    <p class="sub" id="chSub" style="margin:0 0 10px">Run at the same time on the same hallway. You see your friend running next to you the whole way. No practice run needed.</p>
+    <div id="chPick">
+      <div class="setRow"><b>How do you win?</b>
+        <div class="seg chSeg2" id="chMode"><button data-m="time" class="on">⏱ Time limit</button><button data-m="score">🎯 First to a score</button></div>
+        <div class="seg" id="chGoal"></div>
+        <small id="chRule"></small></div>
+    </div>
+    <div id="chStart"><button class="btn gold" id="bChMake">Make a challenge</button>
+      <div class="row" style="margin-top:10px;gap:8px"><input id="chCode" maxlength="5" placeholder="CODE" autocomplete="off" style="flex:1;text-transform:uppercase;font-size:20px;text-align:center;letter-spacing:4px"><button class="btn blue" id="bChJoin" style="width:auto">Join</button></div>
+      <small style="display:block;margin-top:6px">Got a link from a friend? Just open it. Got a code? Type it here.</small></div>
+    <div id="chLobby" style="display:none"><div class="raceCodeBig" id="chCodeBig"></div><div class="chRuleBig" id="chRuleBig"></div>
+      <ol class="raceList" id="chList"></ol>
+      <button class="btn gold" id="bChGo">Start the challenge</button><button class="btn blue" id="bChShare">📤 Send the link</button><button class="btn gray small" id="bChLeave">Leave</button></div>
+    <button class="btn gray small" id="bChOld" style="margin-top:8px">Old-style duel (beat a saved score)</button>
+    <button class="btn gray" data-back>Back</button>
+  </div>
+</div>
+<div id="chalHud" class="chalHud" style="display:none"><div class="chTop" id="chTop"></div>
+  <div class="chSplit"><div class="chSide me"><canvas id="chCvMe" width="66" height="84"></canvas><div><span>You</span><b id="chScMe">0</b><small id="chDMe">0 m</small><i class="chBar"><u id="chBarMe"></u></i></div></div>
+  <div class="chSide them"><canvas id="chCvThem" width="66" height="84"></canvas><div><span id="chNmThem">Friend</span><b id="chScThem">0</b><small id="chDThem">0 m</small><i class="chBar"><u id="chBarThem"></u></i></div></div></div>
+  <div class="chLead" id="chLead"></div></div>
+<div id="chalCount" class="chalCount" style="display:none"></div>
+<div class="modal" id="chalRes"><div class="mPanel"><h2 id="chResH">Challenge</h2><p class="sub" id="chResSub"></p>
+  <div class="chResRows" id="chResRows"></div>
+  <button class="btn gold" id="bChRematch">🔁 Rematch</button><button class="btn blue" id="bChLobby">Change the rules</button><button class="btn gray" id="bChDone">Done</button></div></div>
 <div class="screen" id="sModes">
   <div class="panel">
     <h2>Play Modes</h2>
@@ -7404,7 +7455,7 @@ function update(dt) {
 
   if (G.fun === 'coinrush') { G.timeLeft -= wdt; if (G.timeLeft <= 0) { G.timeLeft = 0; sfx('bell'); endRun(true, 'coinrush'); return; } }
   if (G.fun === 'trial') { G.trialT += dt; if (G.dist >= 1000) { sfx('bell'); endRun(true, 'trial'); return; } }
-  if (G.ghost) updGhost(dt); if (G.heat) updHeat(dt);
+  if (G.ghost) updGhost(dt); if (G.heat) updHeat(dt); if (G.chOn) chalUpd(dt);
   waveTick(); patternTick(); comboFx(dt); milestoneTick(); if (G.ow) owTick(dt);
   if (G.fun === 'race') { if (!G.rival) startRival(); updRival(dt); if (G.dist >= 1000) { sfx('bell'); endRun(true, 'race'); return; } if (G.rival.d >= 1000) { G.deathMsg = G.rival.name + ' got to class first!'; sfx('deny'); endRun(false, 'race'); return; } }
   // infinite theme progression
@@ -9784,7 +9835,7 @@ function shareLine() { const d = Math.floor(G.dist || 0), sc = parseInt(($('oSco
   return 'Hallway Dash 🏃 ' + d.toLocaleString() + ' m · 🏆 ' + sc.toLocaleString() + ((G.bestChain || 0) >= 4 ? ' · 🔥 x' + (1 + Math.min(4, Math.floor(G.bestChain / 4) * 0.5)) + ' combo' : '') + (sc >= (save.best || 0) && sc > 0 ? ' · NEW BEST' : ''); }
 (function deepLinks() { // round 34: ?c= duel, ?team= Open World team, ?lvl= custom level, ?race= live race room, ?hotd, ?ow
   let dl = null; try { dl = parseDeepLink(location.search); } catch (e) {} try { refCapture36(new URLSearchParams(location.search).get('ref')); } catch (e) {} if (!dl && !/[?&]ref=/.test(location.search)) return;
-  try { const q = new URLSearchParams(location.search); for (const k of ['c', 'team', 'lvl', 'race', 'hotd', 'ow', 'ref']) q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
+  try { const q = new URLSearchParams(location.search); for (const k of ['c', 'ch', 'team', 'lvl', 'race', 'hotd', 'ow', 'ref']) q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
   if (dl) runDeepLink(dl);
 })();
 
@@ -10417,6 +10468,7 @@ function parseDeepLink(search) {
   const tm = g('team').toUpperCase(); if (tm && teamCodeOk(tm)) return { kind: 'team', v: tm };
   const lv = g('lvl').toLowerCase(); if (lv && /^[a-z0-9]{10}$/.test(lv)) return { kind: 'level', v: lv };
   const rc = g('race').toUpperCase(); if (rc && /^[A-Z]{4}$/.test(rc)) return { kind: 'race', v: rc };
+  const chc = g('ch').toUpperCase(); if (chc && /^[A-HJ-NP-Z2-9]{5}$/.test(chc)) return { kind: 'chal', v: chc }; // round 43: live challenge
   if (q.has('hotd')) return { kind: 'hotd' };
   if (q.has('ow')) return { kind: 'ow' };
   return null;
@@ -10438,6 +10490,7 @@ function openDeepLink(dl) {
   else if (dl.kind === 'ow') openOW();
   else if (dl.kind === 'team') { openOW(); if (teamsOn()) teamJoin(dl.v).then(() => { if (curScreen === 'sOw') owRefresh(); }); else toast(save.age === 'child' ? 'Teams are for players 13 and up' : 'Teams need the online board', 'You can still roam the Open World solo', 2400); }
   else if (dl.kind === 'level') { if (!Online.ready()) { toast('Shared levels are for players 13 and up', 'You can still build your own in the Level Maker', 2400); return; } mkOpenHub(); mkFind(dl.v); }
+  else if (dl.kind === 'chal') { openChal(dl.v); if (Online.ready()) chJoin(dl.v); }
   else if (dl.kind === 'race') { openRace(); if (Online.ready()) { $('raceCode').value = dl.v; $('bRaceJoin').click(); } }
 }
 window.hdDeepLink = qs => runDeepLink(parseDeepLink(String(qs || '').charAt(0) === '?' ? qs : '?' + qs)); // the Android app calls this for links tapped while it's open
@@ -10932,6 +10985,192 @@ function duelCodeOk37(score, dist, seed) { if (!(score > 0) || score > 50000000)
   if (!RACE.t0) { try { RACE.t0 = j.writeResults[0].transformResults[0].timestampValue; } catch (e) {} } }; }
 // the first ticket right after launch: tells the game which rules are live, and lets a best saved offline go up
 setTimeout(() => { try { if (Online.ready()) Tix37.stamp(); } catch (e) {} }, 3000);
+
+/* ===================== ROUND 43: LIVE CHALLENGE =====================
+   "Play vs friends" without a run beforehand. One player makes a challenge (a 5-letter code + link) and picks how to win:
+   a time limit (highest score when the time runs out) or a target score (first to reach it). The friend joins, the host
+   presses Start, and both run the same seeded hallway at the same moment (the start time is in server time, so both
+   phones count down together). While you run you see your friend as a see-through runner in the hallway next to you, and
+   the bar at the top shows both runs side by side: lane, jump / slide, score, distance and who's ahead.
+   No chat: the only thing that travels between the two players is where each runner is.
+   chal/{CODE}       = { host, hn, guest, gn, seed, mode: 'time'|'score', goal, st: 'open'|'go'|'done', startAt, ts }
+   chalP/{CODE}_{uid} = { code, uid, name, i0, g, t, d, sc, fin, end, ts }   (g = the last ~2.4 s of your runner, 5 a second) */
+const CH_GOALS = { time: [60, 90, 120, 180], score: [10000, 25000, 50000, 100000] };
+const CH_DT = 0.2, CH_SEND = 700, CH_STALE = 15000;
+const CHL = { code: '', host: false, doc: null, me: null, them: null, poll: null, off: null, rtt: 1e9, lastHb: 0, armed: 0, cd: null,
+  mode: 'time', goal: 90, live: false, t0: 0, rec: null, sentTo: -1, busy: false, kf: [], kfLast: -1, themAt: 0, themSeen: 0, res: null, paid: false, ghost: null, endSent: false };
+const chMe = () => (save.fbAuth && save.fbAuth.uid) || '';
+const chNow = () => Date.now() + (CHL.off || 0); // server time
+function chCodeNew() { const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let c = ''; for (let i = 0; i < 5; i++) c += A[Math.floor(Math.random() * A.length)]; return c; }
+const chCodeOk = c => /^[A-HJ-NP-Z2-9]{5}$/.test(c);
+function chRuleTxt(mode, goal) { return mode === 'score' ? '🎯 First to ' + (+goal).toLocaleString() + ' points wins' : '⏱ ' + (goal >= 120 && goal % 60 === 0 ? goal / 60 + ' minutes' : goal + ' seconds') + ' · highest score wins'; }
+function chGoalLbl(mode, g) { return mode === 'score' ? (g >= 1000 ? g / 1000 + 'k' : g) : g >= 120 ? g / 60 + ' min' : g + ' s'; }
+// clock: every write's updateTime is server time, so (updateTime - the middle of the request) is how far this phone's clock is off
+function chClock(t0, t1, j) { try { const ut = Date.parse(String(j.updateTime).replace(/(\.\d{3})\d+/, '$1')); if (!isFinite(ut)) return; const rtt = t1 - t0; if (rtt <= CHL.rtt * 1.3 || CHL.off == null) { if (rtt < CHL.rtt) CHL.rtt = rtt; CHL.off = ut - (t0 + t1) / 2; } } catch (e) {} }
+async function chWriteMe(extra) { const a = await Online.token(), name = await Online.claimName().catch(() => save.name); if (extra) CHL.lastMe = extra; else extra = CHL.lastMe; // a lobby heartbeat after a match keeps your final score
+  const t0 = Date.now(), j = await fsReq('PATCH', docPath('chalP', CHL.code + '_' + a.uid), a.idToken, fsEnc(Object.assign({ code: CHL.code, uid: a.uid, name: safeName(name || save.name || 'Runner'), i0: 0, g: '', t: 0, d: 0, sc: 0, fin: 0, end: false, ts: Date.now() }, extra || {})));
+  chClock(t0, Date.now(), j); }
+async function chReadRoom() { const a = await Online.token(); const doc = fsDoc(await fsReq('GET', docPath('chal', CHL.code), a.idToken)); CHL.doc = doc; return doc; }
+async function chReadThem() { const d = CHL.doc; if (!d) return null; const other = d.host === chMe() ? d.guest : d.host; if (!other) return null;
+  const a = await Online.token(); try { const r = fsDoc(await fsReq('GET', docPath('chalP', CHL.code + '_' + other), a.idToken)); return r; } catch (e) { return null; } }
+function chSetRule(mode, goal) { CHL.mode = mode === 'score' ? 'score' : 'time'; const gs = CH_GOALS[CHL.mode]; CHL.goal = gs.includes(+goal) ? +goal : gs[1]; save.chPref = { m: CHL.mode, g: CHL.goal }; persist(); chPickShow(); }
+function chPickShow() { document.querySelectorAll('#chMode button').forEach(b => b.classList.toggle('on', b.dataset.m === CHL.mode));
+  const box = $('chGoal'); box.innerHTML = ''; for (const g of CH_GOALS[CHL.mode]) { const b = document.createElement('button'); b.textContent = chGoalLbl(CHL.mode, g); b.className = g === CHL.goal ? 'on' : ''; b.onclick = () => { sfx('click'); chSetRule(CHL.mode, g); chPushRule(); }; box.appendChild(b); }
+  $('chRule').textContent = chRuleTxt(CHL.mode, CHL.goal) + (CHL.mode === 'score' ? '. If you both crash first, the higher score wins.' : '. Crash and your score stops there.'); }
+async function chPushRule() { if (!CHL.code || !CHL.host || !CHL.doc || CHL.doc.st === 'go') return; try { const a = await Online.token(); await fsReq('PATCH', docPath('chal', CHL.code), a.idToken, fsEnc(Object.assign({}, chDocOut(CHL.doc), { mode: CHL.mode, goal: CHL.goal, ts: Date.now() }))); await chReadRoom(); chShow(); } catch (e) {} }
+const chDocOut = d => ({ host: d.host, hn: d.hn || 'Runner', guest: d.guest || '', gn: d.gn || '', seed: d.seed, mode: d.mode, goal: d.goal, st: d.st, startAt: d.startAt || 0, ts: d.ts || Date.now() });
+function openChal(prefill) { initAudio(); if (!Online.ready()) { sfx('deny'); toast(save.age === 'child' ? 'Live challenges are for players 13 and up' : 'Live challenges need the online board', save.age === 'child' ? 'You can still race the computer in Play Modes' : 'Check your connection, or turn on the online board in Settings', 2400); return; }
+  const p = save.chPref; if (p && !CHL.code) { CHL.mode = p.m === 'score' ? 'score' : 'time'; CHL.goal = CH_GOALS[CHL.mode].includes(p.g) ? p.g : CH_GOALS[CHL.mode][1]; }
+  if (prefill) $('chCode').value = prefill; chPickShow(); chShow(); showScreen('sChal'); }
+function chShow() { const inRoom = !!CHL.code, d = CHL.doc; $('chStart').style.display = inRoom ? 'none' : ''; $('chLobby').style.display = inRoom ? '' : 'none'; $('chPick').style.display = !inRoom || CHL.host ? '' : 'none'; $('bChOld').style.display = inRoom ? 'none' : '';
+  if (!inRoom || !d) return; $('chCodeBig').textContent = CHL.code; $('chRuleBig').textContent = chRuleTxt(d.mode, d.goal);
+  const ul = $('chList'); ul.innerHTML = ''; const row = (n, tag, me) => { const li = document.createElement('li'); if (me) li.className = 'me'; li.innerHTML = '<span></span><span></span>'; li.children[0].textContent = n; li.children[1].textContent = tag; ul.appendChild(li); };
+  row(d.hn || 'Runner', 'made it', d.host === chMe()); row(d.guest ? d.gn || 'Runner' : 'Waiting for your friend…', d.guest ? 'joined ✓' : '', d.guest === chMe());
+  $('bChGo').style.display = CHL.host ? '' : 'none'; $('bChGo').classList.toggle('dim', !d.guest); $('bChShare').style.display = CHL.host && !d.guest ? '' : CHL.host ? 'none' : 'none';
+  $('chSub').textContent = d.st === 'go' ? 'Starting… get ready!' : CHL.host ? (d.guest ? (d.gn || 'Your friend') + ' is here. Press Start when you\'re both ready.' : 'Send the link or the code to one friend. Pick how to win while you wait.') : 'You\'re in! Waiting for ' + (d.hn || 'your friend') + ' to start…'; }
+function chPollAt(ms) { clearInterval(CHL.poll); CHL.poll = setInterval(chTick, ms); }
+async function chTick() { if (!CHL.code) return; if (CHL.live) return chSync();
+  try { const d = await chReadRoom(); if (!d) throw new Error('gone');
+    if (!CHL.host && d.guest !== chMe()) { chLeave(true); toast('The challenge was closed', '', 1600); return; }
+    if (Date.now() - CHL.lastHb > 3000 || CHL.off == null) { CHL.lastHb = Date.now(); await chWriteMe(); }
+    if (d.st === 'go' && d.startAt && CHL.armed !== d.startAt) chArm(d);
+    if (curScreen === 'sChal') chShow(); if ($('chalRes').classList.contains('show')) chResShow();
+  } catch (e) { if (e && e.status === 404) { chLeave(true); toast('That challenge is gone', '', 1500); } } }
+function chArm(d) { CHL.armed = d.startAt; const localStart = d.startAt - (CHL.off || 0); $('chalRes').classList.remove('show');
+  if (localStart < Date.now() - 4000) return; // missed it
+  CHL.mode = d.mode; CHL.goal = d.goal; const el = $('chalCount'); clearInterval(CHL.cd); showScreen(null); el.style.display = 'flex';
+  const step = () => { const left = localStart - Date.now(); if (left <= 0) { clearInterval(CHL.cd); el.style.display = 'none'; chGo(d, localStart); return; }
+    const n = Math.ceil(left / 1000); el.innerHTML = '<b></b><small></small>'; el.children[0].textContent = n; el.children[1].textContent = 'vs ' + (d.host === chMe() ? d.gn : d.hn) + ' · ' + chRuleTxt(d.mode, d.goal); if (n !== step.n) { step.n = n; sfx('tick'); } };
+  step(); CHL.cd = setInterval(step, 100); }
+function chGo(d, localStart) { if (G.scene === 'play') { try { endRun(false); } catch (e) {} }
+  Object.assign(CHL, { live: true, lastMe: null, myD: 0, mySc: null, t0: localStart, rec: { d: [], x: [], y: [], f: [], s: [] }, sentTo: -1, kf: [], kfLast: -1, them: null, themAt: Date.now(), themSeen: 0, res: null, paid: false, endSent: false, fin: 0, dispD: 0 });
+  G.chNext = true; G.seedNext = d.seed; G.funNext = null; showScreen(null); startRun('infinite'); chPollAt(CH_SEND); sfx('bell'); }
+// ---- during the run ----
+const chEl = () => CHL.live ? Math.max(0, Date.now() - CHL.t0) / 1000 : 0;
+function chRec() { const R = CHL.rec; if (!R) return; const want = Math.floor(chEl() / CH_DT); if (G.scene !== 'play') return;
+  while (R.d.length <= want && R.d.length < 9000) { R.d.push(G.dist); R.x.push(P.x); R.y.push(P.y); R.f.push(P.slide > 0 ? 1 : 0); R.s.push(Math.floor(G.score)); } }
+function chEnc(i0) { const R = CHL.rec, out = []; for (let i = i0; i < R.d.length; i++) out.push(Math.round(R.d[i] * 100).toString(36) + '.' + Math.round(R.x[i] * 100 + 1000).toString(36) + '.' + Math.max(0, Math.round(R.y[i] * 100)).toString(36) + (R.f[i] ? '.1' : '')); return out.join(','); }
+function chDec(r) { if (!r || typeof r.g !== 'string' || !r.g || r.g.length > 3000) return; const parts = r.g.split(','), i0 = Math.max(0, Math.floor(+r.i0 || 0)); if (parts.length > 40) return;
+  for (let k = 0; k < parts.length; k++) { const p = parts[k].split('.'), d = parseInt(p[0], 36), x = parseInt(p[1], 36), y = parseInt(p[2], 36); if (!isFinite(d) || !isFinite(x) || !isFinite(y)) return;
+    CHL.kf[i0 + k] = { d: d / 100, x: clamp((x - 1000) / 100, -6, 6), y: clamp(y / 100, 0, 12), f: p[3] === '1' }; CHL.kfLast = Math.max(CHL.kfLast, i0 + k); } }
+async function chSync() { if (!CHL.live || CHL.busy) return; CHL.busy = true;
+  try { chRec(); const R = CHL.rec, n = R ? R.d.length : 0, i0 = Math.max(0, n - 12), mine = G.chOn && G.scene === 'play';
+    const me = { i0, g: n ? chEnc(i0) : '', t: Math.round(chEl() * 1000), d: Math.floor(mine ? G.dist : CHL.myD || 0), sc: Math.floor(mine ? G.score : CHL.mySc || 0), fin: CHL.fin || 0, end: !mine };
+    if (!CHL.endSent || mine) { await chWriteMe(me); if (!mine) CHL.endSent = true; }
+    const r = await chReadThem(); if (r) { if (!CHL.them || r.ts !== CHL.them.ts) CHL.themAt = Date.now(); CHL.them = r; chDec(r); if (!CHL.themSeen) CHL.themSeen = 1; }
+    chJudge();
+  } catch (e) {} CHL.busy = false; }
+function chThemDone() { const t = CHL.them; return !!t && (t.end || (CHL.mode === 'time' && t.t >= CHL.goal * 1000) || Date.now() - CHL.themAt > CH_STALE); }
+// who won? null = not decided yet. Scores only ever go up, so a finished player who is already behind has lost.
+function chWinner() { const t = CHL.them; if (!t) return null; const me = { sc: CHL.mySc != null && !(G.chOn && G.scene === 'play') ? CHL.mySc : Math.floor(G.score), fin: CHL.fin || 0, end: !(G.chOn && G.scene === 'play') };
+  const th = { sc: t.sc || 0, fin: t.fin || 0, end: chThemDone() };
+  if (CHL.mode === 'score') { if (me.fin && th.fin) return me.fin < th.fin ? 'me' : th.fin < me.fin ? 'them' : me.sc >= th.sc ? (me.sc === th.sc ? 'tie' : 'me') : 'them'; if (me.fin) return 'me'; if (th.fin) return 'them'; }
+  if (me.end && th.end) return me.sc > th.sc ? 'me' : th.sc > me.sc ? 'them' : 'tie';
+  if (me.end && th.sc > me.sc) return 'them'; if (th.end && me.sc > th.sc && CHL.mode === 'time') return null; // they're out but you're still running: finish your run
+  return null; }
+function chJudge() { if (!CHL.live) return; const playing = G.chOn && G.scene === 'play', t = CHL.them;
+  // score race: your friend got there first, so your run stops
+  if (playing && CHL.mode === 'score' && t && t.fin && !CHL.fin) { G.deathMsg = safeName(t.name) + ' reached ' + CHL.goal.toLocaleString() + ' first!'; sfx('deny'); CHL.myD = G.dist; CHL.mySc = Math.floor(G.score); endRun(false, 'chal'); return; }
+  if (!playing) { const w = chWinner(); if (w && !CHL.res) chResult(w); else if ($('chalRes').classList.contains('show')) chResShow(); } }
+function chResult(w) { CHL.res = w; clearInterval(CHL.poll); CHL.live = false; chPollAt(1500);
+  if (w === 'me' && !CHL.paid) { CHL.paid = true; const r = save.r28 || (save.r28 = {}); if (r.chDay !== gDay()) { r.chDay = gDay(); r.chWins = 0; } const st = save.chStats || (save.chStats = { w: 0, l: 0 }); st.w++;
+    if (r.chWins < 3) { r.chWins++; save.bank = (save.bank || 0) + 300; toast('🏆 YOU WON THE CHALLENGE!', '+$300', 2200); } else toast('🏆 YOU WON THE CHALLENGE!', '', 1800); sfx('win'); persist(); }
+  else if (w === 'them') { const st = save.chStats || (save.chStats = { w: 0, l: 0 }); st.l++; persist(); }
+  chResShow(); }
+function chResShow() { const m = $('chalRes'), t = CHL.them, d = CHL.doc || {}, w = CHL.res; m.classList.add('show');
+  const tn = safeName((t && t.name) || (d.host === chMe() ? d.gn : d.hn)); $('chResH').textContent = w === 'me' ? '🏆 You win!' : w === 'them' ? tn + ' wins!' : w === 'tie' ? 'It\'s a tie!' : '⏳ ' + tn + ' is still running…';
+  $('chResSub').textContent = chRuleTxt(CHL.mode, CHL.goal) + (save.chStats ? ' · your record: ' + save.chStats.w + 'W ' + save.chStats.l + 'L' : '');
+  const rows = $('chResRows'); rows.innerHTML = ''; const mk = (n, sc, dd, extra, win) => { const r = document.createElement('div'); if (win) r.className = 'win'; r.innerHTML = '<span></span><span><b></b> <small></small></span>'; r.children[0].textContent = n; r.querySelector('b').textContent = Math.floor(sc).toLocaleString(); r.querySelector('small').textContent = Math.floor(dd).toLocaleString() + ' m' + extra; rows.appendChild(r); };
+  const fx = f => f ? ' · ' + (f / 1000).toFixed(1) + ' s' : '';
+  mk('You', CHL.mySc || 0, CHL.myD || 0, fx(CHL.fin), w === 'me'); if (t) mk(tn, t.sc || 0, t.d || 0, fx(t.fin) + (chThemDone() ? '' : ' · running'), w === 'them');
+  const host = d.host === chMe(); $('bChRematch').style.display = host && w ? '' : 'none'; $('bChLobby').style.display = host && w ? '' : 'none';
+  $('bChDone').textContent = !host && w ? 'Leave (or wait for a rematch)' : 'Done'; }
+// the run itself: starts from chGo, nothing else is a challenge run
+{ const sr = startRun; startRun = function () { G.chOn = !!G.chNext; G.chNext = false; if (!G.chOn) { $('chalHud').style.display = 'none'; chGhostEnd(); } const r = sr.apply(this, arguments); if (G.chOn) { chGhostStart(); $('chalHud').style.display = ''; } return r; }; }
+{ const orv = offerRevive; offerRevive = function () { if (G.chOn) return false; return orv.apply(this, arguments); }; } // no Save Me in a live challenge: crash and your score stops
+{ const er = endRun; endRun = function (win, reason) { const was = G.chOn && G.scene === 'play'; if (was) { CHL.myD = G.dist; CHL.mySc = Math.floor(G.score); if (!G.deathMsg || reason === 'chal') {} }
+  const r = er.apply(this, arguments); if (was) { G.chOn = false; $('chalHud').style.display = 'none'; chGhostEnd(); CHL.endSent = false; chSync(); setTimeout(() => { if (!CHL.res) chResShow(); }, 900); } return r; }; }
+{ const gm = goMenu; goMenu = function () { if (G.chOn) { G.chOn = false; $('chalHud').style.display = 'none'; } chGhostEnd(); return gm.apply(this, arguments); }; }
+// called every frame from update()
+function chalUpd(dt) { if (!G.chOn || !CHL.live) return; chRec(); const el = chEl();
+  if (CHL.mode === 'time' && el >= CHL.goal && G.scene === 'play' && !G.dying) { sfx('bell'); G.deathMsg = 'Time!'; endRun(true, 'chal'); return; }
+  if (CHL.mode === 'score' && !CHL.fin && G.score >= CHL.goal && G.scene === 'play' && !G.dying) { CHL.fin = Math.round(el * 1000); sfx('bell'); popup('YOU HIT ' + CHL.goal.toLocaleString() + '!', '#7dff9a'); G.deathMsg = 'You reached ' + CHL.goal.toLocaleString() + '!'; endRun(true, 'chal'); return; }
+  chGhostUpd(dt); chHud(dt); }
+// ---- your friend's runner in the hallway: see-through, orange, name above. Lane, jumps and slides come from their real
+// run (about a second late, the time it takes to arrive); where they are along the hallway is moved up to "right now".
+function chGhostStart() { chGhostEnd(); try { const a = makeActor(roleSpec('student')); a.root.rotation.y = Math.PI; scene.add(a.root);
+  a.model.traverse(m => { if (!m.isMesh) return; const mats = Array.isArray(m.material) ? m.material : [m.material]; const nm = mats.map(x => { const c = x.clone(); c.transparent = true; c.opacity = 0.6; c.depthWrite = false; if (c.color) c.color.lerp(new THREE.Color('#ffb35c'), 0.7); if (c.emissive) c.emissive.set('#a04a00'); return c; }); m.material = Array.isArray(m.material) ? nm : nm[0]; m.castShadow = false; m.renderOrder = 3; });
+  const d = CHL.doc || {}, n = safeName(d.host === chMe() ? d.gn : d.hn); const tag = makeTag(n); tag.position.set(0, 2.25, 0); a.root.add(tag); a.root.visible = false;
+  CHL.ghost = { act: a, n, x: 0, y: 0, d: 0, fell: 0 }; } catch (e) { CHL.ghost = null; } }
+function chGhostEnd() { const g = CHL.ghost; if (!g) return; try { scene.remove(g.act.root); disposeActor(g.act); } catch (e) {} CHL.ghost = null; }
+function chThemNow() { // their distance right now (estimated), plus the pose from their latest real samples
+  const last = CHL.kfLast; if (last < 0) return null; const el = chEl(), done = chThemDone(), t = CHL.them || {};
+  const pi = clamp(el / CH_DT - 6, 0, last), i = Math.floor(pi), j = Math.min(last, i + 1), u = pi - i, A = CHL.kf[i] || CHL.kf[last], B = CHL.kf[j] || A;
+  const L = CHL.kf[last], P2 = CHL.kf[Math.max(0, last - 5)] || L, v = last > 0 ? Math.max(0, (L.d - P2.d) / ((last - Math.max(0, last - 5)) * CH_DT || 1)) : 0;
+  const ahead = done ? 0 : clamp(el - last * CH_DT, 0, 2.5), dNow = done ? Math.max(L.d, t.d || 0) : L.d + v * ahead;
+  return { d: dNow, x: A.x + (B.x - A.x) * u, y: A.y + (B.y - A.y) * u, f: A.f, done, sc: t.sc || 0, latest: L }; }
+function chGhostUpd(dt) { const g = CHL.ghost, s = chThemNow(); CHL.tn = s; if (!g || !s) return; const a = g.act;
+  g.d = g.d ? g.d + (s.d - g.d) * Math.min(1, dt * 3) + (s.done ? 0 : (G.speed || 0) * 0 ) : s.d; const rel = g.d - G.dist;
+  g.x += (s.x - g.x) * Math.min(1, dt * 10); g.y = s.y; a.root.position.set(g.x, g.y, -rel); a.root.visible = rel > -9 && rel < 70;
+  if (s.done) { if (!g.fell) { g.fell = 1; a.pose('die', 1.2, 0.08); popup(g.n.toUpperCase() + (CHL.them && CHL.them.fin ? ' FINISHED!' : ' CRASHED!'), '#ffb35c'); } } else a.pose(s.f ? 'roll' : 'run', clamp(G.speed / 11.5, 1, 2.2));
+  a.update(dt); }
+// ---- the split bar: your run on the left, theirs on the right ----
+function chLane(cv, x, y, f, out, col) { const c = cv.getContext('2d'), W = cv.width, H = cv.height; c.clearRect(0, 0, W, H); c.fillStyle = '#2a3266'; c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 2; c.setLineDash([6, 6]); for (const lx of [W / 3, W * 2 / 3]) { c.beginPath(); c.moveTo(lx, 0); c.lineTo(lx, H); c.stroke(); } c.setLineDash([]);
+  const px = W / 2 + clamp(x / (laneW || 2.5), -1.3, 1.3) * W / 3, py = H * 0.7 - Math.min(1, y / 2.6) * H * 0.35, r = f ? 6 : 8 + Math.min(4, y * 1.5);
+  c.globalAlpha = out ? 0.4 : 1; c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse(px, H * 0.74, 9, 3, 0, 0, 7); c.fill();
+  c.fillStyle = col; c.strokeStyle = '#1d2340'; c.lineWidth = 3; c.beginPath(); if (f) c.ellipse(px, py + 4, 11, 5, 0, 0, 7); else c.arc(px, py, r, 0, 7); c.fill(); c.stroke();
+  if (out) { c.globalAlpha = 1; c.fillStyle = '#fff'; c.font = 'bold 22px system-ui'; c.textAlign = 'center'; c.fillText('✕', W / 2, H / 2 + 8); } c.globalAlpha = 1; }
+function chHud(dt) { CHL.hudT = (CHL.hudT || 0) + dt; if (CHL.hudT < 0.1) return; CHL.hudT = 0; const el = chEl(), s = CHL.tn, t = CHL.them;
+  const me = Math.floor(G.score), th = s ? Math.floor(s.sc) : 0, d = CHL.doc || {};
+  const topTxt = CHL.mode === 'time' ? '⏱ ' + Math.max(0, Math.ceil(CHL.goal - el)) + 's' : '🎯 ' + CHL.goal.toLocaleString(); setText('chTop', topTxt);
+  setText('chScMe', me.toLocaleString()); setText('chDMe', Math.floor(G.dist) + ' m');
+  setText('chNmThem', safeName((t && t.name) || (d.host === chMe() ? d.gn : d.hn))); setText('chScThem', s ? th.toLocaleString() : '…'); setText('chDThem', s ? Math.floor(s.d) + ' m' + (s.done ? (t && t.fin ? ' ✓' : ' · out') : '') : 'connecting…');
+  const top = CHL.mode === 'score' ? CHL.goal : Math.max(me, th, 1); $('chBarMe').style.width = Math.min(100, me / top * 100) + '%'; $('chBarThem').style.width = Math.min(100, th / top * 100) + '%';
+  document.querySelector('#chalHud .them').classList.toggle('out', !!(s && s.done));
+  chLane($('chCvMe'), P.x, P.y, P.slide > 0, false, '#7dff9a'); if (s) chLane($('chCvThem'), s.latest.x, s.latest.y, s.latest.f, s.done, '#ffb35c');
+  const R = CHL.rec, ti = t && R && R.s.length ? Math.min(R.s.length - 1, Math.floor((t.t || 0) / 1000 / CH_DT)) : -1, meThen = ti >= 0 && !s.done ? R.s[ti] : me; // their score is ~1 s old: compare it with yours at that same second
+  const gap = meThen - th, gm = s ? Math.round(s.d - G.dist) : 0;
+  setText('chLead', topTxt + '  ·  ' + (!s ? (Date.now() - CHL.t0 > 6000 ? 'Waiting for your friend\'s run…' : '') : gap > 0 ? 'You lead by ' + gap.toLocaleString() + (gm < -3 ? ' · ' + (-gm) + ' m ahead' : '') : gap < 0 ? 'Behind by ' + (-gap).toLocaleString() + (gm > 3 ? ' · they\'re ' + gm + ' m ahead' : '') : 'Tied!')); }
+// ---- buttons ----
+document.querySelectorAll('#chMode button').forEach(b => b.onclick = () => { sfx('click'); chSetRule(b.dataset.m, CH_GOALS[b.dataset.m === 'score' ? 'score' : 'time'][1]); chPushRule(); });
+$('bChMake').onclick = async () => { sfx('click'); try { const a = await Online.token(), name = await Online.claimName().catch(() => save.name);
+  CHL.code = chCodeNew(); CHL.host = true; CHL.armed = 0; CHL.res = null; CHL.off = null; CHL.rtt = 1e9;
+  await fsReq('PATCH', docPath('chal', CHL.code), a.idToken, fsEnc({ host: a.uid, hn: safeName(name || save.name || 'Runner'), guest: '', gn: '', seed: newSeed(), mode: CHL.mode, goal: CHL.goal, st: 'open', startAt: 0, ts: Date.now() }));
+  await chWriteMe(); await chReadRoom(); chShow(); chPollAt(1500); try { PlayStats.add('chal'); } catch (e) {} }
+  catch (e) { CHL.code = ''; toast('Couldn\'t make a challenge', e.status === 403 ? 'The database rules need updating (see the setup notes)' : 'Check your connection', 2200); } };
+async function chJoin(c) { c = String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!chCodeOk(c)) { toast('Enter the 5-character code', '', 1400); return; }
+  try { const a = await Online.token(), name = await Online.claimName().catch(() => save.name); const d = fsDoc(await fsReq('GET', docPath('chal', c), a.idToken));
+    if (!d || Date.now() - (d.ts || 0) > 6 * 3600000) throw new Error('old');
+    if (d.host === a.uid) { CHL.code = c; CHL.host = true; CHL.doc = d; CHL.mode = d.mode; CHL.goal = d.goal; chPickShow(); chShow(); chPollAt(1500); return; }
+    if (isBlocked(d.host)) throw new Error('blocked');
+    if (d.guest && d.guest !== a.uid) { toast('That challenge already has two players', 'Ask your friend to make a new one', 1800); return; }
+    if (d.st !== 'open' && d.guest !== a.uid) { toast('That challenge already started', '', 1500); return; }
+    CHL.code = c; CHL.host = false; CHL.armed = 0; CHL.res = null; CHL.off = null; CHL.rtt = 1e9;
+    if (d.guest !== a.uid) await fsReq('PATCH', docPath('chal', c), a.idToken, fsEnc(Object.assign(chDocOut(d), { guest: a.uid, gn: safeName(name || save.name || 'Runner'), ts: Date.now() })));
+    await chWriteMe(); await chReadRoom(); CHL.mode = CHL.doc.mode; CHL.goal = CHL.doc.goal; chShow(); chPollAt(1500); sfx('power'); try { PlayStats.add('chalJoin'); } catch (e) {} }
+  catch (e) { CHL.code = ''; toast('No challenge with that code', 'Check the code with your friend', 1800); } }
+$('bChJoin').onclick = () => { sfx('click'); chJoin($('chCode').value); };
+$('chCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('bChJoin').click(); });
+$('bChGo').onclick = async () => { sfx('click'); const d = CHL.doc; if (!d || !d.guest) { toast('Wait for your friend to join', 'Send them the link first', 1600); return; }
+  try { const a = await Online.token(); if (CHL.off == null) await chWriteMe(); const at = Math.round(chNow() + 5000);
+    await fsReq('PATCH', docPath('chal', CHL.code), a.idToken, fsEnc(Object.assign(chDocOut(d), { mode: CHL.mode, goal: CHL.goal, st: 'go', startAt: at, ts: Date.now() }))); await chReadRoom(); chArm(CHL.doc); } catch (e) { toast('Couldn\'t start', 'Try again', 1400); } };
+$('bChShare').onclick = () => { sfx('click'); const d = CHL.doc || {}; oneTapShare({ title: 'Challenge me live in Hallway Dash', text: '⚔️ Race me LIVE in Hallway Dash! ' + chRuleTxt(d.mode || CHL.mode, d.goal || CHL.goal) + '. Code: ' + CHL.code, url: playUrl('ch=' + CHL.code), okMsg: 'Send it to one friend' }); };
+async function chLeave(quiet) { clearInterval(CHL.poll); clearInterval(CHL.cd); $('chalCount').style.display = 'none'; const c = CHL.code, d = CHL.doc, host = CHL.host;
+  Object.assign(CHL, { code: '', host: false, doc: null, them: null, live: false, armed: 0, res: null, kf: [], kfLast: -1, off: null, rtt: 1e9 }); $('chalRes').classList.remove('show'); $('chalHud').style.display = 'none';
+  if (!quiet && c) { try { const a = await Online.token(); if (host) await fsReq('DELETE', docPath('chal', c), a.idToken); else if (d && d.guest === a.uid) await fsReq('PATCH', docPath('chal', c), a.idToken, fsEnc(Object.assign(chDocOut(d), { guest: '', gn: '', st: 'open', ts: Date.now() }))); await fsReq('DELETE', docPath('chalP', c + '_' + a.uid), a.idToken).catch(() => {}); } catch (e) {} }
+  if (curScreen === 'sChal') chShow(); }
+$('bChLeave').onclick = () => { sfx('click'); chLeave(); };
+$('bChOld').onclick = () => { showScreen('sModes'); openDuel(); };
+$('bChRematch').onclick = async () => { sfx('click'); const d = CHL.doc; if (!d) return; if (!d.guest) { toast('Your friend left', '', 1400); return; }
+  try { const a = await Online.token(); const at = Math.round(chNow() + 6000); await fsReq('PATCH', docPath('chal', CHL.code), a.idToken, fsEnc(Object.assign(chDocOut(d), { seed: newSeed(), mode: CHL.mode, goal: CHL.goal, st: 'go', startAt: at, ts: Date.now() }))); await chReadRoom(); chArm(CHL.doc); } catch (e) { toast('Couldn\'t start a rematch', 'Try again', 1400); } };
+$('bChLobby').onclick = async () => { sfx('click'); $('chalRes').classList.remove('show'); const d = CHL.doc; if (d && CHL.host) { try { const a = await Online.token(); await fsReq('PATCH', docPath('chal', CHL.code), a.idToken, fsEnc(Object.assign(chDocOut(d), { st: 'open', startAt: 0, ts: Date.now() }))); await chReadRoom(); } catch (e) {} } goMenu(); openChal(); };
+$('bChDone').onclick = () => { sfx('click'); $('chalRes').classList.remove('show'); if (CHL.host || CHL.res) chLeave(); };
+// while the result is up and you're the guest, a rematch starts by itself (chTick arms it)
+// ---- where it shows up: Play Modes and Compete (in place of "Duel a Friend" and "Live Race"), the Friends board, and ?ch= links ----
+{ const bm = buildModes; buildModes = function () { const r = bm.apply(this, arguments); try { const box = $('modeList'); for (const c of box.querySelectorAll('.modeCard.duel')) { c.querySelector('.mi').textContent = '⚔️'; c.querySelector('b').textContent = 'Challenge a Friend · LIVE'; c.querySelector('small').textContent = 'Run at the same time as a friend on the same hallway and watch them run next to you. Pick a time limit or a score to reach.'; const st = save.chStats; c.querySelector('em').textContent = st ? 'Your record: ' + st.w + 'W ' + st.l + 'L' : 'Make a challenge or join with a code'; c.onclick = () => { sfx('click'); openChal(); }; box.prepend(c); } } catch (e) {} return r; }; }
+{ const bc = buildCompete; buildCompete = function () { const r = bc.apply(this, arguments); try { const box = $('competeList'), first = [...box.querySelectorAll('.modeCard')].find(c => /Live Race/.test(c.textContent)); if (first) { box.prepend(first); first.querySelector('.mi').textContent = '⚔️'; first.querySelector('b').textContent = 'Challenge a Friend · LIVE'; first.querySelector('small').textContent = 'You and a friend run the same hallway at the same time and see each other. Time limit or first to a score.'; first.querySelector('em').textContent = Online.ready() ? 'Make or join a challenge' : 'Needs the online board (13+)'; first.onclick = e => { e.stopPropagation(); sfx('click'); openChal(); }; } } catch (e) {} return r; }; }
+$('chalLive').textContent = '⚔️ Live challenge'; $('chalLive').onclick = e => { if (e) e.stopPropagation(); openChal(); };
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->
