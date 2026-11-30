@@ -3742,22 +3742,23 @@ function applyAudioSettings() {
 /* ---------------- 2D OVERLAY HELPERS ---------------- */
 function rrPath(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 /* speech bubble */
-// Drawn at one fixed font size and scaled smoothly with the canvas transform. Rounding the font to whole pixels
+// Drawn at one fixed font size and scaled smoothly with the canvas transform, at the speaker's true perspective size. Rounding the font to whole pixels
 // (round 32) made every bubble jump a size step every few frames as a classmate walked closer, so the text
 // looked like it was twitching. Text width is still measured once per line of text and cached.
 const BUB_FS = 20, BUB_FONT = '900 ' + BUB_FS + 'px "Trebuchet MS",sans-serif', BUB_W = new Map();
 function bubble(sx, sy, text, s, col) {
   if (sy < 175) return; // never draw under the score/HUD panels
-  const fs = clamp(s * 0.3, 9, 22), k = fs / BUB_FS;
+  const fs = Math.min(s * 0.36, 22), k = fs / BUB_FS; // true perspective size (like a sign ~0.36 m tall), so it shrinks and grows with the speaker; no floor, which used to freeze far bubbles at 9px
   ctx.font = BUB_FONT;
   let tw = BUB_W.get(text); if (tw === undefined) { tw = ctx.measureText(text).width; if (BUB_W.size > 400) BUB_W.clear(); BUB_W.set(text, tw); }
-  sx = clamp(sx, tw * k / 2 + 22, W - tw * k / 2 - 22);
+  const bx = clamp(sx, tw * k / 2 + 22, W - tw * k / 2 - 22); // near a screen edge the bubble slides in, but its tail still points at the speaker
   const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * clamp((sy - 175) / 30, 0, 1); // fade out near the HUD instead of popping off
   const f = BUB_FS, w = tw + f * 0.9, h = f * 1.5, x = -w / 2, y = -h - f * 0.5;
-  ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k);
+  const tx = clamp((sx - bx) / k, x + f * 0.6, -x - f * 0.6);
+  ctx.save(); ctx.translate(bx, sy); ctx.scale(k, k);
   ctx.fillStyle = col || '#fff'; ctx.strokeStyle = '#1b1f3b'; ctx.lineWidth = Math.max(1.5, fs * 0.12) / k;
   rrPath(x, y, w, h, h * 0.4); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-f * 0.3, y + h - 1); ctx.lineTo(0, y + h + f * 0.45); ctx.lineTo(f * 0.25, y + h - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx - f * 0.3, y + h - 1); ctx.lineTo(tx, y + h + f * 0.45); ctx.lineTo(tx + f * 0.25, y + h - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#1b1f3b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, y + h / 2 + 1);
   ctx.restore(); ctx.globalAlpha = a0;
 }
@@ -4392,6 +4393,25 @@ function render() {
   drawOverlay();
   if (G.scene === 'play') updateHUD();
 }
+// Where a speech bubble sits in the world: just above the head of the classmate who is talking, taken from the
+// model as it was just drawn (side offsets like the locker kid, sway, replay offset and the spawn grow-in included),
+// so the bubble stays glued to them instead of floating at the obstacle's lane centre.
+const _bubV = new THREE.Vector3(), _bubH = new THREE.Vector3();
+function bubbleAnchor(o) {
+  const m = o.mesh; if (!m || !m.visible) return false;
+  const sc = m.scale.x || 1, a = o.acts && o.acts.length === 1 ? o.acts[0] : null;
+  if (a) {
+    _bubV.setFromMatrixPosition(a.root.matrixWorld); // feet: steady x/z (the head sways with every step)
+    const hd = a.bone && a.bone('Head');
+    if (hd) { _bubH.setFromMatrixPosition(hd.matrixWorld); const hy = _bubH.y - _bubV.y; o.bubY = o.bubY === undefined ? hy : o.bubY + (hy - o.bubY) * 0.12; _bubV.y += o.bubY + 0.32 * sc; } // head height, smoothed so the walk bob doesn't shake it
+    else _bubV.y += ((o.K.h || 1.7) + 0.35) * sc;
+  } else { _bubV.setFromMatrixPosition(m.matrixWorld); _bubV.y += ((o.K.h || 1.7) + 0.35) * sc; } // groups: above the middle of the group
+  return true;
+}
+function projWorld(v) {
+  const d = camera.position.distanceTo(v); V3.copy(v).project(camera);
+  return [(V3.x + 1) / 2 * W, (1 - V3.y) / 2 * H, H / (2 * d * Math.tan(camera.fov * Math.PI / 360)), V3.z];
+}
 function drawOverlay() {
   ctx = octx;
   ctx.clearRect(0, 0, W, H);
@@ -4414,7 +4434,8 @@ function drawOverlay() {
     if (o.flying || !o.say || o.z > 34 || o.z < PZ + 0.5) continue;
     const always = o.shout > 0 || o.kind === 'group' || o.kind === 'sleepy';
     if (!always && (o.K.steps || o.z >= 26)) continue;
-    const [sx, sy, s, vz] = toScreen(o.x, (o.K.h || 1.7) + 0.35, o.z);
+    if (!bubbleAnchor(o)) continue;
+    const [sx, sy, s, vz] = projWorld(_bubV);
     if (vz > 1) continue;
     ctx.globalAlpha = always ? clamp((34 - o.z) / 6, 0, 1) : clamp((26 - o.z) / 4, 0, 1); // fade in, never pop in
     bubble(sx, sy, o.say, s, o.shout > 0 && o.K.steps ? '#ffe066' : '#fff');
