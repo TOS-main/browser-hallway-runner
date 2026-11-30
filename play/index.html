@@ -443,7 +443,7 @@ input,select{font-family:'Patrick Hand',sans-serif;font-size:18px;background:#ff
 .mLeft .card.small .ico{width:30px;height:30px}
 #pushBtn{position:fixed;left:12px;bottom:max(18px,env(safe-area-inset-bottom));z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:conic-gradient(#ffc400 var(--p,360deg),#8a8fa8 0);color:#1d2340;font-family:'Luckiest Guy',sans-serif;cursor:pointer;touch-action:manipulation}
 #pushBtn .hw{font-size:24px;line-height:1}#pushBtn small{font-size:11px}#pushBtn.cool{filter:saturate(.6)}#pushBtn.show{display:flex}
-#pushBtn.pads{background:conic-gradient(#ff7b00 360deg,#ff7b00 0);animation:tutPulse .6s ease-in-out infinite}
+#pushBtn.pads{background:conic-gradient(#ff7b00 360deg,#ff7b00 0);animation:tutPulse .6s ease-in-out infinite}#pushBtn.pads.calm{animation:none}
 #quizBox{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 160px);left:50%;transform:translateX(-50%);z-index:7;display:none;pointer-events:none;background:#2f4f3a;color:#fff;border:4px solid #c9a26b;border-radius:12px;padding:8px 16px;font-family:'Luckiest Guy',sans-serif;font-size:24px;letter-spacing:1px;box-shadow:0 5px 0 #1b1f3b;white-space:nowrap}#quizBox.show{display:block;animation:tutPulse 1s ease-in-out infinite}
 .combo{font-size:14px;color:#fff;background:#ff8a00!important;padding:4px 10px}.combo.hot{background:#ff2bd6!important;animation:tutPulse .5s ease-in-out infinite}.cbar{height:5px;background:rgba(0,0,0,.3);border-radius:3px;margin-top:3px;overflow:hidden}.cbar i{display:block;height:100%;background:#fff;width:0}
 .oHook{background:linear-gradient(180deg,#ffe066,#ffb703);border:3px solid var(--ink);border-radius:14px;padding:9px 12px;margin:6px 0 8px;font-family:'Luckiest Guy',sans-serif;font-size:clamp(16px,4.4vw,21px);letter-spacing:.3px;text-align:center;color:#1d2340;box-shadow:0 4px 0 var(--ink);animation:hookPulse 1.4s ease-in-out infinite}
@@ -1853,11 +1853,11 @@ if (save.ftue === undefined) save.ftue = ftueHadProgress(save) ? 1 : 0; // saved
 function ftueOpen() { return save.ftue === 1 || (save.ftue === undefined && ftueHadProgress(save)) || !!save.ftueFar || (save.bestDist || 0) >= FTUE_M || (save.unlocked || 1) > FTUE_STAGE || (save.runsTotal || 0) >= FTUE_RUNS || adminOn(); }
 const FTUE_GATED = { bLeague: 'League', bTourney: 'Weekly Tournament', bClubs: 'Clubs', bMakerHidden: 'Level Maker' };
 function ftueDeny(what) { try { sfx('deny'); } catch (e) {} toast('🔒 ' + what, 'Unlocks when you run ' + FTUE_M + ' m in one run or clear Stage ' + FTUE_STAGE, 1800); }
-const pushUnlocked = () => (save.runsTotal || 0) >= 3 && ftueOpen(); // PUSH shows up from your 4th run AND after the first milestone (round 31), so early runs are swipes only
+const pushUnlocked = () => true; // round 39: the ✋ PUSH button is back on screen from the very first run (it's never needed, but it shows you can). It used to wait for your 4th run + the first milestone (round 31)
 // little bounce on a HUD number (coins, multiplier) when it goes up
 function bumpEl(id, k) { const el = document.getElementById(id); if (!el || !el.animate || (typeof A11Y === 'function' && A11Y().flash)) return; try { el.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + (k || 1.2) + ')', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); } catch (e) {} }
 // power-up pickup: a coloured flash from the edges of the screen and a quick zoom punch
-function pwBurst(kind) { G.fovKick = 1; const col = { pass: '255,214,10', cheat: '155,246,255', energy: '255,143,171', spring: '125,255,154' }[kind] || '255,255,255'; const el = document.getElementById('pwFlash'); if (!el || (typeof A11Y === 'function' && A11Y().flash)) return; el.style.setProperty('--c', col); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
+function pwBurst(kind) { G.fovKick = 1; const col = { pass: '255,214,10', cheat: '155,246,255', energy: '255,143,171', spring: '125,255,154', gloves: '255,123,0' }[kind] || '255,255,255'; const el = document.getElementById('pwFlash'); if (!el || (typeof A11Y === 'function' && A11Y().flash)) return; el.style.setProperty('--c', col); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 // the website asks for the age group too (it used to skip it and treat everyone as 13-15): Google Analytics and the
 // AdSense script only load once the player says how old they are (child-directed for under-13s), and analytics only for 16+.
 // Website players who were set to 13-15 without being asked are asked once.
@@ -3747,22 +3747,23 @@ function applyAudioSettings() {
 /* ---------------- 2D OVERLAY HELPERS ---------------- */
 function rrPath(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 /* speech bubble */
-// Drawn at one fixed font size and scaled smoothly with the canvas transform. Rounding the font to whole pixels
+// Drawn at one fixed font size and scaled smoothly with the canvas transform, at the speaker's true perspective size. Rounding the font to whole pixels
 // (round 32) made every bubble jump a size step every few frames as a classmate walked closer, so the text
 // looked like it was twitching. Text width is still measured once per line of text and cached.
 const BUB_FS = 20, BUB_FONT = '900 ' + BUB_FS + 'px "Trebuchet MS",sans-serif', BUB_W = new Map();
 function bubble(sx, sy, text, s, col) {
   if (sy < 175) return; // never draw under the score/HUD panels
-  const fs = clamp(s * 0.3, 9, 22), k = fs / BUB_FS;
+  const fs = Math.min(s * 0.36, 22), k = fs / BUB_FS; // true perspective size (like a sign ~0.36 m tall), so it shrinks and grows with the speaker; no floor, which used to freeze far bubbles at 9px
   ctx.font = BUB_FONT;
   let tw = BUB_W.get(text); if (tw === undefined) { tw = ctx.measureText(text).width; if (BUB_W.size > 400) BUB_W.clear(); BUB_W.set(text, tw); }
-  sx = clamp(sx, tw * k / 2 + 22, W - tw * k / 2 - 22);
+  const bx = clamp(sx, tw * k / 2 + 22, W - tw * k / 2 - 22); // near a screen edge the bubble slides in, but its tail still points at the speaker
   const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * clamp((sy - 175) / 30, 0, 1); // fade out near the HUD instead of popping off
   const f = BUB_FS, w = tw + f * 0.9, h = f * 1.5, x = -w / 2, y = -h - f * 0.5;
-  ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k);
+  const tx = clamp((sx - bx) / k, x + f * 0.6, -x - f * 0.6);
+  ctx.save(); ctx.translate(bx, sy); ctx.scale(k, k);
   ctx.fillStyle = col || '#fff'; ctx.strokeStyle = '#1b1f3b'; ctx.lineWidth = Math.max(1.5, fs * 0.12) / k;
   rrPath(x, y, w, h, h * 0.4); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(-f * 0.3, y + h - 1); ctx.lineTo(0, y + h + f * 0.45); ctx.lineTo(f * 0.25, y + h - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx - f * 0.3, y + h - 1); ctx.lineTo(tx, y + h + f * 0.45); ctx.lineTo(tx + f * 0.25, y + h - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.fillStyle = '#1b1f3b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, y + h / 2 + 1);
   ctx.restore(); ctx.globalAlpha = a0;
 }
@@ -4079,6 +4080,11 @@ const KINDS = {
     build(o) { const g = new THREE.Group(); o.spin = grp(g); box(o.spin, 0.26, 0.16, 0.46, '#3ccf6e', 0, 0.08, 0); box(o.spin, 0.28, 0.05, 0.48, '#ffffff', 0, -0.02, 0); for (let i = 0; i < 4; i++) { const c = cyl(o.spin, 0.09, 0.025, MS('#c0c4cc', 0.3, 0.9), 0, -0.08 - i * 0.06, 0); }
       mesh(GEO.sph, MGlow('#7dff9a', 0.32), g, 0, 0, 0, 0.62, 0.62, 0.62); return g; },
     anim(o, t) { o.spin.rotation.y = t * 2.5; o.spin.position.y = Math.sin(t * 6) * 0.14; } },
+  // SHOVE GLOVES (round 39): unlimited PUSH for a few seconds, no cooldown
+  gloves: { cat: 'pick', r: 1.0, power: true,
+    build(o) { const g = new THREE.Group(); o.spin = grp(g); for (const sx of [-1, 1]) { ball(o.spin, 0.17, '#e63946', sx * 0.17, 0.06, 0); ball(o.spin, 0.08, '#e63946', sx * 0.27, 0.12, 0.06); cyl(o.spin, 0.12, 0.12, '#ffffff', sx * 0.17, -0.14, 0); }
+      mesh(GEO.sph, MGlow('#ff7b00', 0.32), g, 0, 0, 0, 0.62, 0.62, 0.62); return g; },
+    anim(o, t) { o.spin.rotation.y = t * 2.5; o.spin.position.y = Math.sin(t * 5) * 0.1; } },
   energy: { cat: 'pick', r: 1.0, power: true,
     build(o) { const g = new THREE.Group(); o.spin = grp(g); texBox(o.spin, 0.32, 0.48, 0.22, juiceTex(), 'juice', '#ff6b6b'); const s = cyl(o.spin, 0.02, 0.3, '#ffffff', 0.08, 0.32, 0); s.rotation.z = -0.3; mesh(GEO.sph, MGlow('#ff3d8b', 0.3), g, 0, 0, 0, 0.6, 0.6, 0.6); return g; },
     anim(o, t) { o.spin.rotation.y = t * 2; o.spin.position.y = Math.sin(t * 4 + 2) * 0.08; } },
@@ -4397,6 +4403,25 @@ function render() {
   drawOverlay();
   if (G.scene === 'play') updateHUD();
 }
+// Where a speech bubble sits in the world: just above the head of the classmate who is talking, taken from the
+// model as it was just drawn (side offsets like the locker kid, sway, replay offset and the spawn grow-in included),
+// so the bubble stays glued to them instead of floating at the obstacle's lane centre.
+const _bubV = new THREE.Vector3(), _bubH = new THREE.Vector3();
+function bubbleAnchor(o) {
+  const m = o.mesh; if (!m || !m.visible) return false;
+  const sc = m.scale.x || 1, a = o.acts && o.acts.length === 1 ? o.acts[0] : null;
+  if (a) {
+    _bubV.setFromMatrixPosition(a.root.matrixWorld); // feet: steady x/z (the head sways with every step)
+    const hd = a.bone && a.bone('Head');
+    if (hd) { _bubH.setFromMatrixPosition(hd.matrixWorld); const hy = _bubH.y - _bubV.y; o.bubY = o.bubY === undefined ? hy : o.bubY + (hy - o.bubY) * 0.12; _bubV.y += o.bubY + 0.32 * sc; } // head height, smoothed so the walk bob doesn't shake it
+    else _bubV.y += ((o.K.h || 1.7) + 0.35) * sc;
+  } else { _bubV.setFromMatrixPosition(m.matrixWorld); _bubV.y += ((o.K.h || 1.7) + 0.35) * sc; } // groups: above the middle of the group
+  return true;
+}
+function projWorld(v) {
+  const d = camera.position.distanceTo(v); V3.copy(v).project(camera);
+  return [(V3.x + 1) / 2 * W, (1 - V3.y) / 2 * H, H / (2 * d * Math.tan(camera.fov * Math.PI / 360)), V3.z];
+}
 function drawOverlay() {
   ctx = octx;
   ctx.clearRect(0, 0, W, H);
@@ -4419,7 +4444,8 @@ function drawOverlay() {
     if (o.flying || !o.say || o.z > 34 || o.z < PZ + 0.5) continue;
     const always = o.shout > 0 || o.kind === 'group' || o.kind === 'sleepy';
     if (!always && (o.K.steps || o.z >= 26)) continue;
-    const [sx, sy, s, vz] = toScreen(o.x, (o.K.h || 1.7) + 0.35, o.z);
+    if (!bubbleAnchor(o)) continue;
+    const [sx, sy, s, vz] = projWorld(_bubV);
     if (vz > 1) continue;
     ctx.globalAlpha = always ? clamp((34 - o.z) / 6, 0, 1) : clamp((26 - o.z) / 4, 0, 1); // fade in, never pop in
     bubble(sx, sy, o.say, s, o.shout > 0 && o.K.steps ? '#ffe066' : '#fff');
@@ -5477,6 +5503,7 @@ function landTrick() {
   emit(P.x, 0.3, 0.2, 14, '#ffd60a', 4, 0.5, 0.25, 4, true, true); mission('tricks', 1); G.tricksLanded = (G.tricksLanded || 0) + 1; addChain(2);
 }
 const PUSH_CD = 8, pushCD = () => Math.max(3, pwTime('push'));
+const GLOVES_T = 9, GLOVES_CD = 0.25; // Shove Gloves: 9 s of unlimited pushes (a push every quarter second)
 function pushOne(o, quiet) {
   const side = o.x > 0.3 ? 1 : o.x < -0.3 ? -1 : (Math.random() < 0.5 ? -1 : 1);
   o.pushed = { dir: side, t: 0 }; o.ignore = true; o.vz = 0; o.shout = 1.4; o.say = pick(['HEY!', 'RUDE!', 'Excuse YOU!', 'Whoa!', 'My lunch!!']);
@@ -5494,7 +5521,7 @@ function doPush() {
     if (dz < -0.8 || dz > 20 || (ax > hw + 0.8 && !(dz < 10 && ax < laneW * 1.15 + hw))) continue;
     pushOne(o, true); n++; G.tpPushed = true; addChain(1); stats().pushed = (stats().pushed || 0) + 1;
   }
-  G.pushCd = G.padsT > 0 ? 0.6 : pushCD(); G.pushAnim = 0.45; sfx(n ? 'bump' : 'lane'); if (n) buzz('push');
+  G.pushCd = G.pw.gloves > 0 ? GLOVES_CD : G.padsT > 0 ? 0.6 : pushCD(); G.pushAnim = 0.45; sfx(n ? 'bump' : 'lane'); if (n) buzz('push');
   if (n) { G.score += 40 * n * scoreMult(); popup(n > 1 ? 'COMING THROUGH! x' + n : 'EXCUSE ME!', '#ffd60a'); mission('dodges', n); } else popup('PUSH!', '#ffffff');
 }
 function useHeelys() {
@@ -6332,7 +6359,7 @@ function firstRunHints() {
 const G = {
   scene: 'menu', mode: 'infinite', levelIdx: 0, cfg: INF_CFG, paused: false, t: 0,
   dist: 0, score: 0, coins: 0, speed: 0, timeLeft: 0, objs: [], nextRow: 30, rowId: 0, rowCount: 0, prevSafe: 0, lastPower: 0,
-  themeKey: 'high', infStage: 0, weight: 1, pw: { pass: 0, cheat: 0, energy: 0, spring: 0 }, stumble: 0, dying: false, dyingT: 0, deathMsg: '',
+  themeKey: 'high', infStage: 0, weight: 1, pw: { pass: 0, cheat: 0, energy: 0, spring: 0, gloves: 0 }, stumble: 0, dying: false, dyingT: 0, deathMsg: '',
   finishSpawned: false, popups: [], shake: 0, flash: 0, countdown: 0, runPhase: 0, bellWarned: false, lastTick: 0, smashed: 0
 };
 window.__G = G;
@@ -6693,7 +6720,7 @@ function spawnRowInner(z) {
   if (G.scPlane && G.dist + z - PZ > G.scPlane) { G.scPlane = 0; G.lastPower = G.rowCount; addObj('cheat', safe, z - g * 0.5, { y: 1.0 }); }
   else if (G.rowCount - G.lastPower > 26 && Math.random() < 0.25) {
     G.lastPower = G.rowCount;
-    addObj(pick(['pass', 'cheat', 'energy', 'pass', 'cheat', 'energy', 'heelyPick', 'spring']), pick([-1, 0, 1]), z - g * 0.5, { y: 1.0 });
+    addObj(pick(['pass', 'cheat', 'energy', 'pass', 'cheat', 'energy', 'heelyPick', 'spring', 'gloves']), pick([-1, 0, 1]), z - g * 0.5, { y: 1.0 });
   }
   // extras between rows: gold stars (rare), daily-word letters, event tokens
   const free = [-1, 0, 1].filter(l => !occ[l]);
@@ -6739,7 +6766,7 @@ function startRun(mode, idx) {
   if (!fromMenu) { G.decorSeed = 1 + Math.floor(Math.random() * 997); for (const sg of segs) sg.userData.k = null; } // new hallway layout every run (the menu already picked one)
   clearObjs(); setCamera(); rebuildPlayer();
   Object.assign(G, { dist: 0, score: 0, coins: 0, nextRow: 30, rowId: 0, rowCount: 0, prevSafe: 0, lastPower: 0, stumble: 0, dying: false, finishSpawned: false, popups: [], lastStarD: -9999, zoneNow: 'hall', cafeT: undefined, shake: 0, flash: 0, paused: false, bellWarned: false, smashed: 0, endT: 0 });
-  G.pw = { pass: 0, cheat: 0, energy: 0, spring: 0 };
+  G.pw = { pass: 0, cheat: 0, energy: 0, spring: 0, gloves: 0 };
   G.fetchT = 25; G.juiced = false; G.foxSaved = false; G.loadoutDone = false; G.replayBuf = new ReplayRing(300);
 G.lastQuiz = 0; G.lastShortcut = 0; G.lastLetter = -999; G.tpStart = undefined; G.tpPushed = G.tpLane = G.tpBump = false;
   G.adminSlow = false; G.chain = 0; G.chainT = 0; G.bestChain = 0; G.comboBonus = 0; G.hunt = null; G.nextHunt = 1400 + Math.random() * 600;
@@ -7109,7 +7136,7 @@ function updHunt(dt) {
   else if ((h.next -= dt) <= 0 && h.t > 1) { h.next = h.type === 'scooter' ? 0.6 : 1.8; h.warn = 1.35; h.lane = P.lane; sfx('tick'); voice('look_out', 4); }
   if (h.t <= 0) { const pts = Math.round(1000 * scoreMult()); G.score += pts; G.coins += 20; popup('YOU ESCAPED! +' + pts, '#06d6a0'); sfx('win'); addChain(3); clearChase(); G.hunt = null; G.nextHunt = G.dist + 1700 + Math.random() * 900; stats().hunts = (stats().hunts || 0) + 1; }
 }
-const TIP_EXTRA = { shortcut: ['SHORTCUT!', 'Run through the classroom door: coins, no obstacles'], answer: ['POP QUIZ!', 'Run through the lane with the right answer'], cheat: ['PAPER PLANE', 'Grab it to fly over the whole hallway'], pass: ['HALL PASS', 'Grab it: smash through everything'], energy: ['JUICE BOX', 'Grab it: speed + coin magnet'], heelyPick: ['HEEL WHEELS', 'A free pair of Heel Wheels'], gstar: ['GOLD STAR', 'Rare! Spend them on revives and premium stuff'], otok: ['OUTFIT TOKEN', 'Buys outfits for your runner'] };
+const TIP_EXTRA = { shortcut: ['SHORTCUT!', 'Run through the classroom door: coins, no obstacles'], answer: ['POP QUIZ!', 'Run through the lane with the right answer'], cheat: ['PAPER PLANE', 'Grab it to fly over the whole hallway'], pass: ['HALL PASS', 'Grab it: smash through everything'], energy: ['JUICE BOX', 'Grab it: speed + coin magnet'], gloves: ['SHOVE GLOVES', 'Grab it: unlimited PUSH for ' + GLOVES_T + 's'], heelyPick: ['HEEL WHEELS', 'A free pair of Heel Wheels'], gstar: ['GOLD STAR', 'Rare! Spend them on revives and premium stuff'], otok: ['OUTFIT TOKEN', 'Buys outfits for your runner'] };
 function firstTip(o) {
   save.seen = save.seen || {}; const k = o.kind; if (save.seen[k]) return; let tip = TIP_EXTRA[k];
   if (!tip && o.K.cat === 'obs' && o.K.label) tip = [o.K.label.replace(/^(a|an|the|two) /, '').toUpperCase(), o.K.type === 'low' ? 'Swipe UP to jump it' : o.K.type === 'high' ? 'Swipe DOWN to slide under it' : o.acts && o.acts.length ? ($('pushBtn').classList.contains('show') ? 'Switch lanes, or tap PUSH' : 'Switch lanes to get around them') : 'Switch lanes to get around it'];
@@ -7477,7 +7504,7 @@ function update(dt) {
   if (!G.dying && !(G.pw.cheat > 0)) { const fl2 = floorAt(P.x); if (P.vy <= 0 && P.y < fl2 + 0.0001 && P.y > fl2 - 0.6) P.y = fl2; P.fl = fl2; }
 }
 function collect(o) {
-  const burstCol = { coin: '#ffd23f', bill: '#7dff9a', pass: '#ffd60a', cheat: '#9bf6ff', energy: '#ff8fab' }[o.kind] || '#ffffff';
+  const burstCol = { coin: '#ffd23f', bill: '#7dff9a', pass: '#ffd60a', cheat: '#9bf6ff', energy: '#ff8fab', gloves: '#ff7b00' }[o.kind] || '#ffffff';
   emit(P.x, P.y + 1.0, 0.3, o.kind === 'coin' ? 5 : o.kind === 'bill' ? 12 : 34, burstCol, o.kind === 'coin' ? 2.5 : 5, o.kind === 'coin' ? 0.3 : 0.7, o.kind === 'coin' ? 0.22 : 0.4, 0, true);
   const perk = charDef().perk, cBonus = (perk === 'coins' ? 0.1 : perk === 'coins15' ? 0.15 : 0) + pwTime('luck') / 100;
   if (o.kind === 'coin' || o.kind === 'bill') { G.coinFrac += (o.kind === 'coin' ? 1 : 5) * cBonus; if (G.coinFrac >= 1) { G.coins += Math.floor(G.coinFrac); G.coinFrac %= 1; } }
@@ -7498,10 +7525,10 @@ function collect(o) {
   else if (o.kind === 'heelyPick') { save.heelys = (save.heelys || 0) + 1; persist(); popup('+1 SKATES', '#ffb703'); sfx('power'); }
   else if (o.kind === 'bill') { G.coins += 5; G.score += 50; sfx('bill'); popup('+$5', '#74c69d'); }
   else {
-    const names = { spring: ['SPRING SHOES!', 'Super jumps: leap right over people'], pass: ['HALL PASS!', 'Invincible for 6s'], cheat: ['PAPER PLANE!', 'Fly over the whole hallway'], energy: ['JUICE BOX!', 'Speed + coin magnet'] };
-    const dur = { spring: 10, pass: pwTime('pass') + (perk === 'pass2' ? 2 : 0), cheat: pwTime('cheat') + (perk === 'cheat' ? 3 : 0), energy: pwTime('energy') + (perk === 'magnet' ? 3 : 0) };
+    const names = { gloves: ['SHOVE GLOVES!', 'Unlimited PUSH for ' + GLOVES_T + 's: tap ✋ as much as you want'], spring: ['SPRING SHOES!', 'Super jumps: leap right over people'], pass: ['HALL PASS!', 'Invincible for 6s'], cheat: ['PAPER PLANE!', 'Fly over the whole hallway'], energy: ['JUICE BOX!', 'Speed + coin magnet'] };
+    const dur = { gloves: GLOVES_T, spring: 10, pass: pwTime('pass') + (perk === 'pass2' ? 2 : 0), cheat: pwTime('cheat') + (perk === 'cheat' ? 3 : 0), energy: pwTime('energy') + (perk === 'magnet' ? 3 : 0) };
     G.run.power++; mission('powerups', 1); voice('power_up', 6);
-    G.pw[o.kind] = dur[o.kind];
+    G.pw[o.kind] = dur[o.kind]; if (o.kind === 'gloves') G.pushCd = 0;
     const before = G.weight; G.weight = Math.max(0.2, G.weight - 0.1);
     toast(names[o.kind][0], names[o.kind][1], 1400); pwBurst(o.kind);
     sfx('power'); vibrate(40); G.score += 100;
@@ -7563,7 +7590,7 @@ function updateHUD() {
   { const m = scoreMult(); if (hudCache.mult !== m) { if (hudCache.mult !== undefined && G.scene === 'play') bumpEl('hMult', 1.5); hudCache.mult = m; } }
   setText('hCoins', '$' + G.coins); if (hudCache.coins !== G.coins) { if (G.coins > (hudCache.coins || 0) && G.scene === 'play') bumpEl('hCoins', 1.22); hudCache.coins = G.coins; }
   $('finBtn').classList.toggle('show', G.scene === 'play' && G.mode !== 'maker' && comboMul() >= 3 && ftueOpen());
-  { const pb = $('pushBtn'), cd = G.pushCd || 0; pb.classList.toggle('cool', cd > 0); { const pv = Math.round((1 - cd / pushCD()) * 180) * 2 + 'deg'; if (hudCache.pushP !== pv) { hudCache.pushP = pv; pb.style.setProperty('--p', pv); } } pb.classList.toggle('pads', G.padsT > 0); }
+  { const pb = $('pushBtn'), cd = G.pushCd || 0; pb.classList.toggle('cool', cd > 0); { const pv = Math.round((1 - cd / pushCD()) * 180) * 2 + 'deg'; if (hudCache.pushP !== pv) { hudCache.pushP = pv; pb.style.setProperty('--p', pv); } } const gl = G.pw.gloves > 0; pb.classList.toggle('pads', G.padsT > 0 || gl); pb.classList.toggle('calm', !!save.battery); { const lb = gl ? '∞ ' + Math.ceil(G.pw.gloves) + 's' : 'Push'; if (hudCache.pushL !== lb) { hudCache.pushL = lb; const sm = pb.querySelector('small'); if (sm) sm.textContent = lb; } } }
   const showTok = G.mode === 'infinite' && !G.trip && (G.eventRun || G.runTok > 0); setStyle('hTok', 'display', showTok ? 'block' : 'none'); if (showTok) setText('hTok', (EV_ICON[currentEvent().id] || '🎟') + ' ' + G.runTok + ' · ' + eventSave().tokens + '/' + EVENT_TRACK[EVENT_TRACK.length - 1][0]);
   const wp = agilityPts(G.weight);
   if (hudCache.w !== wp) { hudCache.w = wp; $('hW').style.width = (wp / 0.8) + '%'; $('hWt').textContent = '+' + wp; }
@@ -7578,8 +7605,8 @@ function updateHUD() {
     $('hProg').firstElementChild.style.width = clamp(G.dist / L.target * 100, 0, 100) + '%';
   }
   let html = ''; // power-up bars: only built while something is running (the list + HTML string used to be made every frame)
-  if (G.heely > 0 || G.shield || G.pw.spring > 0 || G.pw.pass > 0 || G.pw.cheat > 0 || G.pw.energy > 0) {
-  const pws = [['spring', '🦘', '#3ccf6e', 10], ['pass', '🎫', '#ffd60a', pwTime('pass') + 2], ['cheat', '✈️', '#9bf6ff', pwTime('cheat') + 3], ['energy', '🧃', '#ff8fab', pwTime('energy') + 3]];
+  if (G.heely > 0 || G.shield || G.pw.gloves > 0 || G.pw.spring > 0 || G.pw.pass > 0 || G.pw.cheat > 0 || G.pw.energy > 0) {
+  const pws = [['gloves', '🥊', '#ff7b00', GLOVES_T], ['spring', '🦘', '#3ccf6e', 10], ['pass', '🎫', '#ffd60a', pwTime('pass') + 2], ['cheat', '✈️', '#9bf6ff', pwTime('cheat') + 3], ['energy', '🧃', '#ff8fab', pwTime('energy') + 3]];
   if (G.heely > 0) html += '<div class="hudBox pw' + (G.heely < 3 ? ' low' : '') + '">👟<div class="pbar"><i style="width:' + (G.heely / (G.heelyMax || HEELY_TIME) * 100).toFixed(0) + '%;background:#ffb703"></i></div></div>';
   for (const [k, ic, col, d] of pws) if (G.pw[k] > 0) html += '<div class="hudBox pw' + (G.pw[k] < 2 ? ' low' : '') + '">' + ic + '<div class="pbar"><i style="width:' + (G.pw[k] / d * 100).toFixed(0) + '%;background:' + col + '"></i></div></div>';
   if (G.shield) html += '<div class="hudBox pw">🛡 Shield</div>'; }
@@ -8281,7 +8308,7 @@ function quickCtlStart() {
   const q = $('quickCtl'), tab = $('qcTab'); if (!q) return; q.classList.remove('show'); tab.classList.remove('show');
   if (G.mode === 'tutorial') return;
   $('qcList').innerHTML = IS_WEB
-    ? '<span><kbd>←</kbd><kbd>→</kbd> Move</span><span><kbd>↑</kbd> Jump</span><span><kbd>↓</kbd> Slide</span>' + (ftueOpen() ? '<span><kbd>Q</kbd> Push</span><span><kbd>E</kbd> Wheels ×' + (save.heelys || 0) + '</span><span><kbd>X</kbd> Finisher</span>' : '') + '<span><kbd>P</kbd> Pause</span><span><kbd>R</kbd> Restart</span><span><kbd>M</kbd> Menu</span><span><kbd>K</kbd> Hide this</span>'
+    ? '<span><kbd>←</kbd><kbd>→</kbd> Move</span><span><kbd>↑</kbd> Jump</span><span><kbd>↓</kbd> Slide</span>' + '<span><kbd>Q</kbd> Push</span>' + (ftueOpen() ? '<span><kbd>E</kbd> Wheels ×' + (save.heelys || 0) + '</span><span><kbd>X</kbd> Finisher</span>' : '') + '<span><kbd>P</kbd> Pause</span><span><kbd>R</kbd> Restart</span><span><kbd>M</kbd> Menu</span><span><kbd>K</kbd> Hide this</span>'
     : '<span>👈👉 Swipe to move</span><span>👆 Swipe up: jump</span><span>👇 Swipe down: slide</span>' + (pushUnlocked() ? '<span>✋ Push button</span>' : '') + (ftueOpen() ? '<span>👟 Wheels ×' + (save.heelys || 0) + '</span>' : '');
   syncQuickPanel();
 }
@@ -9022,7 +9049,7 @@ const MK_ITEMS = [
   ['rusher', '🏃', 'Sprinter', 'move'], ['walkers', '🚶', 'Walking pair', 'move'], ['cart', '🛒', 'Janitor cart', 'move'], ['avcart', '📽️', 'AV cart', 'move'], ['bandkid', '🥁', 'Drummer', 'move'],
   ['kidline', '🐥', 'Class in line', 'move'], ['sleepy', '😴', 'Sleepy wobbler', 'move'], ['scooter', '🛴', 'Runaway scooter', 'move'], ['pie', '🥧', 'Flying pie', 'move'],
   ['tablerow', '🟫', 'Lunch tables', 'plat', { len: 12 }], ['riser', '🏟️', 'Bleachers', 'plat', { len: 14 }], ['wax', '✨', 'Waxed floor', 'plat', { len: 9 }], ['tramp', '🟦', 'Gym-mat trampoline', 'plat', { len: 3 }],
-  ['coin', '🪙', 'Coin', 'pick', { y: 0.6 }], ['coinhi', '💫', 'High coin', 'pick', { k: 'coin', y: 2.3 }], ['pass', '🎫', 'Hall pass', 'pick', { y: 1.0 }], ['spring', '🦘', 'Spring shoes', 'pick', { y: 1.0 }], ['cheat', '✈️', 'Paper plane', 'pick', { y: 1.0 }]
+  ['coin', '🪙', 'Coin', 'pick', { y: 0.6 }], ['coinhi', '💫', 'High coin', 'pick', { k: 'coin', y: 2.3 }], ['pass', '🎫', 'Hall pass', 'pick', { y: 1.0 }], ['spring', '🦘', 'Spring shoes', 'pick', { y: 1.0 }], ['gloves', '🥊', 'Shove gloves', 'pick', { y: 1.0 }], ['cheat', '✈️', 'Paper plane', 'pick', { y: 1.0 }]
 ].map(([id, ic, nm, g, x]) => Object.assign({ id, k: id, ic, nm, g }, x || {})).filter(I => KINDS[I.k]);
 const flatPlat = k => k === 'wax' || k === 'tramp'; // floor pieces you run across, not up onto
 const MK_BY = {}; for (const I of MK_ITEMS) MK_BY[I.id] = I;
@@ -9059,7 +9086,7 @@ function mkStart() { G.mkRetry = MK.play.att > 0; startRun('maker'); G.mkRetry =
 function mkOnStart() { // called at the end of startRun('maker')
   const p = MK.play, L = p.lvl; p.att++; p.t0 = performance.now(); p.jumps = 0; p.slides = 0; p._air = 0; p._sl = 0;
   G.themeKey = L.theme; laneW = INF_CFG.laneW * LANE_SCALE; G.cfg = INF_CFG; G.rain = false; setDark(!!L.dark); clearChase(); G.hunt = null;
-  G.shield = 0; G.pw = { pass: 0, cheat: 0, energy: 0, spring: 0 }; G.loadoutDone = true; G.firstRun = G.easyRun = false; G.rivals = null; G.duel = null; G.nextRow = 1e9; G.intro = 0;
+  G.shield = 0; G.pw = { pass: 0, cheat: 0, energy: 0, spring: 0, gloves: 0 }; G.loadoutDone = true; G.firstRun = G.easyRun = false; G.rivals = null; G.duel = null; G.nextRow = 1e9; G.intro = 0;
   G.cheated = unfairCheats() || cheatOn('moon') || cheatOn('flyer') || cheatOn('juiced');
   G.dist = p.at; Object.assign(P, { lane: p.lane, fromLane: p.lane, x: p.lane * laneW, ltx: p.lane * laneW, lt: 9, y: p.y, fl: p.y, vy: 0 });
   MK.ptr = 0; MK.fin = false; p.lastCp = p.at; const win = (SPAWN_Z - PZ) * 1.35;
@@ -9926,7 +9953,7 @@ addEventListener('keydown', e => { if (e.code === 'KeyG' && !ftueOpen() && G.sce
 { const er1 = endRun; endRun = function () { const was = ftueOpen(), far = G.mode !== 'maker' && G.mode !== 'tutorial' ? G.dist : 0; const r = er1.apply(this, arguments);
     try { if (far > (save.ftueBest || 0)) save.ftueBest = Math.floor(far); if (far >= FTUE_M) save.ftueFar = 1;
       if (!was && ftueOpen()) { save.ftue = 1; persist(true); Analytics.log('ftue_unlock', { runs: save.runsTotal || 0, far: Math.floor(far) });
-        setTimeout(() => notice('🆕', 'Unlocked: League, Clubs, Tournament & Level Maker', 'Plus Pop Quizzes and the ✋ PUSH button in runs'), 2600); }
+        setTimeout(() => notice('🆕', 'Unlocked: League, Clubs, Tournament & Level Maker', 'Plus Pop Quizzes, Heel Wheels and the Finisher'), 2600); }
       else if (!was && far >= 200) setTimeout(() => toast('🎯 ' + Math.floor(far) + ' / ' + FTUE_M + ' m', 'Reach ' + FTUE_M + ' m to unlock League, Clubs and more', 2000), 2600);
     } catch (e) {} return r; }; }
 // Auto-PUSH while the button is still hidden: on a roll (a combo of 3+, or a power-up running), someone stepping into your lane
