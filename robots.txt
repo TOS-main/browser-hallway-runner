@@ -1,6 +1,13 @@
+# hallwaydash.org: everything is public except the ad frame, the server API and the owner's setup files
 User-agent: *
 Allow: /
+Disallow: /adframe
 Disallow: /adframe.html
 Disallow: /api/
+Disallow: /setup/
+
+# Google's AdSense crawler may read every page, so it can see what the site is about
+User-agent: Mediapartners-Google
+Allow: /
 
 Sitemap: https://hallwaydash.org/sitemap.xml
