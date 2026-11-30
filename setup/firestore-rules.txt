@@ -1,6 +1,8 @@
 rules_version = '2';
 // Hallway Dash database rules. Paste this whole file into Firebase console > Firestore Database > Rules > Publish.
 // Steps (and what each collection is for) are in FIREBASE_SETUP.md.
+// Round 34: College / Adult division (divs/, schools.kind: K-12 schools and colleges never mix) and Open World teams
+//   (teams/, teamMembers/) with a strict player cap per team (4, or config/app.teamMax if the owner set one lower).
 // Round 30: players/ and runs/ can say where each score was set (plat, dayP, weekP, monthP = 'web' or 'app') for the Computer vs App boards.
 // Round 28: adds races/ and racers/ (Live Race rooms in the Compete tab). Everything else is the same as round 24.
 // Round 24: adds hotd/ (Hallway of the Day board) and new anonymous counters in stats/ (new players, returns, first runs, shares, duel links).
@@ -47,12 +49,18 @@ service cloud.firestore {
     function schoolPath(s) { return /databases/$(db)/documents/schools/$(s); }
     // a run can be tagged with an approved school, or with a school you added that is still waiting for approval
     // (NAHS works even before its card is created)
+    // Round 34: and only a school of your own division (K-12 players: K-12 schools; College / Adult players: colleges)
     function okSchool(s) {
       return s is string && (s == '' || (s.matches('[a-z0-9-]{1,24}')
-        && ((s == 'nahs' && !exists(schoolPath(s)))
-          || (exists(schoolPath(s)) && (get(schoolPath(s)).data.status == 'approved'
+        && ((s == 'nahs' && !exists(schoolPath(s)) && myDiv() == 'k12')
+          || (exists(schoolPath(s)) && get(schoolPath(s)).data.get('kind', 'k12') == myDiv()
+            && (get(schoolPath(s)).data.status == 'approved'
             || (get(schoolPath(s)).data.status == 'pending' && get(schoolPath(s)).data.by == request.auth.uid))))));
     }
+    // ===== ROUND 34: divisions. divs/{uid} = { d: 'k12' | 'college', ts }, written once by the game from the age check
+    // (18+ = college). No row = K-12 (older app versions). Only the owner can change it; "Delete all my data" removes it.
+    function divPath(u) { return /databases/$(db)/documents/divs/$(u); }
+    function myDiv() { return exists(divPath(request.auth.uid)) ? get(divPath(request.auth.uid)).data.d : 'k12'; }
 
     // ===== the leaderboard: one row per player (row id = their anonymous uid) =====
     // best = highest Infinite Run score on any setting; dayS / weekS / monthS = best this UTC day / week / month.
@@ -159,8 +167,9 @@ service cloud.firestore {
       allow read: if true;
       allow create: if signedIn() && notBanned() && cfgOn('requests')
         && id.matches('[a-z0-9-]{1,24}')
-        && request.resource.data.keys().hasOnly(['name','status','by','ts'])
+        && request.resource.data.keys().hasOnly(['name','status','by','ts','kind'])
         && okSchoolName(request.resource.data.name)
+        && request.resource.data.get('kind', 'k12') in ['k12', 'college'] && request.resource.data.get('kind', 'k12') == myDiv()
         && request.resource.data.by == request.auth.uid
         && request.resource.data.status == newSchoolStatus()
         && request.resource.data.ts is timestamp
@@ -369,13 +378,103 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
+    match /divs/{uid} {
+      allow get: if signedIn() && (request.auth.uid == uid || isOwner());
+      allow create: if signedIn() && request.auth.uid == uid && notBanned()
+        && request.resource.data.keys().hasOnly(['d', 'ts'])
+        && request.resource.data.d in ['k12', 'college'] && request.resource.data.ts is timestamp;
+      allow delete: if signedIn() && request.auth.uid == uid;   // "Delete all my data"
+      allow write: if isOwner();                                // moderation: reset a player's division
+    }
+
+    // ===== ROUND 34: OPEN WORLD TEAMS =====
+    // teams/{CODE} = { name, div, host, max, n, xp, who, ts }   teamMembers/{uid} = { code, uid, name, xp, at }
+    // One team per player (the member row's id is your uid). n always equals the number of member rows: it can only go up by
+    // exactly 1 in the same write that creates your member row, and down by exactly 1 in the same write that deletes one, and it
+    // can never go past the team's max or the owner's config/app.teamMax (default 4, never more than 8). A team only takes
+    // players of its own division. Team names come from the game's word lists (letters and spaces only).
+    function teamMax() { return exists(cfgPath()) ? get(cfgPath()).data.get('teamMax', 4) : 4; }
+    function teamPath(c) { return /databases/$(db)/documents/teams/$(c); }
+    function memberPath(u) { return /databases/$(db)/documents/teamMembers/$(u); }
+    function okTeamName(n) { return n is string && n.size() >= 3 && n.size() <= 24 && n.matches('[A-Za-z ]+') && cleanText(n); }
+    match /teams/{code} {
+      allow read: if signedIn();
+      // make a team: you're its first member (your member row is written in the same batch)
+      allow create: if signedIn() && notBanned() && cfgOn('teams') && code.matches('[A-HJ-NP-Z2-9]{6}')
+        && request.resource.data.keys().hasOnly(['name', 'div', 'host', 'max', 'n', 'xp', 'who', 'ts'])
+        && okTeamName(request.resource.data.name)
+        && request.resource.data.div == myDiv()
+        && request.resource.data.host == request.auth.uid && request.resource.data.who == request.auth.uid
+        && request.resource.data.max is int && request.resource.data.max >= 2 && request.resource.data.max <= teamMax() && request.resource.data.max <= 8
+        && request.resource.data.n == 1 && request.resource.data.xp == 0 && request.resource.data.ts is timestamp
+        && !exists(memberPath(request.auth.uid))
+        && existsAfter(memberPath(request.auth.uid)) && getAfter(memberPath(request.auth.uid)).data.code == code;
+      // join: +1, never past the cap, same division, together with your own new member row
+      allow update: if signedIn() && notBanned() && cfgOn('teams')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'who'])
+        && request.resource.data.who == request.auth.uid
+        && request.resource.data.n == resource.data.n + 1
+        && request.resource.data.n <= resource.data.max && request.resource.data.n <= teamMax()
+        && resource.data.div == myDiv()
+        && !exists(memberPath(request.auth.uid))
+        && existsAfter(memberPath(request.auth.uid)) && getAfter(memberPath(request.auth.uid)).data.code == code;
+      // leave, or the host removes a member (who): -1, together with that member row being deleted
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['n', 'who'])
+        && request.resource.data.n == resource.data.n - 1
+        && (request.resource.data.who == request.auth.uid || resource.data.host == request.auth.uid)
+        && exists(memberPath(request.resource.data.who)) && get(memberPath(request.resource.data.who)).data.code == code
+        && !existsAfter(memberPath(request.resource.data.who));
+      // team XP: a member adds 1 to 5,000, with the same amount added to their own member row in the same batch
+      allow update: if signedIn() && notBanned()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['xp'])
+        && request.resource.data.xp > resource.data.xp && request.resource.data.xp <= resource.data.xp + 5000
+        && resource.data.div == myDiv()
+        && exists(memberPath(request.auth.uid)) && get(memberPath(request.auth.uid)).data.code == code
+        && getAfter(memberPath(request.auth.uid)).data.xp - get(memberPath(request.auth.uid)).data.xp == request.resource.data.xp - resource.data.xp;
+      // the last member leaving closes the team
+      allow delete: if signedIn() && resource.data.n == 1
+        && exists(memberPath(request.auth.uid)) && get(memberPath(request.auth.uid)).data.code == code
+        && !existsAfter(memberPath(request.auth.uid));
+      allow write: if isOwner();                                // moderation: rename, close
+    }
+    match /teamMembers/{uid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.auth.uid == uid && notBanned() && cfgOn('teams')
+        && request.resource.data.keys().hasOnly(['code', 'uid', 'name', 'xp', 'at'])
+        && request.resource.data.uid == uid && request.resource.data.xp == 0 && request.resource.data.at == request.time
+        && request.resource.data.code is string && request.resource.data.code.matches('[A-HJ-NP-Z2-9]{6}')
+        && okName(request.resource.data.name) && (request.resource.data.name == 'Runner' || nameIs(request.resource.data.name))
+        && existsAfter(teamPath(request.resource.data.code))
+        && getAfter(teamPath(request.resource.data.code)).data.div == myDiv()
+        && ((exists(teamPath(request.resource.data.code))
+              && getAfter(teamPath(request.resource.data.code)).data.n == get(teamPath(request.resource.data.code)).data.n + 1)
+          || (!exists(teamPath(request.resource.data.code))
+              && getAfter(teamPath(request.resource.data.code)).data.host == uid && getAfter(teamPath(request.resource.data.code)).data.n == 1));
+      // XP: only up, 1 to 5,000 at a time, at most once every 20 seconds, matched by the team total in the same batch
+      allow update: if signedIn() && request.auth.uid == uid && notBanned()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['xp', 'at'])
+        && request.resource.data.at == request.time && request.time > resource.data.at + duration.value(20, 's')
+        && request.resource.data.xp > resource.data.xp && request.resource.data.xp <= resource.data.xp + 5000
+        && exists(teamPath(resource.data.code))
+        && getAfter(teamPath(resource.data.code)).data.xp - get(teamPath(resource.data.code)).data.xp == request.resource.data.xp - resource.data.xp;
+      // leave (or the host removes you): together with the team's n going down by 1 or the team closing; a row whose team
+      // is already gone can always be cleared
+      allow delete: if signedIn()
+        && (request.auth.uid == uid || (exists(teamPath(resource.data.code)) && get(teamPath(resource.data.code)).data.host == request.auth.uid))
+        && (!exists(teamPath(resource.data.code))
+          || !existsAfter(teamPath(resource.data.code))
+          || getAfter(teamPath(resource.data.code)).data.n == get(teamPath(resource.data.code)).data.n - 1);
+      allow write: if isOwner();
+    }
+
     // banned players can't post scores, schools, levels or reports
     match /bans/{uid} {
       allow read, write: if isOwner();
     }
 
     // emergency switches (school boards on/off, new schools on/off, approve new schools first, level sharing on/off,
-    // approve new levels first)
+    // approve new levels first, round 34: teams on/off and teamMax = the most players per team)
     match /config/{doc} {
       allow read: if true;
       allow write: if isOwner();
