@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://hallwaydash.org/</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/how-to-play.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/guides.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/obstacles.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/power-ups.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/campaign.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/game-modes.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/tips.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/updates.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/faq.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/parents.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/about.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/contact.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/privacy.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/terms.html</loc><lastmod>2026-11-25</lastmod></url>
-  <url><loc>https://hallwaydash.org/play/</loc><lastmod>2026-11-25</lastmod></url>
+  <url><loc>https://hallwaydash.org/</loc><lastmod>2026-11-30</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://hallwaydash.org/play/</loc><lastmod>2026-11-30</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://hallwaydash.org/how-to-play</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hallwaydash.org/guides</loc><lastmod>2026-11-30</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://hallwaydash.org/obstacles</loc><lastmod>2026-11-25</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://hallwaydash.org/power-ups</loc><lastmod>2026-11-25</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://hallwaydash.org/campaign</loc><lastmod>2026-11-25</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://hallwaydash.org/game-modes</loc><lastmod>2026-11-25</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://hallwaydash.org/tips</loc><lastmod>2026-11-25</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://hallwaydash.org/updates</loc><lastmod>2026-11-30</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://hallwaydash.org/faq</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://hallwaydash.org/parents</loc><lastmod>2026-11-25</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://hallwaydash.org/about</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://hallwaydash.org/contact</loc><lastmod>2026-11-25</lastmod><changefreq>yearly</changefreq><priority>0.4</priority></url>
+  <url><loc>https://hallwaydash.org/privacy</loc><lastmod>2026-11-30</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://hallwaydash.org/terms</loc><lastmod>2026-11-25</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
