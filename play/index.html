@@ -6738,7 +6738,9 @@ function spawnRowInner(z) {
   for (const lane of [-1, 0, 1]) {
     if (skipLx(lane)) continue; // inside the shortcut / under a platform: always clear
     if (lane === safe) {
-      if (Math.random() < clamp((G.cfg.safeObs || 0.25) + diff().safe, 0, 0.6)) { const k = weightedPick(pool, K => (K.type === 'low' || K.type === 'high') && !K.cross); if (k) { addObj(k, lane, z); occ[lane] = KINDS[k].type; } }
+      // round 40 (Ilan): the way through no longer has to be an empty lane. Much more often it holds something you jump or
+      // slide (never a full blocker), so all three lanes can have something in them; still a gentler mix on the first run
+      if (Math.random() < clamp((G.cfg.safeObs || 0.25) + diff().safe + (G.easyRun || G.mode === 'tutorial' ? 0 : 0.3), 0, G.easyRun ? 0.6 : 0.85)) { const k = weightedPick(pool, K => (K.type === 'low' || K.type === 'high') && !K.cross); if (k) { addObj(k, lane, z); occ[lane] = KINDS[k].type; } }
       continue;
     }
     if (Math.random() < density) { const k = weightedPick(pool, K => K.cat === 'obs' && !K.cross && !(K.outer && lane === 0)); if (k) { addObj(k, lane, z); occ[lane] = KINDS[k].type; if (KINDS[k].type === 'block') blocks++; } }
