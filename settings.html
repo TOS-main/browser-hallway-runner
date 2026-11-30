@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-9841041313313334">
+<!-- Google Analytics (GA4): visit counts only, no cookies, no visitor id, no Google signals or ad features. It only runs for people who told the game they're 16+. -->
+<script>window.GA_MEASUREMENT_ID = 'G-8XZRP9PG7J';
+(function (id) {
+  if (!id || location.protocol !== 'https:' || /; wv\)/.test(navigator.userAgent)) return; // website only, never the Android app
+  var sv = null; try { sv = JSON.parse(localStorage.getItem('hallwayRush.save.v1') || 'null'); } catch (e) {}
+  if (!sv || sv.age !== 'adult' || (sv.privacy && sv.privacy.analytics === false)) return; // only players who told the game they're 16+ and left usage stats on
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', id, { client_storage: 'none', allow_google_signals: false, allow_ad_personalization_signals: false });
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id); document.head.appendChild(s);
+})(window.GA_MEASUREMENT_ID);</script>
+<title>Graphics, Battery and Accessibility Settings | Hallway Dash</title>
+<meta name="description" content="Make Hallway Dash run smoothly on any device: what each graphics level does, battery saver, best settings for school Chromebooks, accessibility options and keeping your save safe.">
+<link rel="canonical" href="https://hallwaydash.org/settings">
+<meta name="theme-color" content="#1b1f3b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hallway Dash">
+<meta property="og:title" content="Graphics, Battery and Accessibility Settings | Hallway Dash">
+<meta property="og:description" content="Make Hallway Dash run smoothly on any device: what each graphics level does, battery saver, best settings for school Chromebooks, accessibility options and keeping your save safe.">
+<meta property="og:url" content="https://hallwaydash.org/settings">
+<meta property="og:image" content="https://hallwaydash.org/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/img/icon-192.png" alt="" width="34" height="34">Hallway Dash</a>
+<nav class="nav" aria-label="Main">
+<a href="/how-to-play">How to Play</a>
+<a href="/guides">Guides</a>
+<a href="/tips">Tips</a>
+<a href="/updates">Updates</a>
+<a href="/faq">FAQ</a>
+<a href="/parents">Parents &amp; Teachers</a>
+<a class="cta" href="/play/">▶ Play free</a>
+</nav>
+</div></header>
+<section class="phead"><div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/guides">Guides</a></div><h1>Settings &amp; Performance</h1><p>Every option in the Settings screen explained, and the best setup for school Chromebooks, older laptops and phones.</p><p class="byline"><small>By the Hallway Dash developer · Updated November 30, 2026</small></p></div></section>
+<main class="content wrap">
+<p class="lead">Hallway Dash runs on everything from a gaming PC to a five-year-old school Chromebook. This guide explains every setting in the game's ⚙️ Settings screen: what it changes, when to use it, and which combination works best on slow devices, small phones and shared classroom computers.</p>
+
+<h2 id="graphics">Graphics quality: Auto, Low, Medium and High</h2>
+<p>The first time you open the game it picks a level for you (<b>Auto</b>). It looks at how much memory your device reports, how many processor cores it has, and the name of its graphics chip if the browser shares it. That name is only used on your device to spot very weak or software-only graphics, and it is never sent anywhere. Devices with no real graphics chip, very old phone chips or 2 GB of memory or less start on Low. Mid-range phones and older laptops with built-in graphics start on Medium. Everything else starts on High.</p>
+<p>You can override Auto at any time under <b>Settings → Graphics quality</b>. Here's what each level really does:</p>
+<div class="tablewrap"><table>
+<tr><th></th><th>Low</th><th>Medium</th><th>High</th></tr>
+<tr><td>Shadows</td><td>Off</td><td>On (standard detail)</td><td>On (sharper)</td></tr>
+<tr><td>Smooth edges (anti-aliasing)</td><td>Off</td><td>On</td><td>On</td></tr>
+<tr><td>Shiny floors, metal lockers and coins</td><td>Flat colours</td><td>Flat colours</td><td>Real reflections</td></tr>
+<tr><td>Sparkles and particles</td><td>Off</td><td>On</td><td>On</td></tr>
+<tr><td>How far down the hallway you can see</td><td>Shorter (fog comes in sooner)</td><td>Full distance</td><td>Full distance</td></tr>
+<tr><td>Rounded character joints</td><td>Simpler shapes</td><td>Smooth</td><td>Smooth</td></tr>
+</table></div>
+<p>Seeing less of the hallway on Low sounds like a disadvantage, but in practice it isn't: obstacles still appear well before you need to react, and a steady frame rate matters much more than distance. A run that stutters is far harder than a run with fog.</p>
+
+<h2 id="auto-resolution">The game also adjusts itself while you play</h2>
+<p>On top of the quality level, the game watches its own frame rate. If it stays above about 57 frames a second it slowly sharpens the picture. If it falls under 45 it lowers the rendering resolution a little at a time, down to a floor for each quality level, before it changes anything else. Only if the game is still clearly slow during a run, twice in a row, does it go further. This is why the picture can look slightly softer for the first few seconds on a busy device and then settle.</p>
+
+<h2 id="battery-saver">Battery saver</h2>
+<p><b>Settings → Battery &amp; voice → 🔋 Battery saver</b> caps the game at 30 frames a second, switches to Low graphics, and shows fewer crowds and about half as many particles. It reloads the game when you switch it on or off. Use it on a phone that's running hot, on a laptop that isn't plugged in, or on a Chromebook that also has a video call open. Thirty smooth frames a second plays better than sixty choppy ones.</p>
+
+<h2 id="school-chromebooks">Best settings for school Chromebooks</h2>
+<ol>
+<li>Close other tabs, especially video, docs with lots of images and video calls. The browser shares one graphics chip between all of them.</li>
+<li>Leave Graphics quality on <b>Auto</b> for your first run. If the hallway stutters when crowds appear, switch to <b>Low</b>.</li>
+<li>Still slow? Turn on <b>Battery saver</b>. It's the single biggest speed-up.</li>
+<li>Use the keyboard: arrow keys or WASD to move, P to pause, R to restart. The full list is in <a href="/how-to-play">how to play</a>.</li>
+</ol>
+<p>The first visit downloads the runners every hallway needs, and the rest of the outfits, cartoon runners and sidekicks load while you're on the menu. After that, the game's art and music are kept in the browser's cache, so later visits start much faster, even on slow school Wi-Fi.</p>
+
+<h2 id="accessibility">Accessibility</h2>
+<ul>
+<li><b>🚫 Reduce flashing &amp; shaking</b> turns off screen shake, flashes, the fire-drill strobe and blinking warnings. Turn it on for anyone sensitive to flashing light, or if motion makes you uncomfortable.</li>
+<li><b>◐ High contrast</b> raises the contrast so obstacles stand out more against the hallway.</li>
+<li><b>🎨 Colour-blind-safe warnings</b> shows danger lanes in blue instead of red, which is easier to see for the most common kinds of colour blindness.</li>
+<li><b>🫲 Left-handed buttons</b> moves the on-screen run buttons to the other side, and <b>✋ Move run buttons</b> lets you drag them wherever your thumbs rest. You can always swipe anywhere on the screen, even starting on a button, because buttons only react to taps.</li>
+<li><b>Power-up timers</b> can sit on the left or the right side of the screen, so they're never under your thumb.</li>
+<li><b>Vibration</b> can be Off, Light (only crashes, bumps and pushes) or Full on phones that support it.</li>
+</ul>
+
+<h2 id="sound">Sound and music</h2>
+<p>Music and sound effects have their own volume sliders, and you can mute either instantly with the <b>N</b> (music) and <b>V</b> (sound effects) keys on a computer. You can also switch off the short intro music when a run starts, the theme song's lyrics on the start screen, and the announcer voice. In a quiet classroom, sound effects off with music low is a popular choice.</p>
+
+<h2 id="controls-help">Learning and practice options</h2>
+<ul>
+<li><b>🎓 Replay tutorial</b> runs the first-time tutorial again: every move, with real obstacles, one at a time.</li>
+<li><b>🗺 App tour</b> shows you around the menus again.</li>
+<li><b>➗ Pop quizzes (math)</b> turns the short math questions in the game on or off.</li>
+</ul>
+
+<h2 id="saves">Keeping your progress safe</h2>
+<p>Progress saves by itself in the browser you play in. That's convenient, but it means clearing the browser's data, or playing on a shared computer that's wiped every night, can lose it. Settings gives you three ways to keep it:</p>
+<ul>
+<li><b>📋 Copy save code</b> gives you a code you can paste into <b>⬆️ Load save code</b> on any other device.</li>
+<li><b>⬇️ Download save</b> keeps a small backup file.</li>
+<li>Players 13 and up can sign in with Google on the website (tap <b>Saved</b> at the top of the home screen) to keep the save in the cloud and carry it between browsers.</li>
+</ul>
+<p>Everything you can change about data and ads is under <b>Settings → 🔒 Privacy</b>, including deleting all your data. The <a href="/privacy">privacy policy</a> explains what each option does, and the <a href="/parents">parents and teachers page</a> explains how the game treats younger players.</p>
+
+<h2 id="still-slow">Still having trouble?</h2>
+<p>Make sure your browser is up to date, and that hardware acceleration is switched on in the browser's settings (Chrome and Edge: Settings → System). The game needs WebGL, which every current browser supports. If it still runs badly, <a href="/contact">tell us</a> your device and browser: reports like that are how the Auto setting got smarter.</p>
+
+<div class="playband"><p><b>Ready to run?</b> Hallway Dash is free and plays right in your browser. No download or account needed.</p><a class="btn" href="/play/">▶ Play Hallway Dash</a></div>
+
+</main>
+<footer class="foot"><div class="wrap">
+<div><h4>Hallway Dash</h4><p style="margin:0">A free 3D endless runner set in school hallways. Dodge crowds, teachers and bosses on the way to class, in any modern browser on phone, tablet or computer.</p><a class="btn" style="margin-top:14px;display:inline-block;color:#1b1f3b" href="/play/">▶ Play now</a></div>
+<div><h4>Learn</h4><a href="/how-to-play">How to play</a><a href="/obstacles">Obstacle guide</a><a href="/power-ups">Power-ups &amp; runners</a><a href="/campaign">Campaign &amp; bosses</a><a href="/game-modes">Game modes</a><a href="/tips">Tips &amp; strategy</a><a href="/settings">Settings &amp; performance</a></div>
+<div><h4>News &amp; help</h4><a href="/updates">Updates</a><a href="/faq">FAQ</a><a href="/parents">Parents &amp; teachers</a><a href="/contact">Contact</a></div>
+<div><h4>Info</h4><a href="/about">About</a><a href="/how-its-made">How it&#x27;s made</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/sitemap.xml">Sitemap</a></div>
+</div><div class="wrap"><small>© 2026 Hallway Dash. Made by an independent student developer. 3D characters, animations and most music are CC0 / public domain; the theme song is original.</small></div></footer>
+</body>
+</html>
