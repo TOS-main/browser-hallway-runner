@@ -502,6 +502,8 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;margin
 #codeIn,#chalIn{user-select:text;-webkit-user-select:text}
 .muteBtn .mOff{display:none}.muteBtn.muted .mOn{display:none}.muteBtn.muted .mOff{display:inline}.muteBtn.muted{background:#ffe0e6!important}
 .ageMute{position:absolute;top:10px;left:10px;z-index:3;width:44px!important;height:44px!important}.ageMute .ic{width:24px!important;height:24px!important}
+.ageX{position:absolute;top:10px;right:10px;z-index:4;width:36px!important;height:36px!important;min-width:0!important;padding:0!important;opacity:.85}.ageX .ic{width:18px!important;height:18px!important}.ageX:hover{opacity:1}
+.agePanel .ageXNote{position:absolute;top:84px;right:10px;z-index:4;max-width:84px;margin:0;padding:0;font:600 8.5px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;text-align:right;color:rgba(255,255,255,.88);-webkit-text-stroke:0;text-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none}
 #tutSkip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 84px);z-index:40;display:none;border:3px solid #1d2340;border-radius:999px;background:#fff;color:#1d2340;font-family:'Luckiest Guy',sans-serif;font-size:15px;padding:6px 16px;box-shadow:0 3px 0 #1d2340;cursor:pointer}#tutSkip.show{display:block}
 html,body{position:fixed;inset:0;height:100%;height:100dvh}
 .fsChip{left:auto!important;right:12px}.appChip{left:50%!important;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 200px)!important;text-decoration:none;background:#3ddc84!important;color:#0b3d1f!important;font-weight:900}
@@ -1231,6 +1233,8 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 <!-- AGE GATE (neutral: no age is suggested, nothing is pre-selected) -->
 <div class="modal" id="ageModal">
   <div class="mPanel agePanel">
+    <button class="iconBtn ageX" id="ageX" aria-label="Close. By closing this you confirm you are 18 or older" title="Close (you confirm you are 18 or older)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <p class="ageXNote">By closing this you confirm you are 18 or older</p>
     <button class="iconBtn muteBtn ageMute" aria-label="Mute" title="Mute"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="mOn" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mOff" d="m16 9 6 6M22 9l-6 6"/></svg></button>
     <div class="ageSky"><span class="cl c1"></span><span class="cl c2"></span><span class="ageBus">🚌</span><span class="ageSchool">🏫</span></div>
     <div class="ageHero" id="ageHero">🎒</div>
@@ -5845,6 +5849,7 @@ function openAgeGate(then) {
   const m = $('ageModal'), sl = $('ageSlider'); m.classList.add('show'); sl.value = 4; let moved = false;
   $('ageVal').textContent = 'Slide to your age'; $('ageGo').disabled = true;
   $('ageHero').textContent = '🎒';
+  $('ageX').onclick = () => { moved = true; sl.value = 18; $('ageGo').onclick(); }; // closing the age check = the player confirms they are 18 or older (the note under the X says so)
   sl.oninput = () => { moved = true; const v = +sl.value; $('ageVal').textContent = v >= 99 ? '99+' : v; $('ageGo').disabled = false; const e = v < 8 ? '🧸' : v < 11 ? '🎒' : v < 14 ? '🛹' : v < 18 ? '🎧' : v < 23 ? '🎓' : v < 40 ? '💼' : v < 60 ? '☕' : '🌻'; const hh = $('ageHero'); if (hh.textContent !== e) { hh.textContent = e; hh.classList.add('pop'); setTimeout(() => hh.classList.remove('pop'), 180); } };
   $('ageGo').onclick = () => {
     if (!moved) return; const v = +sl.value;
