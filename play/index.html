@@ -3742,19 +3742,24 @@ function applyAudioSettings() {
 /* ---------------- 2D OVERLAY HELPERS ---------------- */
 function rrPath(x, y, w, h, r) { r = Math.max(0, Math.min(r, w / 2, h / 2)); ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
 /* speech bubble */
-const BUB_FONT = [], BUB_W = new Map();
+// Drawn at one fixed font size and scaled smoothly with the canvas transform. Rounding the font to whole pixels
+// (round 32) made every bubble jump a size step every few frames as a classmate walked closer, so the text
+// looked like it was twitching. Text width is still measured once per line of text and cached.
+const BUB_FS = 20, BUB_FONT = '900 ' + BUB_FS + 'px "Trebuchet MS",sans-serif', BUB_W = new Map();
 function bubble(sx, sy, text, s, col) {
   if (sy < 175) return; // never draw under the score/HUD panels
-  const fs = Math.round(clamp(s * 0.3, 9, 22)); // whole pixel sizes, so each bubble's text is measured once and cached
-  ctx.font = BUB_FONT[fs] || (BUB_FONT[fs] = '900 ' + fs + 'px "Trebuchet MS",sans-serif');
-  const mk = fs + '|' + text; let tw = BUB_W.get(mk); if (tw === undefined) { tw = ctx.measureText(text).width; if (BUB_W.size > 400) BUB_W.clear(); BUB_W.set(mk, tw); }
-  sx = clamp(sx, tw / 2 + 22, W - tw / 2 - 22);
-  const w = tw + fs * 0.9, h = fs * 1.5;
-  const x = sx - w / 2, y = sy - h - fs * 0.5;
-  ctx.fillStyle = col || '#fff'; ctx.strokeStyle = '#1b1f3b'; ctx.lineWidth = Math.max(1.5, fs * 0.12);
+  const fs = clamp(s * 0.3, 9, 22), k = fs / BUB_FS;
+  ctx.font = BUB_FONT;
+  let tw = BUB_W.get(text); if (tw === undefined) { tw = ctx.measureText(text).width; if (BUB_W.size > 400) BUB_W.clear(); BUB_W.set(text, tw); }
+  sx = clamp(sx, tw * k / 2 + 22, W - tw * k / 2 - 22);
+  const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * clamp((sy - 175) / 30, 0, 1); // fade out near the HUD instead of popping off
+  const f = BUB_FS, w = tw + f * 0.9, h = f * 1.5, x = -w / 2, y = -h - f * 0.5;
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(k, k);
+  ctx.fillStyle = col || '#fff'; ctx.strokeStyle = '#1b1f3b'; ctx.lineWidth = Math.max(1.5, fs * 0.12) / k;
   rrPath(x, y, w, h, h * 0.4); ctx.fill(); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(sx - fs * 0.3, y + h - 1); ctx.lineTo(sx, y + h + fs * 0.45); ctx.lineTo(sx + fs * 0.25, y + h - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#1b1f3b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, sx, y + h / 2 + 1);
+  ctx.beginPath(); ctx.moveTo(-f * 0.3, y + h - 1); ctx.lineTo(0, y + h + f * 0.45); ctx.lineTo(f * 0.25, y + h - 1); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#1b1f3b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 0, y + h / 2 + 1);
+  ctx.restore(); ctx.globalAlpha = a0;
 }
 
 /* ---------------- OBSTACLE & PICKUP KINDS (3D) ---------------- */
@@ -4407,11 +4412,11 @@ function drawOverlay() {
   if (fireDrill() && G.scene === 'play' && !A11Y().flash) { ctx.fillStyle = 'rgba(255,0,0,' + Math.max(0, Math.sin(G.t * 5)) * 0.08 + ')'; ctx.fillRect(0, 0, W, H); }
   for (const o of G.objs) {
     if (o.flying || !o.say || o.z > 34 || o.z < PZ + 0.5) continue;
-    const show = o.shout > 0 || o.kind === 'group' || o.kind === 'sleepy' || (!o.K.steps && o.z < 26);
-    if (!show) continue;
+    const always = o.shout > 0 || o.kind === 'group' || o.kind === 'sleepy';
+    if (!always && (o.K.steps || o.z >= 26)) continue;
     const [sx, sy, s, vz] = toScreen(o.x, (o.K.h || 1.7) + 0.35, o.z);
     if (vz > 1) continue;
-    ctx.globalAlpha = clamp((34 - o.z) / 6, 0, 1);
+    ctx.globalAlpha = always ? clamp((34 - o.z) / 6, 0, 1) : clamp((26 - o.z) / 4, 0, 1); // fade in, never pop in
     bubble(sx, sy, o.say, s, o.shout > 0 && o.K.steps ? '#ffe066' : '#fff');
     ctx.globalAlpha = 1;
   }
