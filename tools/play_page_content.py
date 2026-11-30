@@ -89,6 +89,7 @@ def main():
     i = s.rindex('</body>'); s = s[:i] + BODY + s[i:]
     PAGE.write_text(s, encoding='utf-8')
     print('added the About panel and structured data to', PAGE.relative_to(ROOT))
+    import adsense_head_tag; adsense_head_tag.main()  # AdSense's exact <head> snippet on every page, play/ included
 
 if __name__ == '__main__':
     main()
