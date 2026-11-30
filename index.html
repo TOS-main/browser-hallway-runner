@@ -43,8 +43,8 @@
 <a class="cta" href="/play/">▶ Play free</a>
 </nav>
 </div></header>
-<script>/* The game moved to /play/. Links that carry game data (a card-checkout return ?paid=, a shared duel ?c=, team ?team=, level ?lvl=, race ?race=, ?hotd, ?ow) go straight on to it. */
-if (/[?&](paid|c|team|lvl|race|hotd|ow)(=|&|$)/.test(location.search)) location.replace('/play/' + location.search + location.hash); // shared challenge, team, level and race links too</script>
+<script>/* The game moved to /play/. Links that carry game data (a card-checkout return ?paid=, a shared duel ?c=, team ?team=, level ?lvl=, race ?race=, ?hotd, ?ow, an invite ?ref=) go straight on to it. */
+if (/[?&](paid|c|team|lvl|race|hotd|ow|ref)(=|&|$)/.test(location.search)) location.replace('/play/' + location.search + location.hash); // shared challenge, team, level and race links too</script>
 <section class="hero"><div class="wrap">
 <div>
 <h1>Don't be late for class.</h1>

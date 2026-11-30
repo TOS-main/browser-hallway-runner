@@ -230,6 +230,10 @@ h2{font-size:24px;font-weight:900;text-transform:uppercase}
 /* settings */
 .setRow{margin:14px 0}.setRow>b{display:block;margin-bottom:6px}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.geoPick{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-weight:800;text-align:left}.geoPick select{font:inherit;font-weight:800;padding:8px;border-radius:10px;border:2px solid var(--ink);background:#fff;color:#1b1f3b}
+.geoNote{font-weight:900}.board li .nm .crn{margin-right:4px}
+.geoSeg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.geoSeg .chip.on{background:var(--ink);color:var(--gold)}
+.warHead{font-weight:900;margin:4px 0}.warHead small{display:block;font-weight:700;opacity:.75}
 .seg button{border:3px solid var(--ink);border-radius:12px;padding:9px 2px;font:inherit;font-weight:900;font-size:14px;background:#fff;color:var(--ink);cursor:pointer}
 .seg button.on{background:var(--ink);color:var(--gold)}
 .setRow small{display:block;margin-top:6px;font-size:13px;opacity:.75}
@@ -1009,6 +1013,7 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
     </div>
     <div class="setRow"><b>Sound effects</b><div class="soundRow" style="justify-content:flex-start"><button class="chip" id="bSfx">🔊 Sound effects</button></div></div>
     <div class="setRow"><b>Username (how other players see you, not your real name)</b><div class="frow"><input id="nameIn" maxlength="14" placeholder="Username" autocomplete="off"><button class="btn gold small" id="nameSave">Save</button></div><small id="nameNote"></small></div>
+    <div class="setRow" id="geoRow" style="display:none"><b>📍 Your country &amp; state</b><div class="frow"><span id="geoNow" style="flex:1;font-weight:800"></span><button class="chip" id="geoChange">Change</button></div><small>Used only for the State and Country leaderboards and the Takeover War. Never your address or exact location.</small></div>
     <details class="advSet"><summary>More settings ▾</summary>
     <div class="setRow"><b>Music</b><div class="trackList" id="musicList"></div>
       <label class="volRow"><span>Coin sound</span><input type="range" id="coinVol" min="0" max="100" value="45"><em class="volNum" id="coinVolN"></em></label>
@@ -1020,7 +1025,7 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
     </div>
     <div class="setRow"><b>Accessibility</b><div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="chip off" id="a11y_flash">🚫 Reduce flashing &amp; shaking</button><button class="chip off" id="a11y_hc">◐ High contrast</button><button class="chip off" id="a11y_cb">🎨 Colour-blind-safe warnings</button></div><small>Reduce flashing turns off screen shake, flashes, the fire-drill strobe and blinking warnings. Colour-blind-safe makes danger lanes blue instead of red.</small></div>
     <div class="setRow"><b>Your title</b><div class="soundRow" id="titleList" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"></div><small>Shows under your name on leaderboards. Unlock more by playing.</small></div>
-    <div class="setRow"><b>Battery &amp; voice</b><div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="chip off" id="bBattery">🔋 Battery saver</button><button class="chip" id="bVoice">📣 Announcer voice</button></div><small>Battery saver: 30 fps, low graphics, fewer crowds and particles (reloads the game).</small></div>
+    <div class="setRow"><b>Battery &amp; voice</b><div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="chip off" id="bBattery">🔋 Battery saver</button><button class="chip" id="bVoice">📣 Announcer voice</button><button class="chip" id="bClip36">🎬 Clip That! (keeps your last 8 s)</button></div><small>Battery saver: 30 fps, low graphics, fewer crowds and particles (reloads the game).</small></div>
     <div class="setRow"><b>💾 Your save</b><small>Progress saves by itself in this browser / on this phone (device ID <b id="saveDev"></b>). On the website, sign in with Google (tap Saved at the top of the home screen) to carry it to other browsers, or use a save code.</small><div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-top:4px"><button class="chip" id="saveCopy">📋 Copy save code</button><button class="chip" id="saveFile">⬇️ Download save</button><button class="chip" id="saveLoad">⬆️ Load save code</button></div></div>
     <div class="setRow"><b>🔑 Secret codes</b><div class="frow"><input id="codeIn" maxlength="24" placeholder="Type a code" autocomplete="off" autocapitalize="characters"><button class="btn gold small" id="codeGo">Enter</button></div><small id="codeState"></small><button class="chip" id="bAdmin" style="display:none">🛠 Admin panel</button></div>
     <div class="setRow"><b>🚩 Blocked players</b><small id="blockState"></small><div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="chip" id="blockClear">Unblock everyone</button><button class="chip" id="bOwner">🛡 Owner sign-in</button></div></div>
@@ -1044,9 +1049,10 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 <div class="screen" id="sRanks">
   <div class="panel">
     <div class="topbar"><h2>🏆 Leaderboard</h2><span class="bankPill" id="rBest">0</span></div>
-    <div class="tabs boardTabs"><button class="tab" data-board="world">🌍 Everyone</button><button class="tab" data-board="school">🏫 My school</button><button class="tab" data-board="schools">🏆 Schools</button><button class="tab" data-board="rivals" style="display:none">⚔️ Campus Rivals</button><button class="tab" data-board="friends">👥 Friends</button><button class="tab" data-board="local">🎒 Classmates</button></div>
+    <div class="tabs boardTabs"><button class="tab" data-board="school">🏫 My school</button><button class="tab" data-board="region" style="display:none">📍 State</button><button class="tab" data-board="world">🌍 World</button><button class="tab" data-board="schools">🏆 Schools</button><button class="tab" data-board="rivals" style="display:none">⚔️ Campus Rivals</button><button class="tab" data-board="friends">👥 Friends</button><button class="tab" data-board="local">🎒 Classmates</button></div>
     <div class="friendBox schoolBox" id="schoolBox"></div>
-    <div class="friendBox" id="friendBox"><div>You're <b id="myUser">Runner</b> · friend code <b>#<span id="myCode">------</span></b></div><div style="margin-top:8px" id="chalNow"></div><div class="frow"><button class="btn green small" id="chalLive">⏱ Race now (same time)</button><button class="btn blue small" id="chalNew">🎲 New challenge hallway</button><button class="btn gold small" id="chalCopy">📋 Copy my code</button><button class="btn purple small" id="chalShare">📤 Share / Challenge</button></div><small style="display:block;margin:4px 0">Codes work between phones and the browser. A code with a 3rd part (MAYA-5K2-AB3) gives your friend the exact same hallway.</small><div class="frow"><input id="chalIn" maxlength="16" placeholder="e.g. MAYA-5K2" autocomplete="off"><button class="btn gold small" id="chalAdd">Accept</button></div><div class="frow"><input id="friendIn" maxlength="14" placeholder="Friend's username or code" autocomplete="off"><button class="btn blue small" id="friendAdd">Add</button></div><div id="friendPick"></div></div>
+    <div class="friendBox schoolBox geoBox" id="geoBox" style="display:none"></div>
+    <div class="friendBox" id="friendBox"><div>You're <b id="myUser">Runner</b> · friend code <b>#<span id="myCode">------</span></b></div><div style="margin-top:8px" id="chalNow"></div><div class="frow"><button class="btn green small" id="chalLive">⏱ Race now (same time)</button><button class="btn blue small" id="chalNew">🎲 New challenge hallway</button><button class="btn gold small" id="chalCopy">📋 Copy my code</button><button class="btn purple small" id="chalShare">📤 Share / Challenge</button></div><div class="frow" id="refRow" style="display:none"><button class="btn green small" id="refInvite">🎁 Invite a friend</button><small id="refNote" style="flex:1">You both get +$500 and a Mystery Box when they finish a 300 m run.</small></div><small style="display:block;margin:4px 0">Codes work between phones and the browser. A code with a 3rd part (MAYA-5K2-AB3) gives your friend the exact same hallway.</small><div class="frow"><input id="chalIn" maxlength="16" placeholder="e.g. MAYA-5K2" autocomplete="off"><button class="btn gold small" id="chalAdd">Accept</button></div><div class="frow"><input id="friendIn" maxlength="14" placeholder="Friend's username or code" autocomplete="off"><button class="btn blue small" id="friendAdd">Add</button></div><div id="friendPick"></div></div>
     <div class="allBest" id="allBest"></div>
     <div class="seg boardDiff" id="boardDiff"><button data-bd="all">All settings</button><button data-bd="easy">Easy</button><button data-bd="normal">Normal</button><button data-bd="hard">Hard</button><button data-bd="insane">Insane</button></div>
     <div class="seg boardDiff boardSpd" id="boardSpd"><button data-bs="chill">🐢 Chill</button><button data-bs="normal">Normal speed</button><button data-bs="fast">Fast</button><button data-bs="turbo">🚀 Turbo</button></div>
@@ -1226,6 +1232,25 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
     <button class="btn gold" id="ageGo" disabled>Let's go!</button>
   </div>
 </div>
+<div class="modal" id="geoModal">
+  <div class="mPanel">
+    <h2>📍 Where do you run?</h2>
+    <p class="sub">Pick your country and state (or province / region) for the State and Country boards. Hallway Dash never asks for your address or exact location.</p>
+    <label class="geoPick"><span>Country</span><select id="geoCtry"></select></label>
+    <label class="geoPick" id="geoRegRow"><span>State / province / region</span><select id="geoReg"></select></label>
+    <small id="geoHint"></small>
+    <div class="frow"><button class="btn gold" id="geoSave">Save</button><button class="btn gray" id="geoCancel">Cancel</button></div>
+  </div>
+</div>
+<div class="modal" id="clipModal">
+  <div class="mPanel">
+    <h2>🎬 Clip That!</h2>
+    <p class="sub" id="clipMsg">Making your 8-second clip…</p>
+    <div class="wgBar"><i id="clipBar" style="width:0%"></i></div>
+    <canvas id="clipPrev" width="180" height="320" style="display:block;margin:10px auto;border-radius:12px;max-height:40vh"></canvas>
+    <button class="btn gray small" id="clipCancel">Cancel</button>
+  </div>
+</div>
 <div class="modal" id="duelModal">
   <div class="mPanel duelPanel">
     <h2>⚔️ Duel a Friend</h2>
@@ -1361,7 +1386,7 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
     <div class="sub" id="hotdSub"></div>
     <div class="hotdMedals" id="hotdMedals"></div>
     <button class="btn gold" id="bHotdPlay">▶ Run today's hallway</button>
-    <div class="hotdTabs" id="hotdTabs"><button class="on" data-h="world">🌍 Everyone</button><button data-h="school">🏫 My school</button></div>
+    <div class="hotdTabs" id="hotdTabs"><button class="on" data-h="world">🌍 World</button><button data-h="school">🏫 My school</button><button data-h="region" style="display:none">📍 My state</button><button data-h="country" style="display:none">🏳️ My country</button></div><div class="sub geoNote" id="hotdGeo" style="display:none"></div>
     <ol class="board league" id="hotdList"></ol>
     <button class="btn blue small" id="bHotdShare">📤 Share my result</button>
     <button class="btn gray" data-back>Back</button>
@@ -1666,11 +1691,11 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
     <div class="oRankBox" id="oRankBox" style="display:none"><div class="rkTop"><span id="oRankT"></span><em id="oRankX"></em></div><div class="rkBar"><i id="oRankFill"></i></div><small id="oRankN"></small></div>
     <div class="overMini"><span>📏 <b id="oDist">0m</b></span><span>💵 <b id="oCoins">$0</b></span></div>
     <div class="oCombo" id="oCombo"></div>
-    <div class="rankNote" id="oRank" style="display:none"></div>
+    <div class="rankNote" id="oRank" style="display:none"></div><div class="rankNote geoNote" id="oGeo" style="display:none"></div>
     <div class="rankNote" id="oXp" style="display:none"></div>
     <div id="oNameBox" style="display:none;margin-top:8px"><input id="oName" maxlength="14" placeholder="Pick a username" autocomplete="off"></div>
     <div class="overExtras"><button class="btn blue small" id="bDouble" style="display:none">▶ 2× cash</button><div class="boxOffer" id="boxOffer"><span class="boxMini">🎁</span><button class="btn blue small" id="boxAd">▶ Box</button><button class="btn gold small" id="boxStars">★ 2</button></div></div>
-    <div class="row"><button class="btn blue small" id="bShare">📤 Share / challenge</button><button class="btn purple small" id="bReplay">🎬 Replay</button><button class="btn purple small" id="bClip" style="display:none">📹 Save clip</button></div>
+    <div class="row"><button class="btn blue small" id="bShare">📤 Share / challenge</button><button class="btn purple small" id="bReplay">🎬 Replay</button><button class="btn purple small" id="bClip" style="display:none">🎬 Clip That!</button></div>
     <div class="row"><button class="btn purple small" id="bOverShop">Locker Room</button><button class="btn gray small" id="bOverMenu">Menu</button></div>
   </div>
 </div>
@@ -5602,8 +5627,10 @@ const Online = {
     const go = async () => { const a = await this.token(), name = await this.claimName(); const K = perKeys(), cur = per => r[per] === K[per] ? (r[per + 'S'] || 0) : 0;
       const body = { name, code: myCode(), school: sch, best: r.best, bestDist: r.bestDist || 0, bestDiff: String(r.bestDiff || 'normal'), day: K.day, dayS: Math.min(cur('day'), r.best), week: K.week, weekS: Math.min(cur('week'), r.best), month: K.month, monthS: Math.min(cur('month'), r.best), plat: r.bestP || PLAT(), dayP: cur('day') ? r.dayP || PLAT() : PLAT(), weekP: cur('week') ? r.weekP || PLAT() : PLAT(), monthP: cur('month') ? r.monthP || PLAT() : PLAT(), ts: new Date() };
       if (this.noPlat) { delete body.plat; delete body.dayP; delete body.weekP; delete body.monthP; }
+      const geo = !geoOff36() && typeof geoFields36 === 'function' ? geoFields36(K) : null; if (geo) Object.assign(body, geo); // round 36: country / state, this week's meters, Crown Aura
       try { await fsReq('PATCH', docPath('players', a.uid), a.idToken, fsEnc(body)); }
       catch (e) { if (e.status !== 403) throw e;
+        if (geo) { Online.noGeoT = Date.now(); return go(); } // the live rules are older than round 36: send without the new fields for a while
         if (!this.noPlat) { this.noPlat = 1; return go(); } // the live rules don't know the Computer / App fields yet (round 30): send without them
         if (sch) { await loadSchools(true).catch(() => {}); if (mySchool() !== sch) return go(); } // your school was hidden: send without it
         const old = await fsReq('GET', docPath('players', a.uid)).then(fsDoc).catch(() => null); // the board already has a higher best (restored an older save)
@@ -5615,27 +5642,27 @@ const Online = {
   },
   // rows from players/: everyone (all-time comes back ordered by best), or one period and/or one school (sorted here,
   // so no extra Firestore index is needed)
-  async players(per, school, limit) {
-    const K = perKeys(), fl = []; if (per !== 'all') fl.push(fsEq(per, K[per])); if (school) fl.push(fsEq('school', school));
+  async players(per, school, limit, geo) {
+    const K = perKeys(), fl = []; if (per !== 'all') fl.push(fsEq(per, K[per])); if (school) fl.push(fsEq('school', school)); if (geo && geo.c) fl.push(fsEq('ctry', geo.c)); if (geo && geo.r) fl.push(fsEq('reg', geo.r));
     const q = { from: [{ collectionId: 'players' }], limit: limit || 500 };
     if (fl.length) q.where = fl.length === 1 ? fl[0] : { compositeFilter: { op: 'AND', filters: fl } };
     else { q.orderBy = [{ field: { fieldPath: 'best' }, direction: 'DESCENDING' }]; q.limit = limit || 200; }
     const uid = save.fbAuth && save.fbAuth.uid, rows = await fsReq('POST', ':runQuery', null, { structuredQuery: q });
     const err = rows.find(x => x.error); if (err) { const e = new Error(err.error.message || 'query failed'); e.status = err.error.code; throw e; }
-    return rows.filter(x => x.document).map(x => fsDoc(x.document)).map(f => ({ n: f.name || 'Runner', s: per === 'all' ? f.best || 0 : f[per + 'S'] || 0, d: per === 'all' ? f.bestDist || 0 : 0, diff: f.bestDiff || '', uid: f.id, sch: f.school || '', pl: (per === 'all' ? f.plat : f[per + 'P']) || '', me: !!uid && f.id === uid }))
-      .filter(r => r.s > 0 && !isBlocked(r.uid));
+    return rows.filter(x => x.document).map(x => fsDoc(x.document)).map(f => ({ n: f.name || 'Runner', s: per === 'all' ? f.best || 0 : f[per + 'S'] || 0, d: per === 'all' ? f.bestDist || 0 : 0, diff: f.bestDiff || '', uid: f.id, sch: f.school || '', pl: (per === 'all' ? f.plat : f[per + 'P']) || '', ct: f.ctry || '', rg: f.reg || '', wd: f.week === K.week ? f.weekD || 0 : 0, cw: f.crownW === K.week ? f.crown || '' : '', me: !!uid && f.id === uid }))
+      .filter(r => (r.s > 0 || r.wd > 0) && !isBlocked(r.uid));
   },
   // dk = 'all' (every setting, the default) or one difficulty + speed board (runs/{uid}_{dk})
-  async board(dk, per, school) {
+  async board(dk, per, school, geo) {
     const uid = save.fbAuth && save.fbAuth.uid, best = new Map(), add = (id, row) => { const o = best.get(id); if (!o || row.s > o.s) best.set(id, row); };
     if (dk === 'all') {
-      const [a, b] = await Promise.allSettled([this.players(per, school), per === 'all' && !school ? this.top(100) : Promise.resolve([])]);
+      const [a, b] = await Promise.allSettled([this.players(per, school, undefined, geo), per === 'all' && !school && !geo ? this.top(100) : Promise.resolve([])]);
       if (a.status === 'fulfilled') for (const r of a.value) add(r.uid, r);
       if (b.status === 'fulfilled') for (const r of b.value) if (!isBlocked(r.uid)) add(r.uid || r.n + '|' + r.s, r); // players from before this board (older app versions)
-      if (a.status === 'rejected' && (b.status === 'rejected' || per !== 'all' || school)) throw a.reason;
+      if (a.status === 'rejected' && (b.status === 'rejected' || per !== 'all' || school || geo)) throw a.reason;
       const me = myRow(), myS = per === 'all' ? me.best : myPeriodBest('all', per); // your own row shows straight away, even before it reaches the server
-      if (uid && myS > 0 && (!school || school === mySchool()) && !(best.get(uid) && best.get(uid).s >= myS)) add(uid, { n: safeName(save.name), s: myS, d: per === 'all' ? me.bestDist || 0 : 0, uid, sch: mySchool(), pl: (per === 'all' ? me.bestP : me[per + 'P']) || PLAT(), me: true });
-      return [...best.values()].sort((x, y) => y.s - x.s);
+      if (uid && myS > 0 && (!school || school === mySchool()) && geoMine36(geo) && !(best.get(uid) && best.get(uid).s >= myS)) add(uid, { n: safeName(save.name), s: myS, d: per === 'all' ? me.bestDist || 0 : 0, uid, sch: mySchool(), pl: (per === 'all' ? me.bestP : me[per + 'P']) || PLAT(), me: true });
+      return [...best.values()].filter(r => r.s > 0).sort((x, y) => y.s - x.s);
     }
     const K = perKeys(), fl = [fsEq('diff', dk)]; if (per !== 'all') fl.push(fsEq(per, K[per])); if (school) fl.push(fsEq('school', school));
     const where = fl.length === 1 ? fl[0] : { compositeFilter: { op: 'AND', filters: fl } };
@@ -6740,18 +6767,19 @@ function acceptChallenge(code) {
   else toast('Challenge accepted!', 'Beat ' + save.challenge.from + '\'s ' + score.toLocaleString() + ' in Infinite Run', 2000);
 }
 function shareCard() {
-  const c = document.createElement('canvas'); c.width = 720; c.height = 960; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, 960); g.addColorStop(0, '#5ec8ff'); g.addColorStop(0.55, '#7b5cff'); g.addColorStop(1, '#ff5fa2'); x.fillStyle = g; x.fillRect(0, 0, 720, 960);
-  x.fillStyle = 'rgba(255,255,255,.12)'; for (let y = 0; y < 960; y += 40) x.fillRect(0, y, 720, 2);
+  const geoL = G.geoLine36 || '', CH = geoL ? 1030 : 960; // round 36: "#4 in Georgia · #312 in USA" under the code
+  const c = document.createElement('canvas'); c.width = 720; c.height = CH; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#5ec8ff'); g.addColorStop(0.55, '#7b5cff'); g.addColorStop(1, '#ff5fa2'); x.fillStyle = g; x.fillRect(0, 0, 720, CH);
+  x.fillStyle = 'rgba(255,255,255,.12)'; for (let y = 0; y < CH; y += 40) x.fillRect(0, y, 720, 2);
   fitText(x, 'HALLWAY', 360, 110, 600, 90, '#ffffff', '#1b1f3b'); fitText(x, 'DASH', 360, 200, 600, 120, '#ffc400', '#1b1f3b');
   const done = img => { if (img) { x.save(); x.beginPath(); x.arc(360, 430, 150, 0, 7); x.fillStyle = '#fff'; x.fill(); x.clip(); x.drawImage(img, 210, 280, 300, 300); x.restore(); x.lineWidth = 10; x.strokeStyle = '#1b1f3b'; x.beginPath(); x.arc(360, 430, 150, 0, 7); x.stroke(); }
-    fitText(x, ((save.age === 'child' ? '' : save.name) || 'I') + ' scored', 360, 640, 640, 50, '#ffffff', '#1b1f3b'); fitText(x, $('oScore').textContent, 360, 735, 640, 120, '#ffffff', '#1b1f3b'); fitText(x, $('oDist').textContent + ' · ' + charDef().name, 360, 820, 640, 44, '#fff3c4', '#1b1f3b'); fitText(x, 'Beat me! Code: ' + challengeCode(parseInt($('oScore').textContent.replace(/[^0-9]/g, '')) || 0), 360, 900, 660, 44, '#ffc400', '#1b1f3b');
+    fitText(x, ((save.age === 'child' ? '' : save.name) || 'I') + ' scored', 360, 640, 640, 50, '#ffffff', '#1b1f3b'); fitText(x, $('oScore').textContent, 360, 735, 640, 120, '#ffffff', '#1b1f3b'); fitText(x, $('oDist').textContent + ' · ' + charDef().name, 360, 820, 640, 44, '#fff3c4', '#1b1f3b'); fitText(x, 'Beat me! Code: ' + challengeCode(parseInt($('oScore').textContent.replace(/[^0-9]/g, '')) || 0), 360, 900, 660, 44, '#ffc400', '#1b1f3b'); if (geoL) fitText(x, '📍 ' + geoL, 360, 975, 660, 42, '#ffffff', '#1b1f3b');
     const url = c.toDataURL('image/png'); doShare(url); };
   const pu = portrait(charDef()); if (pu) { const im = new Image(); im.onload = () => done(im); im.onerror = () => done(null); im.src = pu; } else done(null);
 }
 async function copyText(t) { try { await navigator.clipboard.writeText(t); return true; } catch (e) {} try { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok; } catch (e) { return false; } }
 async function doShare(url) {
-  const code = save.lastCode || challengeCode(parseInt($('oScore').textContent.replace(/[^0-9]/g, '')) || 0), link = duelLink(code), msg = shareLine() + '\nBeat me: ' + link; copyText(msg); PlayStats.add('sh');
+  const code = save.lastCode || challengeCode(parseInt($('oScore').textContent.replace(/[^0-9]/g, '')) || 0), link = duelLink(code), msg = shareLine() + (G.geoLine36 ? '\n📍 ' + G.geoLine36 : '') + '\nBeat me: ' + link; copyText(msg); PlayStats.add('sh');
   try { if (window.HallwayShare && HallwayShare.shareImage) { HallwayShare.shareImage(url.split(',')[1], msg); return; } } catch (e) {}
   try { const blob = await (await fetch(url)).blob(), file = new File([blob], 'hallway-dash.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: msg }); return; } } catch (e) {}
   const a = document.createElement('a'); a.href = url; a.download = 'hallway-dash-score.png'; document.body.appendChild(a); a.click(); a.remove(); toast('Score card saved', 'Your challenge link is copied: send it to a friend', 2200);
@@ -7262,6 +7290,7 @@ function update(dt) {
   tpUpdate(); petHelp(dt);
   if (!G.loadoutDone && G.dist > 8 && G.mode !== 'tutorial') { G.loadoutDone = true; for (const id of save.loadout || []) { if (id === 'heelys') { if ((save.heelys || 0) > 0 && !(G.heely > 0)) useHeelys(); } else if (boostCount(id) > 0) useBoost(id); } }
   if (G.replayBuf) G.replayBuf.add(G.dist, P.x, P.y, P.slide > 0, G.heely > 0, G.pw.cheat > 0);
+  ghostRec36(dt); // round 36: live ghost keyframes (also the ghost's clock)
   { // zones: announce them, and the cafeteria is a food fight (pies to slide under, trays to jump, food flying overhead)
     const zn = zoneAt(G.dist + PZ);
     if (zn !== (G.zoneNow || 'hall')) { G.zoneNow = zn; if (zonesOn()) { toast(ZONE_NAME[zn], zn === 'cafe' ? 'Jump the spilled lunch trays!' : zn === 'yard' ? 'Recess! Watch for balls and little kids' : '', 1500); sfx(zn === 'cafe' ? 'tray' : 'bell'); if (zn !== 'hall') mission('zones', 1); } }
@@ -9555,7 +9584,8 @@ async function hotdLoad() {
 async function hotdSubmit(m) {
   if (!Online.ready() || G.cheated) return;
   try { const a = await Online.token(), name = await Online.claimName();
-    await fsReq('PATCH', docPath('hotd', a.uid + '_' + gDay()), a.idToken, fsEnc({ uid: a.uid, name: safeName(name || save.name), school: mySchool(), day: gDay(), m: Math.floor(m), ts: Date.now() }));
+    await fsReq('PATCH', docPath('hotd', a.uid + '_' + gDay()), a.idToken, fsEnc(Object.assign({ uid: a.uid, name: safeName(name || save.name), school: mySchool(), day: gDay(), m: Math.floor(m), ts: Date.now() }, geoOff36() ? {} : hotdGeo36())))
+      .catch(e => { if (e.status !== 403 || geoOff36()) throw e; Online.noGeoT = Date.now(); return fsReq('PATCH', docPath('hotd', a.uid + '_' + gDay()), a.idToken, fsEnc({ uid: a.uid, name: safeName(name || save.name), school: mySchool(), day: gDay(), m: Math.floor(m), ts: Date.now() })); });
     HOTD.rows = null; } catch (e) {}
 }
 function hotdShareText() { const h = hotdSave(), md = hotdMedal(h.best); return 'Hallway of the Day #' + hotdNo() + ' ' + (md ? MEDALS[md - 1].i : '🏃') + ' ' + h.best.toLocaleString() + ' m\n' + playUrl('hotd'); }
@@ -9568,13 +9598,13 @@ document.querySelectorAll('#hotdTabs button').forEach(b => b.onclick = () => { s
 $('mHotd').onclick = e => { e.stopPropagation(); openHotd(); };
 
 /* ---- share links: open straight into a duel, and a spoiler-free result line ---- */
-function duelLink(code) { return playUrl('c=' + encodeURIComponent(code)); } // round 34: links go to /play/ (the site's root is the home page now)
+function duelLink(code) { return playUrl('c=' + encodeURIComponent(code) + refParam36()); } // round 34: links go to /play/ (the site's root is the home page now)
 function shareLine() { const d = Math.floor(G.dist || 0), sc = parseInt(($('oScore').textContent || '').replace(/[^0-9]/g, '')) || Math.floor(G.score || 0);
   return 'Hallway Dash 🏃 ' + d.toLocaleString() + ' m · 🏆 ' + sc.toLocaleString() + ((G.bestChain || 0) >= 4 ? ' · 🔥 x' + (1 + Math.min(4, Math.floor(G.bestChain / 4) * 0.5)) + ' combo' : '') + (sc >= (save.best || 0) && sc > 0 ? ' · NEW BEST' : ''); }
 (function deepLinks() { // round 34: ?c= duel, ?team= Open World team, ?lvl= custom level, ?race= live race room, ?hotd, ?ow
-  let dl = null; try { dl = parseDeepLink(location.search); } catch (e) {} if (!dl) return;
-  try { const q = new URLSearchParams(location.search); for (const k of ['c', 'team', 'lvl', 'race', 'hotd', 'ow']) q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
-  runDeepLink(dl);
+  let dl = null; try { dl = parseDeepLink(location.search); } catch (e) {} try { refCapture36(new URLSearchParams(location.search).get('ref')); } catch (e) {} if (!dl && !/[?&]ref=/.test(location.search)) return;
+  try { const q = new URLSearchParams(location.search); for (const k of ['c', 'team', 'lvl', 'race', 'hotd', 'ow', 'ref']) q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
+  if (dl) runDeepLink(dl);
 })();
 
 /* ---- Hallway Hour: the first Saturday of every month, 4 to 5 PM your time: double cash and league points ---- */
@@ -9602,7 +9632,7 @@ function r24AfterRun(sc, win, earned) {
   if (got.length) lines.push('❓ Secret runner unlocked: ' + got.map(s => s.name).join(', ') + '!');
   el.textContent = lines.join('\n'); el.style.whiteSpace = 'pre-line'; el.style.display = lines.length ? 'block' : 'none';
   // clip
-  $('bClip').style.display = clipOk() && G.replayBuf && G.replayBuf.length >= 20 ? '' : 'none';
+  $('bClip').style.display = clip36Ready() ? '' : 'none'; // round 36: Clip That! (the last 8 seconds, 9:16)
   // a friendly break reminder after a long session (once)
   if (!R24.breakShown && Date.now() - R24.sess0 > 45 * 60000) { R24.breakShown = true; setTimeout(() => { if (G.scene === 'over') toast('Nice session! 🙂', 'Good time for a stretch or a drink of water. Your progress is saved.', 3200); }, 2200); }
   unlockCheck(true);
@@ -10234,6 +10264,427 @@ window.HD_parseDeepLink = parseDeepLink;
 // "Delete all my data" also leaves your team and forgets your division
 { const rm1 = Online.remove; Online.remove = async function () { if (save.fbAuth && Online.ready()) { try { if (save.team) await teamRemove(save.fbAuth.uid); } catch (e) {} try { const a = await Online.token(); await fsReq('DELETE', docPath('divs', a.uid), a.idToken); } catch (e) {} } return rm1.apply(this, arguments); }; }
 { const sr2 = startRun; startRun = function () { const r = sr2.apply(this, arguments); if (G.ow) G.rain = false; return r; }; } // Open World: weather would follow you indoors
+
+/* ===================== ROUND 36: STATE & COUNTRY BOARDS, TAKEOVER WAR, LIVE GHOSTS, CLIP THAT!, INVITE LINKS =====================
+   Privacy: players under 13 never get a location, a ghost upload, a referral or an online rank (Online.ready() is off for
+   them). For everyone else the game keeps only a country code and a state / province / region code (picked by the player,
+   or guessed once from the browser language and our own /api/geo, which returns only those two codes). Never an address,
+   a city or GPS. */
+
+// ---- 1. countries and states ----
+const GEO_CODES36 = 'AD AE AF AG AI AL AM AO AR AS AT AU AW AZ BA BB BD BE BF BG BH BI BJ BM BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CK CL CM CN CO CR CU CV CW CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FO FR GA GB GD GE GH GI GL GM GN GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MO MR MT MU MV MW MX MY MZ NA NC NE NG NI NL NO NP NR NZ OM PA PE PF PG PH PK PL PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA VC VE VG VI VN VU WS XK YE ZA ZM ZW'.split(' ');
+const GEO_REG36 = {
+  US: 'AL Alabama|AK Alaska|AZ Arizona|AR Arkansas|CA California|CO Colorado|CT Connecticut|DE Delaware|DC Washington, D.C.|FL Florida|GA Georgia|HI Hawaii|ID Idaho|IL Illinois|IN Indiana|IA Iowa|KS Kansas|KY Kentucky|LA Louisiana|ME Maine|MD Maryland|MA Massachusetts|MI Michigan|MN Minnesota|MS Mississippi|MO Missouri|MT Montana|NE Nebraska|NV Nevada|NH New Hampshire|NJ New Jersey|NM New Mexico|NY New York|NC North Carolina|ND North Dakota|OH Ohio|OK Oklahoma|OR Oregon|PA Pennsylvania|RI Rhode Island|SC South Carolina|SD South Dakota|TN Tennessee|TX Texas|UT Utah|VT Vermont|VA Virginia|WA Washington|WV West Virginia|WI Wisconsin|WY Wyoming',
+  CA: 'AB Alberta|BC British Columbia|MB Manitoba|NB New Brunswick|NL Newfoundland and Labrador|NS Nova Scotia|NT Northwest Territories|NU Nunavut|ON Ontario|PE Prince Edward Island|QC Quebec|SK Saskatchewan|YT Yukon',
+  MX: 'AGU Aguascalientes|BCN Baja California|BCS Baja California Sur|CAM Campeche|CHP Chiapas|CHH Chihuahua|CMX Mexico City|COA Coahuila|COL Colima|DUR Durango|GUA Guanajuato|GRO Guerrero|HID Hidalgo|JAL Jalisco|MEX State of Mexico|MIC Michoacán|MOR Morelos|NAY Nayarit|NLE Nuevo León|OAX Oaxaca|PUE Puebla|QUE Querétaro|ROO Quintana Roo|SLP San Luis Potosí|SIN Sinaloa|SON Sonora|TAB Tabasco|TAM Tamaulipas|TLA Tlaxcala|VER Veracruz|YUC Yucatán|ZAC Zacatecas',
+  BR: 'AC Acre|AL Alagoas|AP Amapá|AM Amazonas|BA Bahia|CE Ceará|DF Distrito Federal|ES Espírito Santo|GO Goiás|MA Maranhão|MT Mato Grosso|MS Mato Grosso do Sul|MG Minas Gerais|PA Pará|PB Paraíba|PR Paraná|PE Pernambuco|PI Piauí|RJ Rio de Janeiro|RN Rio Grande do Norte|RS Rio Grande do Sul|RO Rondônia|RR Roraima|SC Santa Catarina|SP São Paulo|SE Sergipe|TO Tocantins',
+  GB: 'ENG England|SCT Scotland|WLS Wales|NIR Northern Ireland',
+  DE: 'BW Baden-Württemberg|BY Bavaria|BE Berlin|BB Brandenburg|HB Bremen|HH Hamburg|HE Hesse|MV Mecklenburg-Vorpommern|NI Lower Saxony|NW North Rhine-Westphalia|RP Rhineland-Palatinate|SL Saarland|SN Saxony|ST Saxony-Anhalt|SH Schleswig-Holstein|TH Thuringia',
+  FR: 'ARA Auvergne-Rhône-Alpes|BFC Bourgogne-Franche-Comté|BRE Brittany|CVL Centre-Val de Loire|COR Corsica|GES Grand Est|HDF Hauts-de-France|IDF Île-de-France|NOR Normandy|NAQ Nouvelle-Aquitaine|OCC Occitanie|PDL Pays de la Loire|PAC Provence-Alpes-Côte d\'Azur',
+  ES: 'AN Andalusia|AR Aragon|AS Asturias|IB Balearic Islands|PV Basque Country|CN Canary Islands|CB Cantabria|CL Castile and León|CM Castilla-La Mancha|CT Catalonia|CE Ceuta|EX Extremadura|GA Galicia|RI La Rioja|MD Madrid|ML Melilla|MC Murcia|NC Navarre|VC Valencia',
+  IT: '65 Abruzzo|23 Aosta Valley|75 Apulia|77 Basilicata|78 Calabria|72 Campania|45 Emilia-Romagna|36 Friuli Venezia Giulia|62 Lazio|42 Liguria|25 Lombardy|57 Marche|67 Molise|21 Piedmont|88 Sardinia|82 Sicily|32 Trentino-South Tyrol|52 Tuscany|55 Umbria|34 Veneto',
+  IN: 'AN Andaman and Nicobar|AP Andhra Pradesh|AR Arunachal Pradesh|AS Assam|BR Bihar|CH Chandigarh|CG Chhattisgarh|DH Dadra, Nagar Haveli, Daman and Diu|DL Delhi|GA Goa|GJ Gujarat|HR Haryana|HP Himachal Pradesh|JK Jammu and Kashmir|JH Jharkhand|KA Karnataka|KL Kerala|LA Ladakh|LD Lakshadweep|MP Madhya Pradesh|MH Maharashtra|MN Manipur|ML Meghalaya|MZ Mizoram|NL Nagaland|OD Odisha|PY Puducherry|PB Punjab|RJ Rajasthan|SK Sikkim|TN Tamil Nadu|TS Telangana|TR Tripura|UP Uttar Pradesh|UK Uttarakhand|WB West Bengal',
+  AU: 'ACT Australian Capital Territory|NSW New South Wales|NT Northern Territory|QLD Queensland|SA South Australia|TAS Tasmania|VIC Victoria|WA Western Australia',
+  NZ: 'AUK Auckland|BOP Bay of Plenty|CAN Canterbury|CIT Chatham Islands|GIS Gisborne|HKB Hawke\'s Bay|MWT Manawatū-Whanganui|MBH Marlborough|NSN Nelson|NTL Northland|OTA Otago|STL Southland|TKI Taranaki|TAS Tasman|WKO Waikato|WGN Wellington|WTC West Coast',
+  ZA: 'EC Eastern Cape|FS Free State|GP Gauteng|KZN KwaZulu-Natal|LP Limpopo|MP Mpumalanga|NW North West|NC Northern Cape|WC Western Cape'
+};
+const GEO_ALIAS36 = { IN: { CT: 'CG', OR: 'OD', UT: 'UK', TG: 'TS' }, ZA: { NL: 'KZN', GT: 'GP' } }; // older ISO codes some lookups still send
+const GEO_SHORT36 = { US: 'USA', GB: 'UK', AE: 'UAE', KR: 'South Korea', CD: 'DR Congo', CG: 'Congo', RU: 'Russia', VA: 'Vatican City', MK: 'North Macedonia', XK: 'Kosovo' };
+const GEO_LIST36 = {};
+function geoList36(c) { if (GEO_LIST36[c]) return GEO_LIST36[c]; const s = GEO_REG36[c]; return (GEO_LIST36[c] = s ? s.split('|').map(x => { const i = x.indexOf(' '); return [x.slice(0, i), x.slice(i + 1)]; }) : []); }
+let geoDN36 = null;
+function ctryName36(c) { if (!c) return ''; if (GEO_SHORT36[c]) return GEO_SHORT36[c]; try { geoDN36 = geoDN36 || new Intl.DisplayNames(['en'], { type: 'region' }); return geoDN36.of(c) || c; } catch (e) { return c; } }
+function regName36(c, r) { const l = geoList36(c).find(x => x[0] === r); return l ? l[1] : ''; }
+const flag36 = c => /^[A-Z]{2}$/.test(c || '') && c !== 'XK' ? String.fromCodePoint(...[...c].map(ch => 127397 + ch.charCodeAt(0))) : '🏳️';
+function geoOn36() { return !!save.age && save.age !== 'child'; } // under-13s: no location of any kind
+function geoOff36() { return !!(Online.noGeoT && Date.now() - Online.noGeoT < 600000); } // rules older than round 36: leave the new fields out for 10 minutes
+function myGeo36() { const g = (geoOn36() && save.geo) || {}, c = GEO_CODES36.includes(g.c) ? g.c : '', r = c && geoList36(c).some(x => x[0] === g.r) ? g.r : ''; return { c, r }; }
+function geoMine36(geo) { if (!geo) return true; const m = myGeo36(); return geo.c === m.c && (!geo.r || geo.r === m.r); }
+function geoLabel36(g) { g = g || myGeo36(); if (!g.c) return ''; const rn = regName36(g.c, g.r); return rn ? rn + ', ' + ctryName36(g.c) : ctryName36(g.c); }
+function regKeyName36(k) { const [c, r] = String(k).split('-'); return regName36(c, r) || r || k; }
+function normGeo36(c, r) { c = String(c || '').toUpperCase(); if (!GEO_CODES36.includes(c)) return null; r = String(r || '').toUpperCase(); r = (GEO_ALIAS36[c] && GEO_ALIAS36[c][r]) || r; if (!geoList36(c).some(x => x[0] === r)) r = ''; return { c, r }; }
+// the fields round 36 adds to your players/ row
+function geoFields36(K) { const g = myGeo36(), r = myRow(), cr = crown36(); return { ctry: g.c, reg: g.r, weekD: r.wdW === K.week ? Math.min(3000000, Math.floor(r.wd || 0)) : 0, crown: cr ? cr.k : '', crownW: cr ? cr.w : '' }; }
+function hotdGeo36() { const g = myGeo36(); return { ctry: g.c, reg: g.r }; }
+function setGeo36(g, src) { if (!g) return; const old = myGeo36(); save.geo = { c: g.c, r: g.r || '', src: src || 'manual', t: Date.now() }; persist(); if (old.c !== g.c || old.r !== (g.r || '')) { myRow().dirty = 1; GEO36.rank = {}; try { Online.syncPlayer(); } catch (e) {} } syncGeoUi36(); }
+// the first guess: the browser's language (en-US → US), then our own /api/geo (country + region code from the IP's country
+// lookup at the network edge; nothing is stored). Runs once; the player can change it any time in Settings.
+async function geoAuto36() {
+  if (!geoOn36() || save.geo || geoAuto36.busy) return; geoAuto36.busy = 1;
+  let g = null; try { for (const l of navigator.languages || [navigator.language || '']) { const m = /-([A-Za-z]{2})\b/.exec(l || ''); if (m) { g = normGeo36(m[1], ''); if (g) break; } } } catch (e) {}
+  try { const ctl = window.AbortController ? new AbortController() : null; const tm = setTimeout(() => ctl && ctl.abort(), 3500);
+    const base = IS_WEB && location.protocol === 'https:' && /(^|\.)hallwaydash\.org$/.test(location.hostname) ? '' : 'https://hallwaydash.org';
+    const r = await fetch(base + '/api/geo', { signal: ctl ? ctl.signal : undefined, cache: 'no-store' }); clearTimeout(tm);
+    if (r.ok) { const j = await r.json(), g2 = normGeo36(j.country, j.region); if (g2) g = g2; } } catch (e) {}
+  geoAuto36.busy = 0; if (!g || save.geo) return;
+  setGeo36(g, 'auto');
+  if (G.scene === 'menu') notice(flag36(g.c), 'You\'re on the ' + (g.r ? regName36(g.c, g.r) + ' and ' : '') + ctryName36(g.c) + ' boards', 'Wrong place? Change it in Settings');
+}
+const GEO36 = { gen: 0, view: { region: 'players', country: 'players' }, rank: {}, agg: {}, war: null };
+// the picker (Settings, the School / College step and the State / Country boards)
+function openGeoPicker36(then) {
+  if (!geoOn36()) { toast('State and country boards are for players 13 and up', '', 1800); return; }
+  const m = $('geoModal'), cs = $('geoCtry'), rs = $('geoReg'), cur = myGeo36();
+  if (!cs.options.length) { const list = GEO_CODES36.map(c => [c, ctryName36(c)]).sort((a, b) => a[1].localeCompare(b[1])); cs.appendChild(new Option('Pick your country', '')); for (const [c, n] of list) cs.appendChild(new Option(flag36(c) + ' ' + n, c)); }
+  const fillReg = (c, r) => { rs.innerHTML = ''; const l = geoList36(c); $('geoRegRow').style.display = l.length ? '' : 'none'; $('geoHint').textContent = c && !l.length ? 'State boards for ' + ctryName36(c) + ' are coming. You\'ll be on the ' + ctryName36(c) + ' board.' : ''; if (!l.length) return; rs.appendChild(new Option('Pick your ' + (c === 'CA' ? 'province' : c === 'US' || c === 'AU' || c === 'MX' || c === 'BR' || c === 'IN' || c === 'DE' ? 'state' : 'region'), '')); for (const [k, n] of l) rs.appendChild(new Option(n, k)); rs.value = r || ''; };
+  cs.value = cur.c; fillReg(cur.c, cur.r); cs.onchange = () => fillReg(cs.value, '');
+  $('geoSave').onclick = () => { const g = normGeo36(cs.value, rs.value); if (!g) { toast('Pick your country first', '', 1200); return; } if (geoList36(g.c).length && !g.r) { toast('Pick your state too', 'Or region / province', 1400); return; } sfx('buy'); setGeo36(g, 'manual'); m.classList.remove('show'); toast(flag36(g.c) + ' ' + geoLabel36(g), 'Your runs count for your state and country now', 1800); if (then) then(); };
+  $('geoCancel').onclick = () => { sfx('click'); m.classList.remove('show'); };
+  m.classList.add('show');
+}
+function syncGeoUi36() {
+  const on = geoOn36() && Online.ready(), row = $('geoRow'); if (row) row.style.display = on ? '' : 'none';
+  if ($('geoNow')) { const g = myGeo36(); $('geoNow').textContent = g.c ? flag36(g.c) + ' ' + geoLabel36(g) : 'Not picked yet'; }
+  for (const b of ['region', 'country']) { const t = document.querySelector('[data-board="' + b + '"]'); if (t) t.style.display = on ? '' : 'none'; }
+  document.querySelectorAll('#hotdTabs button[data-h="region"],#hotdTabs button[data-h="country"]').forEach(b => { const g = myGeo36(); b.style.display = on && g.c && (b.dataset.h === 'country' || g.r) ? '' : 'none'; });
+}
+$('geoChange').onclick = () => { sfx('click'); openGeoPicker36(() => { if (curScreen === 'sSettings') buildSettings(); }); };
+
+// ---- 2. My state / My country boards, Top States / Top Countries, and the Takeover War ----
+const crownTxt36 = r => r && r.cw ? '👑 ' : '';
+{ const br0 = boardRow; boardRow = function (r, i, h) { const li = br0.apply(this, arguments); try { const cr = r.me ? crown36() : (r.cw ? { k: r.cw } : null); if (cr) { const nm = li.querySelector('.nm'); if (nm && !nm.querySelector('.crn')) { const c = mk('span', 'crn', '👑'); c.title = 'Crown Aura: their ' + crownKinds36(cr.k) + ' won last week\'s Takeover War'; nm.prepend(c); } } } catch (e) {} return li; }; }
+function crownKinds36(k) { const n = []; if (/S/.test(k)) n.push(SW().s); if (/R/.test(k)) n.push('state'); if (/C/.test(k)) n.push('country'); return n.join(', ').replace(/, ([^,]*)$/, ' and $1') || 'group'; }
+{ const bb36 = buildBoard; buildBoard = function () { const gb = $('geoBox'), geo = boardMode === 'region' || boardMode === 'country';
+  syncGeoUi36(); if (geo && !Online.ready()) boardMode = 'local';
+  if (boardMode === 'region') { const g0 = myGeo36(); if (g0.c && !geoList36(g0.c).length) boardMode = 'country'; }
+  if (gb) gb.style.display = boardMode === 'region' || boardMode === 'country' ? 'block' : 'none';
+  if ($('allBest')) $('allBest').style.display = boardMode === 'region' || boardMode === 'country' ? 'none' : '';
+  if (boardMode !== 'region' && boardMode !== 'country') return bb36.apply(this, arguments);
+  return buildGeoBoard36(); }; }
+function geoSeg36(box, mode, opts) { const s = mk('div', 'geoSeg'); for (const [k, t] of opts) s.appendChild(chipBtn(t, () => { GEO36.view[mode] = k; buildBoard(); }, GEO36.view[mode] === k ? 'on' : '')); box.appendChild(s); }
+async function buildGeoBoard36() {
+  const mode = boardMode, gen = ++GEO36.gen, stale = () => gen !== GEO36.gen || boardMode !== mode || curScreen !== 'sRanks';
+  document.querySelectorAll('[data-board]').forEach(x => x.classList.toggle('on', x.dataset.board === 'region')); // one tab: My state + My country
+  for (const id of ['friendBox', 'schoolBox', 'platBox', 'toBeat', 'boardSpd']) if ($(id)) $(id).style.display = 'none';
+  $('boardDiff').style.display = 'none'; syncBoardPer();
+  const ol = $('boardList'), box = $('geoBox'), sub = $('boardSub'); ol.innerHTML = ''; box.innerHTML = '';
+  const g = myGeo36(), reg = mode === 'region', per = boardPer();
+  const top = mk('div', 'sRow'); top.appendChild(mk('span', '', g.c ? flag36(g.c) + ' ' + geoLabel36(g) : '📍 Where do you run?'));
+  top.append(chipBtn(g.c ? 'Change' : 'Pick my state', () => openGeoPicker36(() => buildBoard()))); box.appendChild(top);
+  if (g.c) { const tiers = mk('div', 'geoSeg'); // the tiers: My state / My country (My school and World are their own tabs)
+    if (geoList36(g.c).length) tiers.appendChild(chipBtn('📍 My state' + (g.r ? ': ' + regName36(g.c, g.r) : ''), () => { boardMode = 'region'; buildBoard(); }, reg ? 'on' : ''));
+    tiers.appendChild(chipBtn(flag36(g.c) + ' My country: ' + ctryName36(g.c), () => { boardMode = 'country'; buildBoard(); }, reg ? '' : 'on')); box.appendChild(tiers); }
+  if (!g.c) { sub.textContent = 'Pick your country and state to see where you rank there. Only those two are kept, never your address or exact location.'; return; }
+  if (reg && !g.r) { sub.textContent = geoList36(g.c).length ? 'Pick your state, province or region to see its board.' : 'State boards for ' + ctryName36(g.c) + ' are coming. Try the ' + ctryName36(g.c) + ' board.'; return; }
+  const view = GEO36.view[mode] || 'players';
+  geoSeg36(box, mode, [['players', '🏃 Runners'], ['agg', reg ? '🗺️ Top States' : '🌐 Top Countries'], ['war', '⚔️ Takeover War']]);
+  sub.textContent = 'Loading...';
+  try {
+    if (view === 'war') { await buildWar36(ol, box, stale); return; }
+    if (view === 'players') {
+      let rows = await Online.board('all', per, null, reg ? { c: g.c, r: g.r } : { c: g.c }); if (stale()) return;
+      const me = rows.findIndex(r => r.me), mine = me >= 50 ? Object.assign({}, rows[me], { rank: me + 1 }) : null; rows = rows.slice(0, 50); if (mine) rows.push(mine);
+      ol.innerHTML = ''; rows.forEach((r, i) => ol.appendChild(boardRow(r, i))); addReportBtns(ol, rows);
+      sub.textContent = rows.length ? 'Top runs in ' + (reg ? regName36(g.c, g.r) : ctryName36(g.c)) + ' · all settings · ' + BOARD_PER[per] : 'Nobody in ' + (reg ? regName36(g.c, g.r) : ctryName36(g.c)) + ' is on this board ' + (per === 'all' ? 'yet' : BOARD_PER[per].toLowerCase()) + '. Run now and take #1!';
+      return;
+    }
+    const list = await geoAgg36(per, reg ? g.c : ''); if (stale()) return; ol.innerHTML = '';
+    const myKey = reg ? g.c + '-' + g.r : g.c;
+    list.slice(0, 50).forEach((t, i) => { const li = boardRow({ n: (reg ? '' : flag36(t.id) + ' ') + (reg ? regKeyName36(t.id) : ctryName36(t.id)), s: t.s }, i); if (t.id === myKey) li.classList.add('me'); const sm = li.querySelector('.nm small'); if (sm) sm.textContent = 'top ' + Math.min(10, t.k) + ' runs added up · ' + t.k + ' runner' + (t.k === 1 ? '' : 's'); ol.appendChild(li); });
+    sub.textContent = list.length ? (reg ? 'Top States in ' + ctryName36(g.c) : 'Top Countries') + ' · each one\'s 10 best runs ' + (per === 'all' ? 'ever' : BOARD_PER[per].toLowerCase()) + ' added up' : 'No runs here ' + (per === 'all' ? 'yet' : BOARD_PER[per].toLowerCase()) + '. Be the first!';
+  } catch (e) { if (!stale()) sub.textContent = e && e.status === 400 ? 'This board turns on after one quick Firebase rules update (round 36 setup notes).' : 'Couldn\'t load this board. Check your connection and try again.'; }
+}
+// each state's (or country's) 10 best runs, added up
+async function geoAgg36(per, ctry) {
+  const k = per + '|' + ctry, c = GEO36.agg[k]; if (c && Date.now() - c.t < 180000) return c.rows;
+  const rows = ctry ? await Online.players(per, null, 500, { c: ctry }) : await Online.players(per, null, 500), by = {};
+  for (const r of rows) { if (!(r.s > 0)) continue; const id = ctry ? (r.ct === ctry && r.rg ? ctry + '-' + r.rg : '') : r.ct; if (id) (by[id] = by[id] || []).push(r.s); }
+  const out = Object.entries(by).map(([id, ss]) => ({ id, s: ss.sort((a, b) => b - a).slice(0, 10).reduce((a, b) => a + b, 0), k: ss.length })).sort((a, b) => b.s - a.s);
+  GEO36.agg[k] = { rows: out, t: Date.now() }; return out;
+}
+// TAKEOVER WAR: every meter run this week (UTC, Monday to Sunday) counts for your school / college, your state and your
+// country. When the week ends, everyone in the #1 school, the #1 state and the #1 country wears the Crown Aura all next week.
+// K-12 schools and colleges are ranked apart (round 34). Like School vs School there's no server job: the winner is the
+// leader this device last saw before the week rolled over.
+async function warLoad36(force) {
+  const K = perKeys(), c = GEO36.war; if (save.war36 && save.war36.key !== K.week && !save.war36.done) try { warRollover36(); } catch (e) {}
+  if (!force && c && c.key === K.week && Date.now() - c.t < 180000) return c;
+  const rows = await Online.players('week', null, 500), sch = {}, reg = {}, ctry = {}, add = (o, id, m) => { if (!id) return; const b = o[id] = o[id] || { id, m: 0, k: 0 }; b.m += m; b.k++; };
+  const okS = id => divSchools().some(s => s.id === id && s.status !== 'pending');
+  for (const r of rows) { const m = Math.max(0, Math.min(3000000, r.wd || 0)); if (!m) continue; if (r.sch && okS(r.sch)) add(sch, r.sch, m); if (r.ct && r.rg) add(reg, r.ct + '-' + r.rg, m); if (r.ct) add(ctry, r.ct, m); }
+  const srt = o => Object.values(o).sort((a, b) => b.m - a.m);
+  const w = GEO36.war = { key: K.week, t: Date.now(), S: srt(sch), R: srt(reg), C: srt(ctry) };
+  save.war36 = { key: K.week, S: w.S[0] ? w.S[0].id : '', R: w.R[0] ? w.R[0].id : '', C: w.C[0] ? w.C[0].id : '', div: myDiv() }; persist(true);
+  return w;
+}
+function warMine36(w) { const g = myGeo36(); return { S: save.school || '', R: g.c && g.r ? g.c + '-' + g.r : '', C: g.c }; }
+function warName36(kind, id) { return kind === 'S' ? schoolName(id) : kind === 'R' ? regKeyName36(id) : flag36(id) + ' ' + ctryName36(id); }
+async function buildWar36(ol, box, stale) {
+  const sub = $('boardSub'), w = await warLoad36(true); if (stale()) return; ol.innerHTML = '';
+  const kind = GEO36.warKind || (myGeo36().r ? 'R' : 'C'), mine = warMine36(w)[kind];
+  const s = mk('div', 'geoSeg'); for (const [k, t] of [['S', SW().ico + ' ' + SW().S + 's'], ['R', '📍 States'], ['C', '🏳️ Countries']]) s.appendChild(chipBtn(t, () => { GEO36.warKind = k; buildBoard(); }, k === kind ? 'on' : '')); box.appendChild(s);
+  const list = w[kind] || [], i = list.findIndex(x => x.id === mine), left = fmtLeft(Math.max(60000, Date.parse(perKeys().week.slice(1) + 'T00:00:00Z') + 7 * 86400000 - Date.now()));
+  const hd = mk('div', 'warHead', '⚔️ Takeover War · ends in ' + left);
+  hd.appendChild(mk('small', '', i === 0 ? 'Your ' + (kind === 'S' ? SW().s : kind === 'R' ? 'state' : 'country') + ' is #1! Hold it and you all wear the 👑 Crown Aura next week.' : i > 0 ? 'You\'re #' + (i + 1) + ': ' + Math.ceil(list[i - 1].m - list[i].m + 1).toLocaleString() + ' m behind ' + warName36(kind, list[i - 1].id) + '. Every meter you run counts.' : kind === 'S' && !save.school ? 'Join your ' + SW().s + ' to fight for it.' : 'Run an Infinite Run to put your ' + (kind === 'S' ? SW().s : kind === 'R' ? 'state' : 'country') + ' on the map.'));
+  box.appendChild(hd);
+  list.slice(0, 50).forEach((t, k) => { const li = boardRow({ n: warName36(kind, t.id), s: Math.floor(t.m) }, k); if (t.id === mine) li.classList.add('me'); const sc = li.querySelector('.sc'); if (sc) sc.textContent = Math.floor(t.m).toLocaleString() + ' m'; const sm = li.querySelector('.nm small'); if (sm) sm.textContent = t.k + ' runner' + (t.k === 1 ? '' : 's') + (k === 0 ? ' · 👑 leading' : ''); ol.appendChild(li); });
+  sub.textContent = list.length ? 'Total meters run this week · the #1 ' + (kind === 'S' ? SW().s : kind === 'R' ? 'state' : 'country') + ' when the week ends wins the Crown Aura' : 'Nobody has run this week yet. Your first run puts you in the lead!';
+}
+// the Crown Aura: from the week after a win, for one week
+function crown36() { const c = save.crown36, K = perKeys(); return c && c.w === K.week && c.k ? c : null; }
+function warRollover36() {
+  const s = save.war36, K = perKeys(); if (!s || s.key === K.week || s.done) return; s.done = 1;
+  const g = myGeo36(), won = []; if (s.S && s.S === save.school && s.div === myDiv()) won.push(['S', schoolName(s.S)]); if (s.R && g.c && s.R === g.c + '-' + g.r) won.push(['R', regKeyName36(s.R)]); if (s.C && s.C === g.c) won.push(['C', ctryName36(s.C)]);
+  persist(); if (!won.length) { if (s.C) notice('⚔️', warName36('C', s.C) + ' won last week\'s Takeover War', 'Run this week to take the crown for ' + (g.c ? ctryName36(g.c) : 'your country')); return; }
+  save.crown36 = { w: K.week, k: won.map(x => x[0]).join(''), lbl: won.map(x => x[1]).join(' · ') }; myRow().dirty = 1; persist(); try { Online.syncPlayer(); } catch (e) {}
+  sfx('win'); notice('👑', won.map(x => x[1]).join(' + ') + ' won the Takeover War!', 'You wear the Crown Aura all week. Defend it!');
+}
+let warHelloT = 0;
+function warHello36() { if (!Online.ready() || G.scene !== 'menu') return; try { warRollover36(); } catch (e) {} if (Date.now() - warHelloT < 600000) return; warHelloT = Date.now(); warLoad36().catch(() => {}); }
+// the aura itself: a gold ring at your feet and a little crown over your head (runs and the home screen)
+let aura36 = null;
+function auraTick36() {
+  const on = !!crown36() && player && player.root && (G.scene === 'play' || G.scene === 'menu');
+  if (!on) { if (aura36) aura36.visible = false; return; }
+  if (!aura36) { aura36 = new THREE.Group(); const ring = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.62, 40), new THREE.MeshBasicMaterial({ color: '#ffd60a', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.04; aura36.add(ring); aura36.ring = ring;
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'), gr = x.createRadialGradient(64, 64, 8, 64, 64, 62); gr.addColorStop(0, 'rgba(255,230,120,.9)'); gr.addColorStop(1, 'rgba(255,200,0,0)'); x.fillStyle = gr; x.fillRect(0, 0, 128, 128); x.font = '72px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('👑', 64, 70);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); sp.scale.set(0.6, 0.6, 1); sp.position.y = 2.15; aura36.add(sp); aura36.sp = sp; }
+  if (aura36.parent !== player.root) player.root.add(aura36);
+  aura36.visible = true; const t = performance.now() / 1000; aura36.ring.rotation.z = t * 1.5; aura36.ring.material.opacity = 0.4 + 0.2 * Math.sin(t * 4); aura36.sp.position.y = 2.15 + 0.06 * Math.sin(t * 3);
+}
+{ const _sp36 = syncPlayer; syncPlayer = function () { _sp36.apply(this, arguments); try { auraTick36(); } catch (e) {} }; }
+
+// ---- 3. "#4 in Georgia · #312 in USA" on the post-run screen, the share card and the Hallway of the Day ----
+// exact rank from a Firestore count (needs the two indexes in firestore.indexes.json); without them, from the top 500 rows
+async function fsCount36(filters, field, above) {
+  const where = { compositeFilter: { op: 'AND', filters: filters.concat([{ fieldFilter: { field: { fieldPath: field }, op: 'GREATER_THAN', value: { integerValue: String(Math.floor(above)) } } }]) } };
+  const r = await fsReq('POST', ':runAggregationQuery', null, { structuredAggregationQuery: { structuredQuery: { from: [{ collectionId: 'players' }], where }, aggregations: [{ alias: 'n', count: {} }] } });
+  const x = (r || []).find(y => y.result); if (!x) throw new Error('no count'); return +((x.result.aggregateFields.n || {}).integerValue || 0);
+}
+async function geoRankOf36(sc, geo) {
+  const key = (geo.r ? geo.c + '-' + geo.r : geo.c) + '|' + sc, c = GEO36.rank[key]; if (c && Date.now() - c.t < 120000) return c.v;
+  const mb = myRow().best || 0; let v = null;
+  try { const n = await fsCount36([fsEq('ctry', geo.c)].concat(geo.r ? [fsEq('reg', geo.r)] : []), 'best', sc); v = n + 1 - (mb > sc ? 1 : 0); } catch (e) {
+    const rows = await Online.board('all', 'all', null, geo), above = rows.filter(r => !r.me && r.s > sc).length; v = rows.length >= 500 && above >= 499 ? '500+' : above + 1; }
+  GEO36.rank[key] = { v, t: Date.now() }; return v;
+}
+async function geoLine36(sc) {
+  const g = myGeo36(); if (!Online.ready() || !g.c || !(sc > 0)) return '';
+  const [r, c] = await Promise.all([g.r ? geoRankOf36(sc, g).catch(() => null) : Promise.resolve(null), geoRankOf36(sc, { c: g.c }).catch(() => null)]);
+  const p = []; if (r) p.push('#' + r.toLocaleString() + ' in ' + regName36(g.c, g.r)); if (c) p.push('#' + c.toLocaleString() + ' in ' + ctryName36(g.c)); return p.join(' · ');
+}
+function hotdGeoLine36() { const g = myGeo36(), h = hotdSave(); if (!HOTD.rows || !g.c || !h.best) return ''; const myId = save.fbAuth && save.fbAuth.uid, rk = f => 1 + HOTD.rows.filter(r => r.uid !== myId && f(r) && (r.m || 0) > h.best).length;
+  const p = []; if (g.r) p.push('#' + rk(r => r.ctry === g.c && r.reg === g.r) + ' in ' + regName36(g.c, g.r)); p.push('#' + rk(r => r.ctry === g.c) + ' in ' + ctryName36(g.c)); return p.join(' · '); }
+{ const bh0 = buildHotd; buildHotd = function () { const r = bh0.apply(this, arguments); try { syncGeoUi36(); const g = myGeo36(), el = $('hotdGeo');
+    if (HOTD.tab === 'region' || HOTD.tab === 'country') { const L = $('hotdList'); if (HOTD.rows) { L.innerHTML = ''; const myId = save.fbAuth && save.fbAuth.uid, h = hotdSave(); let shown = false;
+      const rows = HOTD.rows.filter(x => x.ctry === g.c && (HOTD.tab === 'country' || x.reg === g.r));
+      rows.slice(0, 50).forEach((x, i) => { const me = x.uid === myId; if (me) shown = true; const li = mk('li', me ? 'me' : ''); li.append(mk('span', 'rk', String(i + 1)), mk('span', 'nm', (me ? '⭐ ' : '') + (x.name || 'Runner')), mk('b', '', (x.m || 0).toLocaleString() + ' m')); L.appendChild(li); });
+      if (!shown && h.best) { const li = mk('li', 'me'); li.append(mk('span', 'rk', '–'), mk('span', 'nm', '⭐ ' + (save.name || 'You')), mk('b', '', h.best.toLocaleString() + ' m')); L.appendChild(li); }
+      if (!rows.length && !h.best) { const li = mk('li', 'msg'); li.append(mk('span', 'rk', ''), mk('span', 'nm', 'Nobody from ' + (HOTD.tab === 'country' ? ctryName36(g.c) : regName36(g.c, g.r)) + ' has run today\'s hallway yet. Be first!'), mk('b', '', '')); L.appendChild(li); } } }
+    const gl = hotdGeoLine36(); el.textContent = gl ? '📍 Today: ' + gl : ''; el.style.display = gl ? '' : 'none';
+    const lead = hotdLeader36(); $('bHotdPlay').textContent = lead ? '▶ Run today\'s hallway · race ' + lead.name + '\'s ghost 👻' : '▶ Run today\'s hallway'; } catch (e) {} return r; }; }
+{ const hs0 = hotdShareText; hotdShareText = function () { const t = hs0.apply(this, arguments), gl = hotdGeoLine36(); return gl ? t.replace('\n', '\n📍 ' + gl + '\n') : t; }; }
+
+// ---- 4. LIVE GHOST RUNNER: real keyframes of a Duel run or of the #1 Hallway of the Day run near you ----
+// A seeded run (a duel hallway or the Hallway of the Day) records where you were 5 times a second: distance, lane position,
+// height and whether you were sliding. Your best run on that hallway is uploaded (ghosts/{uid}_{k}, k = 's' + hallway seed
+// or 'h' + UTC day); whoever races that hallway next sees a see-through runner doing exactly what you did.
+const GH_DT36 = 0.2, GH_MAX36 = 4500; // 4,500 samples = 15 minutes
+function ghostRec36(dt) {
+  if (G.scene !== 'play') return; G.gT = (G.gT || 0) + dt; const R = G.gRec; if (!R) return;
+  while (R.n < GH_MAX36 && G.gT >= R.n * GH_DT36) { R.d.push(G.dist); R.x.push(P.x); R.y.push(P.y); R.f.push(P.slide > 0 ? 1 : 0); R.n++; }
+}
+function ghEnc36(R) { let out = '1', pd = 0; for (let i = 0; i < R.n; i++) { const dd = Math.max(0, Math.round((R.d[i] - pd) * 100)); pd += dd / 100; out += ',' + dd.toString(36) + '.' + Math.round(R.x[i] * 100).toString(36) + '.' + Math.max(0, Math.round(R.y[i] * 100)).toString(36) + (R.f[i] ? '.1' : ''); } return out; }
+function ghDec36(s) {
+  if (typeof s !== 'string' || s.slice(0, 2) !== '1,') return null; const parts = s.split(','), n = parts.length - 1; if (n < 10) return null;
+  const k = { n, d: new Float32Array(n), x: new Float32Array(n), y: new Float32Array(n), f: new Uint8Array(n) }; let d = 0;
+  for (let i = 0; i < n; i++) { const p = parts[i + 1].split('.'), dd = parseInt(p[0], 36), x = parseInt(p[1], 36), y = parseInt(p[2], 36); if (!isFinite(dd) || !isFinite(x) || !isFinite(y)) return null;
+    d += dd / 100; k.d[i] = d; k.x[i] = clamp(x / 100, -6, 6); k.y[i] = clamp(y / 100, 0, 12); k.f[i] = p[3] === '1' ? 1 : 0; }
+  return k;
+}
+async function ghostFind36(k, from, score) {
+  const rows = await fsQuery('ghosts', fsEq('k', k), null, 30), myId = save.fbAuth && save.fbAuth.uid, nm = s => String(s || '').replace(/[^A-Za-z]/g, '').slice(0, 8).toUpperCase();
+  let best = null, bs = 0; for (const r of rows) { if (!r.g || r.uid === myId || isBlocked(r.uid)) continue; let sc = 0; if (from && nm(r.name) === nm(from)) sc += 2; if (score && r.s === score) sc += 3; else if (score && Math.abs((r.s || 0) - score) <= score * 0.02) sc += 1; if (sc > bs) { bs = sc; best = r; } }
+  return bs >= 2 ? best : null;
+}
+async function ghostGet36(uid, k) { try { return fsDoc(await fsReq('GET', docPath('ghosts', uid + '_' + k))); } catch (e) { return null; } }
+function ghostAttach36(gh, doc, where) { const kf = doc && ghDec36(doc.g); if (!kf || G.ghost !== gh || G.scene !== 'play') return false; gh.kf = kf; gh.n = gh.n || doc.name || 'Runner'; gh.d = kf.d[kf.n - 1];
+  toast('👻 LIVE GHOST: ' + String(gh.n).toUpperCase(), (where ? where + ' · ' : '') + 'their real run, move for move', 2000); return true; }
+{ const ug0 = updGhost; updGhost = function (dt) { const g = G.ghost; if (!g || !g.kf) return ug0.apply(this, arguments);
+  const k = g.kf, a = g.act, ft = (G.gT || 0) / GH_DT36, i = Math.min(k.n - 1, Math.floor(ft)), j = Math.min(k.n - 1, i + 1), u = clamp(ft - i, 0, 1);
+  const gd = k.d[i] + (k.d[j] - k.d[i]) * u, gx = k.x[i] + (k.x[j] - k.x[i]) * u, gy = k.y[i] + (k.y[j] - k.y[i]) * u, over = ft >= k.n - 1, rel = gd - G.dist;
+  a.root.position.set(gx, gy, -rel); a.root.visible = rel > -7 && rel < 60;
+  if (over) { if (!g.fell) { g.fell = 1; a.pose('die', 1.2, 0.08); } } else a.pose(k.f[i] ? 'roll' : 'run', clamp(G.speed / 11.5, 1, 2.2));
+  if (!g.done && over && G.dist > gd) { g.done = true; popup('YOU BEAT ' + String(g.n).toUpperCase() + '\'S GHOST! 👻', '#7dff9a'); sfx('win'); addChain(2); buzz('close'); }
+  a.update(dt);
+  const h = $('hRival'); if (!h || G.rival) return; if (G.paused || G.dying || G.intro > 0 || curScreen) { h.style.display = 'none'; return; } h.style.display = 'block';
+  setText('hRival', g.done ? '👻 You beat ' + g.n + '\'s ' + Math.floor(gd).toLocaleString() + ' m!' : over ? '👻 ' + g.n + ' crashed at ' + Math.floor(gd).toLocaleString() + ' m · ' + Math.max(0, Math.ceil(gd - G.dist)).toLocaleString() + ' m to beat it' : '👻 ' + g.n + (rel >= 0 ? ' · ' + Math.ceil(rel) + ' m ahead' : ' · ' + Math.ceil(-rel) + ' m behind'));
+}; }
+// the #1 Hallway of the Day run at your school / college, else your state, else your country, else the world
+function hotdLeader36() { if (!HOTD.rows || !Online.ready()) return null; const myId = save.fbAuth && save.fbAuth.uid, g = myGeo36(), sch = mySchool();
+  const o = HOTD.rows.filter(r => r.uid && r.uid !== myId && !isBlocked(r.uid) && (r.m || 0) >= 50), top = f => o.filter(f).sort((a, b) => b.m - a.m)[0];
+  let r = sch && top(x => x.school === sch); if (r) return Object.assign({ where: '#1 at ' + schoolName(sch) }, r);
+  r = g.r && top(x => x.ctry === g.c && x.reg === g.r); if (r) return Object.assign({ where: '#1 in ' + regName36(g.c, g.r) }, r);
+  r = g.c && top(x => x.ctry === g.c); if (r) return Object.assign({ where: '#1 in ' + ctryName36(g.c) }, r);
+  r = top(() => true); return r ? Object.assign({ where: '#1 in the world' }, r) : null; }
+{ const sh0 = startHotd; startHotd = function () { try { const L = hotdLeader36(); if (L) { G.ghostNext = { n: safeName(L.name || 'Runner'), d: L.m }; G.ghostFetch36 = { uid: L.uid, k: 'h' + gDay(), where: L.where }; } } catch (e) {} return sh0.apply(this, arguments); }; }
+async function ghostUpload36(R, k, sc, m) {
+  if (!R || R.n < 25 || !Online.ready()) return; const g = ghEnc36(R); if (g.length > 100000) return;
+  try { const a = await Online.token(), name = await Online.claimName(), geo = myGeo36(), doc = { uid: a.uid, k, name: safeName(name || save.name), s: Math.floor(sc), m: Math.floor(m), g, school: mySchool(), ts: Date.now(), exp: new Date(Date.now() + 14 * 86400000) };
+    if (!geoOff36()) Object.assign(doc, { ctry: geo.c, reg: geo.r });
+    await fsReq('PATCH', docPath('ghosts', a.uid + '_' + k), a.idToken, fsEnc(doc)); } catch (e) { /* rules not published yet / offline */ }
+}
+
+// ---- 5. CLIP THAT!: the last 8 seconds of the run as a 9:16 video with hallwaydash.org and your Duel / Daily code on it ----
+// While you run, a small 9:16 copy of the screen is saved as a JPEG 12 times a second (8 a second in battery saver) and only
+// the last 8 seconds are kept (about 3 MB). On the score screen, Clip That! plays those frames into a 720x1280 video.
+const CLIP36 = { ring: [], cv: null, ctx: null, last: 0, busy: 0, W: 360, H: 640, run: 0 };
+const clip36Can = () => !!(window.MediaRecorder && window.HTMLCanvasElement && HTMLCanvasElement.prototype.captureStream && HTMLCanvasElement.prototype.toBlob) && (IS_WEB || !!(window.HallwayShare && HallwayShare.shareVideo));
+const clip36On = () => clip36Can() && save.clip36 !== false;
+function clip36Ready() { return clip36On() && CLIP36.ring.length >= 12 && G.mode !== 'tutorial'; }
+function clip36Grab() {
+  if (G.scene !== 'play' || G.replay || G.paused || !clip36On()) return; const now = performance.now();
+  if (now - CLIP36.last < (save.battery ? 125 : 83) || CLIP36.busy > 2) return; CLIP36.last = now;
+  if (!CLIP36.cv) { CLIP36.cv = document.createElement('canvas'); CLIP36.cv.width = CLIP36.W; CLIP36.cv.height = CLIP36.H; CLIP36.ctx = CLIP36.cv.getContext('2d'); }
+  const src = glCanvas, W0 = src.width, H0 = src.height; if (!W0 || !H0) return; let sw = H0 * 9 / 16, sh = H0; if (sw > W0) { sw = W0; sh = W0 * 16 / 9; }
+  const x = CLIP36.ctx; try { x.drawImage(src, (W0 - sw) / 2, (H0 - sh) / 2, sw, sh, 0, 0, CLIP36.W, CLIP36.H); } catch (e) { return; }
+  // the HUD is HTML, so the canvas has no score on it: draw distance and score into the frame
+  x.font = '900 22px system-ui,sans-serif'; x.textBaseline = 'top'; x.lineWidth = 5; x.strokeStyle = 'rgba(20,16,50,.85)'; x.fillStyle = '#fff';
+  const d = Math.floor(G.dist || 0).toLocaleString() + ' m', s = Math.floor(G.score || 0).toLocaleString(); x.textAlign = 'left'; x.strokeText(d, 14, 64); x.fillText(d, 14, 64); x.textAlign = 'right'; x.fillStyle = '#ffd60a'; x.strokeText(s, CLIP36.W - 14, 64); x.fillText(s, CLIP36.W - 14, 64);
+  const run = CLIP36.run, t = now; CLIP36.busy++;
+  CLIP36.cv.toBlob(b => { CLIP36.busy--; if (!b || run !== CLIP36.run) return; const R = CLIP36.ring; R.push({ t, b }); while (R.length && t - R[0].t > 8000) R.shift(); }, 'image/jpeg', 0.72);
+}
+{ const _r36 = renderer.render.bind(renderer); renderer.render = function (sc, cam) { _r36(sc, cam); if (sc === scene) try { clip36Grab(); } catch (e) {} }; }
+function clip36Code() { // what the watermark says next to hallwaydash.org (never a username: the code's name part is RUNNER for under-13s)
+  if (G.hotd) return 'Daily #' + hotdNo(); const c = save.lastCode || challengeCode(Math.floor(G.finalScore || G.score || 0)); return (c.split('-').length >= 3 ? 'Duel code ' : 'Code ') + c; }
+async function clip36Export() {
+  if (G.clipping) return; const fr = CLIP36.ring.slice().sort((a, b) => a.t - b.t); if (fr.length < 12) { toast('Nothing to clip yet', 'Play a run first', 1400); return; }
+  G.clipping = true; sfx('click'); const m = $('clipModal'), bar = $('clipBar'), prev = $('clipPrev'), pctx = prev.getContext('2d'); let cancel = false;
+  $('clipMsg').textContent = 'Making your 8-second clip…'; bar.style.width = '0%'; m.classList.add('show'); $('clipCancel').onclick = () => { cancel = true; };
+  const W = 720, H = 1280, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const score = Math.floor(G.finalScore || G.score || 0).toLocaleString(), dist = Math.floor(G.dist || 0).toLocaleString() + ' m', code = clip36Code(), site = 'hallwaydash.org';
+  const over = (k, end) => { // the watermark: title + score on top, site + code at the bottom
+    let g = x.createLinearGradient(0, 0, 0, 170); g.addColorStop(0, 'rgba(15,12,40,.85)'); g.addColorStop(1, 'rgba(15,12,40,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 170);
+    g = x.createLinearGradient(0, H - 260, 0, H); g.addColorStop(0, 'rgba(15,12,40,0)'); g.addColorStop(1, 'rgba(15,12,40,.92)'); x.fillStyle = g; x.fillRect(0, H - 260, W, 260);
+    x.textBaseline = 'middle'; x.lineWidth = 8; x.strokeStyle = '#1b1f3b';
+    x.textAlign = 'left'; x.font = '900 46px system-ui,sans-serif'; x.fillStyle = '#ffd60a'; x.strokeText('HALLWAY DASH', 30, 60); x.fillText('HALLWAY DASH', 30, 60);
+    x.textAlign = 'right'; x.font = '900 34px system-ui,sans-serif'; x.fillStyle = '#ff5fa2'; x.strokeText('CLIP THAT! 🎬', W - 30, 60); x.fillText('CLIP THAT! 🎬', W - 30, 60);
+    x.textAlign = 'center'; x.font = '900 ' + (end ? 64 : 40) + 'px system-ui,sans-serif'; x.fillStyle = '#fff'; const l1 = end ? score + ' · ' + dist : 'Can you beat ' + score + '?'; x.strokeText(l1, W / 2, H - 175); x.fillText(l1, W / 2, H - 175);
+    x.font = '900 58px system-ui,sans-serif'; x.fillStyle = '#7bdff2'; x.strokeText(site, W / 2, H - 105); x.fillText(site, W / 2, H - 105);
+    x.font = '800 34px system-ui,sans-serif'; x.fillStyle = '#ffd60a'; x.strokeText(code, W / 2, H - 45); x.fillText(code, W / 2, H - 45);
+  };
+  let rec, chunks = [], stream;
+  try { stream = cv.captureStream(30); const mt = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+    rec = new MediaRecorder(stream, mt ? { mimeType: mt, videoBitsPerSecond: 3500000 } : undefined); }
+  catch (e) { G.clipping = false; m.classList.remove('show'); toast('Clips don\'t work here', IS_WEB ? 'Try Chrome or Edge' : 'Update Android System WebView', 1800); return; }
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const done = new Promise(res => { rec.onstop = res; });
+  const draw = bm => { x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.drawImage(bm, 0, 0, W, H); };
+  try {
+    x.fillStyle = '#1b1f3b'; x.fillRect(0, 0, W, H); rec.start(250);
+    const t0 = performance.now(), base = fr[0].t, span = fr[fr.length - 1].t - base || 1; let lastBm = null;
+    for (let i = 0; i < fr.length && !cancel; i++) {
+      const bm = await createImageBitmap(fr[i].b), wait = t0 + (fr[i].t - base) - performance.now(); if (wait > 0) await new Promise(r => setTimeout(r, wait));
+      draw(bm); over(); try { pctx.drawImage(cv, 0, 0, prev.width, prev.height); } catch (e) {} if (lastBm) lastBm.close(); lastBm = bm; bar.style.width = Math.round((fr[i].t - base) / span * 90) + '%';
+    }
+    if (!cancel && lastBm) { const tEnd = performance.now() + 1200; while (performance.now() < tEnd && !cancel) { draw(lastBm); x.fillStyle = 'rgba(15,12,40,.45)'; x.fillRect(0, 0, W, H); over(0, 1); await new Promise(r => setTimeout(r, 66)); } }
+    if (lastBm) lastBm.close();
+  } catch (e) { cancel = true; }
+  try { if (rec.state !== 'inactive') rec.stop(); } catch (e) {} await done; try { stream.getTracks().forEach(t => t.stop()); } catch (e) {}
+  G.clipping = false; m.classList.remove('show'); if (cancel) return;
+  const type = (rec.mimeType || 'video/webm').split(';')[0], ext = /mp4/.test(type) ? 'mp4' : 'webm', blob = new Blob(chunks, { type }); if (!blob.size) { toast('Nothing recorded', '', 1200); return; }
+  bar.style.width = '100%'; try { PlayStats.add('sh'); } catch (e) {} Analytics.log('clip_export', { secs: 8 });
+  const text = shareLine() + (G.geoLine36 ? '\n📍 ' + G.geoLine36 : '') + '\n' + (G.hotd ? playUrl('hotd') : duelLink(save.lastCode || challengeCode(Math.floor(G.finalScore || 0))));
+  if (!IS_WEB && window.HallwayShare && HallwayShare.shareVideo) { const fr2 = new FileReader(); fr2.onload = () => { try { HallwayShare.shareVideo(String(fr2.result).split(',')[1], type, text); } catch (e) { toast('Couldn\'t share the clip', '', 1400); } }; fr2.readAsDataURL(blob); return; }
+  const file = new File([blob], 'hallway-dash-clip.' + ext, { type });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] }) && !IS_WEB_DESKTOP()) { await navigator.share({ files: [file], text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  copyText(text); toast('🎬 Clip saved', 'Your challenge link is copied too: post them together', 2400);
+}
+$('bClip').onclick = e => { if (e) e.stopPropagation(); clip36Export(); };
+$('bClip36').onclick = () => { save.clip36 = save.clip36 === false; persist(); sfx('click'); syncClipChip36(); toast(save.clip36 ? '🎬 Clip That! is on' : '🎬 Clip That! is off', save.clip36 ? 'The last 8 seconds of each run can be saved as a clip' : 'Runs aren\'t buffered for clips any more', 1600); };
+function syncClipChip36() { const b = $('bClip36'); if (!b) return; b.style.display = clip36Can() ? '' : 'none'; b.classList.toggle('off', !clip36On()); }
+
+// ---- 6. INVITE LINKS: hallwaydash.org/play/?ref=CODE. When a NEW player who came from your link finishes a 300 m run,
+// you both get +$500 and a Mystery Box. Checks: not your own code, only a brand-new save (no runs yet) can use a link,
+// one invite per player id (referrals/{newUid}), the database checks the new player really ran 300 m this week and that
+// the inviter is a different, existing player, and an inviter collects at most 10 invites a week (50 in all).
+const REF_WEEK36 = 10, REF_ALL36 = 50;
+function refCapture36(code) { // also runs while the page is still loading, so it only touches the save
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!/^[A-Z0-9]{4,8}$/.test(code)) return;
+  if (save.ref36 || save.age === 'child') return; const mine = (save.pid || '').replace(/[^a-z0-9]/gi, '').slice(0, 6).toUpperCase();
+  const old = (save.stats && save.stats.runs > 0) || (save.best || 0) > 0;
+  save.ref36 = { code, st: code === mine ? 'self' : old ? 'old' : 'wait', t: Date.now() }; try { localStorage.setItem('hd_ref_seen', '1'); } catch (e) {} persist(true);
+}
+function refParam36() { return Online.ready() && myCode() ? '&ref=' + myCode() : ''; }
+function refLink36() { return playUrl('ref=' + myCode()); }
+async function refClaim36() {
+  const R = save.ref36; if (!R || R.st !== 'wait' || !Online.ready() || refClaim36.busy) return; refClaim36.busy = 1;
+  try { const a = await Online.token(); myRow().dirty = 1; await Online.syncPlayer(true);
+    const p = await Online.byCode(R.code).catch(() => null);
+    if (!p || !p.uid || p.uid === a.uid || R.code === myCode()) { R.st = 'bad'; persist(); return; }
+    await fsReq('PATCH', docPath('referrals', a.uid), a.idToken, fsEnc({ by: p.uid, code: R.code, ts: new Date() }), 'currentDocument.exists=false');
+    R.st = 'done'; R.by = safeName(p.n || 'a friend'); grant({ cash: 500 }); persist(); Analytics.log('referral_claim', {});
+    setTimeout(() => { sfx('win'); toast('🎁 INVITE BONUS!', 'You and ' + R.by + ' both get +$500 and a Mystery Box', 2600); setTimeout(() => openBox('🎁 Invite Mystery Box'), 900); }, 1500);
+  } catch (e) { if (e && (e.status === 409 || e.status === 400)) { R.st = 'used'; persist(); } else if (e && e.status === 403) { R.tries = (R.tries || 0) + 1; if (R.tries >= 3) R.st = 'bad'; persist(); } }
+  finally { refClaim36.busy = 0; }
+}
+let refTickT = 0;
+async function refTick36() { // the inviter's side: once every 10 minutes on the home screen, pay out new invites
+  if (!Online.ready() || G.scene !== 'menu' || !save.fbAuth || Date.now() - refTickT < 600000) return; refTickT = Date.now();
+  try { const a = await Online.token(), rows = await fsQuery('referrals', fsEq('by', a.uid), null, 60, a.idToken), P = save.refPaid36 = save.refPaid36 || { ids: [], wk: '', n: 0 }, K = perKeys();
+    if (P.wk !== K.week) { P.wk = K.week; P.n = 0; }
+    const fresh = rows.filter(r => !P.ids.includes(r.id)); if (!fresh.length) return; let paid = 0;
+    for (const r of fresh) { P.ids.push(r.id); if (P.n >= REF_WEEK36 || P.ids.length > REF_ALL36) continue; P.n++; paid++; }
+    P.ids = P.ids.slice(-200); persist();
+    if (!paid) { notice('🎁', fresh.length + ' more friend' + (fresh.length === 1 ? '' : 's') + ' joined with your link', 'You\'ve hit this week\'s invite bonus limit (' + REF_WEEK36 + ')'); return; }
+    grant({ cash: 500 * paid }); sfx('win'); toast('🎁 ' + (paid === 1 ? 'A FRIEND JOINED WITH YOUR LINK!' : paid + ' FRIENDS JOINED WITH YOUR LINK!'), '+$' + (500 * paid).toLocaleString() + ' and ' + paid + ' Mystery Box' + (paid === 1 ? '' : 'es'), 2600);
+    G.refBoxes36 = (G.refBoxes36 || 0) + paid; const next = () => { if (G.refBoxes36 > 0 && G.scene === 'menu') { G.refBoxes36--; openBox('🎁 Invite Mystery Box', () => setTimeout(next, 400)); } }; setTimeout(next, 1200);
+  } catch (e) {}
+}
+function shareInvite36() { if (!Online.ready()) { toast('Invites are for players 13 and up', '', 1600); return; } sfx('click');
+  oneTapShare({ title: 'Play Hallway Dash with me', text: '🏃 Race me in Hallway Dash! Finish a 300 m run with my link and we both get $500 + a Mystery Box.', url: refLink36(), okMsg: 'Send it to a friend who hasn\'t played yet' }); }
+$('refInvite').onclick = e => { if (e) e.stopPropagation(); shareInvite36(); };
+{ const hd0 = window.hdDeepLink; window.hdDeepLink = qs => { try { refCapture36(new URLSearchParams(String(qs || '').charAt(0) === '?' ? qs : '?' + qs).get('ref')); } catch (e) {} return hd0(qs); }; }
+
+// ---- 7. wiring: run start / end, home screen, settings, the School / College step, Compete, "Delete all my data" ----
+{ const sr36 = startRun; startRun = function (mode) {
+  const gf = G.ghostFetch36; G.ghostFetch36 = null; CLIP36.run++; CLIP36.ring.length = 0; G.geoLine36 = '';
+  const r = sr36.apply(this, arguments);
+  G.gT = 0; G.gRec = mode === 'infinite' && !G.fun && G.seedRun && !G.tourney && Online.ready() ? { n: 0, d: [], x: [], y: [], f: [] } : null;
+  try {
+    if (gf && G.ghost) { const gh = G.ghost; ghostGet36(gf.uid, gf.k).then(doc => ghostAttach36(gh, doc, gf.where)); }
+    else if (mode === 'infinite' && G.seedRun && !G.hotd && Online.ready() && save.challenge && save.challenge.seed === G.seedRun) { // a duel: the challenger's real run, if they uploaded one
+      const c = save.challenge, seed = G.seedRun, gh0 = G.ghost;
+      ghostFind36('s' + seed, c.from, c.score).then(doc => { if (!doc || G.scene !== 'play' || G.seedRun !== seed) return; if (!G.ghost && !gh0) startGhost({ n: safeName(doc.name || c.from), d: doc.m || 0 }); if (G.ghost) ghostAttach36(G.ghost, doc, 'Duel'); }).catch(() => {});
+    }
+  } catch (e) {}
+  return r; }; }
+{ const er36 = endRun; endRun = function (win, reason) {
+  if (G.scene !== 'play') return er36.apply(this, arguments);
+  const st = { hb: G.hotd ? hotdSave().best : 0, R: G.gRec, inf: G.mode === 'infinite' && !G.fun, cheat: !!G.cheated, dist: Math.floor(G.dist || 0), sc: Math.floor(G.score || 0), seed: G.seedRun, hot: !!G.hotd, tour: !!G.tourney, run: CLIP36.run };
+  G.gRec = null; const out = er36.apply(this, arguments);
+  try { after36(st); } catch (e) { console.warn(e); }
+  return out; }; }
+function after36(st) {
+  const el = $('oGeo'); el.style.display = 'none'; el.textContent = ''; G.geoLine36 = '';
+  if (!st.inf || st.cheat || G.mode === 'tutorial' || G.mode === 'maker') return;
+  if (st.dist >= 10) { const r = myRow(), K = perKeys(); if (r.wdW !== K.week) { r.wdW = K.week; r.wd = 0; } r.wd = (r.wd || 0) + Math.min(st.dist, 20000); r.dirty = 1; persist(true); // Takeover War meters
+    if (Online.ready() && Date.now() - (r.sentT || 0) > 120000) Online.syncPlayer(); }
+  if (Online.ready() && st.R && st.dist >= 50) {
+    if (st.hot && st.dist > st.hb) ghostUpload36(st.R, 'h' + gDay(), st.sc, st.dist);
+    else if (!st.hot && !st.tour && st.seed) { const b = save.gh36 = save.gh36 || {}, k = 's' + st.seed; if (st.sc > (b[k] || 0)) { b[k] = st.sc; const ks = Object.keys(b); if (ks.length > 30) delete b[ks[0]]; persist(true); ghostUpload36(st.R, k, st.sc, st.dist); } }
+  }
+  if (Online.ready() && myGeo36().c && st.sc > 0) setTimeout(() => geoLine36(st.sc).then(t => { if (!t || CLIP36.run !== st.run || G.scene !== 'over') return; G.geoLine36 = t; el.textContent = '📍 ' + t; el.style.display = ''; }).catch(() => {}), 1500);
+  if (st.dist >= 300) refClaim36();
+}
+{ const rm36 = refreshMenu; refreshMenu = function () { const r = rm36.apply(this, arguments); try { if (geoOn36() && Online.ready() && !save.geo && Date.now() - (geoAuto36.t || 0) > 600000) { geoAuto36.t = Date.now(); geoAuto36(); } warHello36(); refTick36(); syncGeoUi36(); } catch (e) {} return r; }; }
+{ const bs36 = buildSettings; buildSettings = function () { const r = bs36.apply(this, arguments); try { syncGeoUi36(); syncClipChip36(); } catch (e) {} return r; }; }
+{ const bb2 = buildBoard; buildBoard = function () { const r = bb2.apply(this, arguments); try { $('refRow').style.display = boardMode === 'friends' && Online.ready() ? 'flex' : 'none'; } catch (e) {} return r; }; }
+// the School / College step also shows (and lets you fix) your state and country
+{ const si36 = openSchoolIntro; openSchoolIntro = function () { const r = si36.apply(this, arguments); try { const m = $('schoolIntro'); if (m.classList.contains('show') && geoOn36() && Online.ready()) { let row = $('siGeo');
+    if (!row) { row = mk('div', 'sRow'); row.id = 'siGeo'; const lst = $('siList'); lst.parentNode.insertBefore(row, lst); }
+    const draw = () => { row.innerHTML = ''; const g = myGeo36(); row.appendChild(mk('span', '', g.c ? flag36(g.c) + ' ' + geoLabel36(g) : '📍 Your state and country (for the State and Country boards)')); row.appendChild(chipBtn(g.c ? 'Change' : 'Pick', () => openGeoPicker36(draw))); };
+    draw(); if (!save.geo) geoAuto36().then(draw); } } catch (e) {} return r; }; }
+{ const bc36 = buildCompete; buildCompete = function () { const r = bc36.apply(this, arguments); try { const box = $('competeList'); if (!box || !Online.ready()) return r;
+    const d = document.createElement('button'); d.className = 'modeCard heat'; d.innerHTML = '<span class="mi">⚔️</span><div><b>Takeover War</b><small></small><em></em></div>';
+    d.querySelector('small').textContent = 'Every meter you run this week counts for your ' + SW().s + ', your state and your country. #1 wears the 👑 Crown Aura next week.';
+    const g = myGeo36(), cr = crown36(); d.querySelector('em').textContent = cr ? '👑 Crown Aura: ' + cr.lbl : g.c ? flag36(g.c) + ' Fighting for ' + geoLabel36(g) : 'Pick your state to join';
+    d.onclick = e => { e.stopPropagation(); sfx('click'); moreReturn = false; boardMode = g.r ? 'region' : 'country'; GEO36.view[boardMode] = 'war'; openRanks.done = 1; boardDK = 'all'; buildBoard(); showScreen('sRanks'); if (!g.c) openGeoPicker36(() => buildBoard()); };
+    box.insertBefore(d, box.children[1] || null); } catch (e) {} return r; }; }
+// "Delete all my data" also deletes your ghosts and your invite row, and forgets your state and country
+{ const rm2 = Online.remove; Online.remove = async function () { if (save.fbAuth && Online.ready()) { try { const a = await Online.token(), gs = await fsQuery('ghosts', fsEq('uid', a.uid), null, 60).catch(() => []); await Promise.allSettled(gs.map(g => fsReq('DELETE', docPath('ghosts', g.id), a.idToken)).concat([fsReq('DELETE', docPath('referrals', a.uid), a.idToken)])); } catch (e) {} } const r = await rm2.apply(this, arguments); delete save.geo; delete save.crown36; persist(); return r; }; }
+try { syncGeoUi36(); syncClipChip36(); } catch (e) {}
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->
