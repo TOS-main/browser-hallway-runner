@@ -10473,7 +10473,7 @@ function hotdGeoLine36() { const g = myGeo36(), h = hotdSave(); if (!HOTD.rows |
       if (!rows.length && !h.best) { const li = mk('li', 'msg'); li.append(mk('span', 'rk', ''), mk('span', 'nm', 'Nobody from ' + (HOTD.tab === 'country' ? ctryName36(g.c) : regName36(g.c, g.r)) + ' has run today\'s hallway yet. Be first!'), mk('b', '', '')); L.appendChild(li); } } }
     const gl = hotdGeoLine36(); el.textContent = gl ? '📍 Today: ' + gl : ''; el.style.display = gl ? '' : 'none';
     const lead = hotdLeader36(); $('bHotdPlay').textContent = lead ? '▶ Run today\'s hallway · race ' + lead.name + '\'s ghost 👻' : '▶ Run today\'s hallway'; } catch (e) {} return r; }; }
-{ const hs0 = hotdShareText; hotdShareText = function () { const t = hs0.apply(this, arguments), gl = hotdGeoLine36(); return gl ? t.replace('\n', '\n📍 ' + gl + '\n') : t; }; }
+{ const hs0 = hotdShareText; hotdShareText = function () { const t = hs0.apply(this, arguments), gl = hotdGeoLine36(); if (!gl) return t; const i = t.indexOf('\n'); return i < 0 ? t + '\n📍 ' + gl : t.slice(0, i) + '\n📍 ' + gl + t.slice(i); }; } // the rank line goes between the result and the link
 
 // ---- 4. LIVE GHOST RUNNER: real keyframes of a Duel run or of the #1 Hallway of the Day run near you ----
 // A seeded run (a duel hallway or the Hallway of the Day) records where you were 5 times a second: distance, lane position,
