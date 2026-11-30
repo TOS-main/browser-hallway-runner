@@ -1,6 +1,13 @@
 rules_version = '2';
 // Hallway Dash database rules. Paste this whole file into Firebase console > Firestore Database > Rules > Publish.
 // Steps (and what each collection is for) are in FIREBASE_SETUP.md.
+// Round 37 (pre-launch security pass): score sanity checks. Every run starts with a server-stamped run ticket (runTix/),
+//   and any new best on players/, runs/, scores/, hotd/ (Hallway of the Day = "Daily Bell"), ghosts/ (duel + daily ghosts),
+//   racers/ (live races), worldgoal/ and weekD (Takeover War) must fit in the real time since that ticket: at most the
+//   difficulty's top speed x1.6 in meters per second (+800 m for a Head Start), a score per meter and coins per meter
+//   no real run can reach, and a run no longer than 4 hours. The owner's own sign-in account can't post to any board.
+//   What this CAN'T prove: that the run was really played. A faked request that waits as long as a real run would take
+//   and claims numbers a real run could reach still gets in; the rules only make fakes slow and keep them believable.
 // Round 36: State & Country boards and the Takeover War (players/ and hotd/ can carry ctry + reg codes, players/ carries
 //   weekD = meters run this week and the Crown Aura), live ghosts (ghosts/) and two-sided invite links (referrals/).
 // Round 34: College / Adult division (divs/, schools.kind: K-12 schools and colleges never mix) and Open World teams
@@ -64,6 +71,54 @@ service cloud.firestore {
     function divPath(u) { return /databases/$(db)/documents/divs/$(u); }
     function myDiv() { return exists(divPath(request.auth.uid)) ? get(divPath(request.auth.uid)).data.d : 'k12'; }
 
+    // ===== ROUND 37: SCORE SANITY CHECKS =====
+    // runTix/{uid} = { t: when your latest run started, p: when the run before it started }. Both are stamped by the
+    // server clock (the game can't pick them). Checks use p, the older one, so a run's scores still fit while the next
+    // run is already starting.
+    function tixPath() { return /databases/$(db)/documents/runTix/$(request.auth.uid); }
+    // milliseconds since the run ticket's older stamp (counted up to 4 hours: no run is longer), or -1 when there is no
+    // ticket or the latest run started more than 4 hours ago
+    function runMs() {
+      let has = exists(tixPath());
+      let tx = has ? get(tixPath()).data : {};
+      let el = has ? request.time.toMillis() - tx.p.toMillis() : -1;
+      return !has || request.time > tx.t + duration.value(4, 'h') ? -1 : (el > 14400000 ? 14400000 : el);
+    }
+    // board keys look like 'normal' or 'insane_turbo': difficulty, then the speed setting
+    function bkParts(k) { return k is string ? (k + '_normal').split('_') : ['insane', 'turbo']; }
+    // top speed (m/s) of each difficulty x the speed setting, x1.6 for Juice Box + burst + Heel Wheels at once
+    function maxMps(k) { let p = bkParts(k); return {'easy': 26, 'normal': 31, 'hard': 34, 'insane': 38}.get(p[0], 38) * {'chill': 0.88, 'normal': 1.0, 'fast': 1.15, 'turbo': 1.3}.get(p[1], 1.3) * 1.6; }
+    // highest score per meter: every multiplier maxed (x30 missions, x5 combo, Score x2, speed bonus x2, upgrades, pet) x
+    // the difficulty and speed score bonus. Real runs measured at about 200 (Normal) to 700 (Insane Turbo).
+    function maxSpm(k) { let p = bkParts(k); return 4500 * {'easy': 1, 'normal': 1, 'hard': 1.5, 'insane': 2}.get(p[0], 2) * {'chill': 0.8, 'normal': 1.0, 'fast': 1.25, 'turbo': 1.6}.get(p[1], 1.6); }
+    // meters d in ms milliseconds since the run ticket (+800 m for a Head Start)
+    function distIn(d, k, ms) { return d is int && d >= 0 && d < 1000000 && ms >= 0 && d * 1000 <= ms * maxMps(k) + 800000; }
+    function distOk(d, k) { return distIn(d, k, runMs()); }
+    // score s for d meters (+50,000 for one-off bonuses like a boss or a cleared hallway)
+    function scoreOk(s, d, k) { return s is int && d is int && s <= d * maxSpm(k) + 50000; }
+    // coins c for d meters: real runs pick up under 1 a meter (Coin Doubler and upgrades included), 6 is the cap
+    function coinsOk(c, d) { return c is int && c >= 0 && c <= d * 6 + 500; }
+    // a period best (today / this week / this month) raised in this write: a new period, or higher than before
+    function rose(f, per) { return request.resource.data.get(f, 0) > (resource == null || resource.data.get(per, '') != request.resource.data.get(per, '') ? 0 : resource.data.get(f, 0)); }
+    function bestRose(f) { return request.resource.data.get(f, 0) > (resource == null ? 0 : resource.data.get(f, 0)); }
+    // a new all-time best (players/, runs/) must carry its distance and coins, and all three must fit the ticket. Raised
+    // period bests are already capped by that checked all-time best (dayS <= best); they need a live ticket too.
+    function bestIn(k, ms) {
+      let d = request.resource.data;
+      let bd = d.get('bestDist', -1);
+      return (!bestRose('best') || (distIn(bd, k, ms) && scoreOk(d.best, bd, k) && coinsOk(d.get('bestC', -1), bd)))
+        && (ms >= 0 || !(rose('dayS', 'day') || rose('weekS', 'week') || rose('monthS', 'month')));
+    }
+    // players/: the best + periods, and the Takeover War meters added in this write (any difficulty, so the top speed)
+    function playerFits() {
+      let ms = runMs();
+      let d = request.resource.data;
+      let was = resource == null || resource.data.get('week', '') != d.get('week', '') ? 0 : resource.data.get('weekD', 0);
+      return bestIn(d.get('bestDiff', 'insane_turbo'), ms) && (d.get('weekD', 0) <= was || distIn(d.get('weekD', 0) - was, 'insane_turbo', ms));
+    }
+    function runFits() { return bestIn(request.resource.data.diff, runMs()); }
+    function notOwnerAcct() { return request.auth.token.firebase.sign_in_provider != 'password'; }
+
     // ===== the leaderboard: one row per player (row id = their anonymous uid) =====
     // best = highest Infinite Run score on any setting; dayS / weekS / monthS = best this UTC day / week / month.
     // The All players, My school and School vs school boards are all read from here.
@@ -95,8 +150,9 @@ service cloud.firestore {
     match /players/{uid} {
       allow read: if true;
       allow create, update: if signedIn() && request.auth.uid == uid && notBanned()
-        && request.resource.data.keys().hasOnly(['name','code','school','best','bestDist','bestDiff','day','dayS','week','weekS','month','monthS','plat','dayP','weekP','monthP','ctry','reg','weekD','crown','crownW','ts'])
+        && request.resource.data.keys().hasOnly(['name','code','school','best','bestDist','bestDiff','day','dayS','week','weekS','month','monthS','plat','dayP','weekP','monthP','ctry','reg','weekD','crown','crownW','bestC','ts'])
         && okPlat(request.resource.data) && okGeo(request.resource.data) && okWeekD() && okCrown(request.resource.data)
+        && notOwnerAcct() && playerFits()
         && okName(request.resource.data.name) && nameIs(request.resource.data.name)
         && okSchool(request.resource.data.get('school', ''))
         && request.resource.data.best is int && request.resource.data.best >= 0 && request.resource.data.best < 5000000
@@ -152,7 +208,11 @@ service cloud.firestore {
     match /scores/{uid} {
       allow read: if true;
       allow create, update: if signedIn() && request.auth.uid == uid && notBanned()
-        && request.resource.data.keys().hasOnly(['name','score','dist','code','diff','ts'])
+        && request.resource.data.keys().hasOnly(['name','score','dist','coins','code','diff','ts'])
+        && notOwnerAcct()
+        && (!bestRose('score') || (distOk(request.resource.data.get('dist', -1), request.resource.data.get('diff', 'insane_turbo'))
+          && scoreOk(request.resource.data.score, request.resource.data.get('dist', -1), request.resource.data.get('diff', 'insane_turbo'))
+          && coinsOk(request.resource.data.get('coins', -1), request.resource.data.get('dist', -1))))
         && (!('diff' in request.resource.data) || request.resource.data.diff in ['easy','normal','hard','insane'])
         && okName(request.resource.data.name) && nameIs(request.resource.data.name)
         && request.resource.data.score is int && request.resource.data.score < 5000000
@@ -167,8 +227,9 @@ service cloud.firestore {
       allow create, update: if signedIn() && notBanned()
         && request.resource.data.uid == request.auth.uid
         && id == request.auth.uid + '_' + request.resource.data.diff
-        && request.resource.data.keys().hasOnly(['uid','name','code','school','diff','best','bestDist','day','dayS','week','weekS','month','monthS','plat','dayP','weekP','monthP','ts'])
+        && request.resource.data.keys().hasOnly(['uid','name','code','school','diff','best','bestDist','day','dayS','week','weekS','month','monthS','plat','dayP','weekP','monthP','bestC','ts'])
         && okPlat(request.resource.data)
+        && notOwnerAcct() && runFits()
         && request.resource.data.diff.matches('^(easy|normal|hard|insane)(_(chill|fast|turbo))?$')
         && okName(request.resource.data.name) && nameIs(request.resource.data.name)
         && okSchool(request.resource.data.get('school', ''))
@@ -349,7 +410,8 @@ service cloud.firestore {
         && okName(request.resource.data.name) && nameIs(request.resource.data.name)
         && okSchool(request.resource.data.get('school', ''))
         && request.resource.data.m is int && request.resource.data.m >= 0 && request.resource.data.m < 200000
-        && (resource == null || request.resource.data.m >= resource.data.m);
+        && (resource == null || request.resource.data.m >= resource.data.m)
+        && notOwnerAcct() && (!bestRose('m') || distOk(request.resource.data.m, 'normal'));   // round 37: the daily hallway is always Normal
       allow delete: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
@@ -368,7 +430,12 @@ service cloud.firestore {
     match /racers/{id} {
       allow read: if signedIn();
       allow create, update: if signedIn() && notBanned()
-        && request.resource.data.keys().hasOnly(['code', 'uid', 'name', 'd', 'sc', 'dead', 'ts'])
+        && request.resource.data.keys().hasOnly(['code', 'uid', 'name', 'd', 'sc', 'dead', 'ts', 't0'])
+        // round 37: t0 = when you joined, stamped by the server and never changed; your meters must fit the time since then
+        && notOwnerAcct() && request.resource.data.t0 is timestamp
+        && request.resource.data.t0 == (resource == null ? request.time : resource.data.t0)
+        && request.resource.data.d * 1000 <= (request.time.toMillis() - request.resource.data.t0.toMillis()) * maxMps('insane_turbo') + 800000
+        && request.resource.data.sc <= request.resource.data.d * maxSpm('insane_turbo') + 50000
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.code is string && request.resource.data.code.matches('[A-Z]{4}')
         && id == request.resource.data.code + '_' + request.auth.uid
@@ -384,7 +451,8 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if signedIn() && notBanned() && id.matches('^w[0-9]{4,6}$')
         && request.resource.data.keys().hasOnly(['m']) && request.resource.data.m is int
-        && request.resource.data.m >= statBase('m') + 1 && request.resource.data.m <= statBase('m') + 20000;
+        && request.resource.data.m >= statBase('m') + 1 && request.resource.data.m <= statBase('m') + 20000
+        && distOk(request.resource.data.m - statBase('m'), 'insane_turbo');   // round 37: one run's meters, inside its ticket
       allow delete: if isOwner();
     }
 
@@ -507,7 +575,9 @@ service cloud.firestore {
         && request.resource.data.m is int && request.resource.data.m >= 0 && request.resource.data.m < 200000
         && request.resource.data.g is string && request.resource.data.g.size() <= 100000 && request.resource.data.g.matches('1[,.0-9a-z-]*')
         && request.resource.data.ts is int && request.resource.data.exp is timestamp
-        && request.resource.data.exp < request.time + duration.value(31, 'd');
+        && request.resource.data.exp < request.time + duration.value(31, 'd')
+        // round 37: a ghost is a run that just ended, so it has to fit the run ticket (duels and the daily hallway are Normal)
+        && notOwnerAcct() && distOk(request.resource.data.m, 'normal') && scoreOk(request.resource.data.s, request.resource.data.m, 'normal');
       allow delete: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
@@ -526,6 +596,20 @@ service cloud.firestore {
         && exists(playerPath(request.resource.data.by))
         && get(playerPath(request.resource.data.by)).data.code == request.resource.data.code
         && exists(playerPath(uid)) && get(playerPath(uid)).data.get('weekD', 0) >= 300;
+      allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
+    }
+
+    // ===== ROUND 37: RUN TICKETS. runTix/{uid} = { t, p }: written by the game as each run starts. t is always the server's
+    // clock right now, p is the previous t (the first ticket has p = t). At most one new ticket every 3 seconds.
+    match /runTix/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow create: if signedIn() && request.auth.uid == uid && notBanned() && notOwnerAcct()
+        && request.resource.data.keys().hasOnly(['t', 'p'])
+        && request.resource.data.t == request.time && request.resource.data.p == request.time;
+      allow update: if signedIn() && request.auth.uid == uid && notBanned() && notOwnerAcct()
+        && request.resource.data.keys().hasOnly(['t', 'p'])
+        && request.resource.data.t == request.time && request.resource.data.p == resource.data.t
+        && request.time > resource.data.t + duration.value(3, 's');
       allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
     }
 

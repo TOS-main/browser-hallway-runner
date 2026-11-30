@@ -1797,7 +1797,7 @@ window.OPEN_WORLD = {
 };
 
 </script>
-<script>window.ASSETS_X_URL="game-data/assets-extra-dcd9a1eada.js"</script><script src="game-data/assets-a15467af62.js"></script>
+<script>window.ASSETS_X_URL="game-data/assets-extra-dcd9a1eada.js";window.ASSETS_M_URL="game-data/assets-more-eddd1e85fa.js"</script><script src="game-data/assets-core-fe06ed8057.js"></script>
 <script>
 'use strict';
 /* ============================================================
@@ -1840,7 +1840,7 @@ const playDays = () => Math.floor((Date.now() - (save.born || 1)) / 86400000);
 const FTUE_M = 500, FTUE_STAGE = 3, FTUE_RUNS = 12;
 const ftueHadProgress = sv => (sv.runsTotal || 0) > 0 || (sv.best || 0) > 0 || (sv.bestDist || 0) > 0 || (sv.unlocked || 1) > 1 || !!sv.tutDone || (sv.bank || 0) > 0;
 if (save.ftue === undefined) save.ftue = ftueHadProgress(save) ? 1 : 0; // saved with the next persist()
-function ftueOpen() { return save.ftue === 1 || (save.ftue === undefined && ftueHadProgress(save)) || !!save.ftueFar || (save.bestDist || 0) >= FTUE_M || (save.unlocked || 1) > FTUE_STAGE || (save.runsTotal || 0) >= FTUE_RUNS || !!save.admin; }
+function ftueOpen() { return save.ftue === 1 || (save.ftue === undefined && ftueHadProgress(save)) || !!save.ftueFar || (save.bestDist || 0) >= FTUE_M || (save.unlocked || 1) > FTUE_STAGE || (save.runsTotal || 0) >= FTUE_RUNS || adminOn(); }
 const FTUE_GATED = { bLeague: 'League', bTourney: 'Weekly Tournament', bClubs: 'Clubs', bMakerHidden: 'Level Maker' };
 function ftueDeny(what) { try { sfx('deny'); } catch (e) {} toast('🔒 ' + what, 'Unlocks when you run ' + FTUE_M + ' m in one run or clear Stage ' + FTUE_STAGE, 1800); }
 const pushUnlocked = () => (save.runsTotal || 0) >= 3 && ftueOpen(); // PUSH shows up from your 4th run AND after the first milestone (round 31), so early runs are swipes only
@@ -3294,7 +3294,7 @@ let darkOn = false;
 function setDark(on) {
   darkOn = on; flashlight.visible = on; flashlight.intensity = on ? 3.2 : 0;
   if (on) { hemi.intensity = 0.07; sun.intensity = 0.05; scene.background = new THREE.Color('#05060a'); scene.fog.color.set('#05060a'); scene.fog.near = 10; scene.fog.far = 55; }
-  else segKey = ''; // forces normal lighting to be restored by rebuildWorld
+  else if (segKey === G.themeKey + '|' + laneW + '|' + hallKey()) worldLight37(); else segKey = ''; // round 37: just the lights (a new theme still rebuilds in syncWorld)
 }
 const ENVS = {};
 function envFor(key) {
@@ -3318,7 +3318,7 @@ const ZONE_NAME = { cafe: '🍕 CAFETERIA', yard: '🌳 SCHOOL YARD', hall: '�
 const zoneTheme = () => G.themeKey === 'elem' || G.themeKey === 'middle' || G.themeKey === 'high';
 function zonesOn() { return G.scene === 'play' && (G.mode === 'infinite' || G.mode === 'campaign') && !G.fun && !G.trip && zoneTheme(); }
 function zoneAt(d) { if (!zonesOn() || d < ZONE_START) return 'hall'; let t = (d - ZONE_START) % ZONE_LEN; for (let i = 0; i < ZONE_CYCLE.length; i++) { const l = ZONE_CYCLE[i][1]; if (t < l) return ZONE_CYCLE[i][0]; t -= l; } return 'hall'; }
-let zoneSegs = { cafe: [], yard: [] };
+let zoneSegs = { cafe: [], yard: [] }; var ZB37 = { n: 0 };
 const cafeFloorTex = () => canvasTex('cafeF' + laneW + HW, 512, 512, (x, w, h) => { const n = 10; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? '#f3ead2' : '#9fd8cb'; x.fillRect(i * w / n, j * h / n, w / n + 1, h / n + 1); }
   x.fillStyle = 'rgba(255,255,255,.75)'; const CW = HW + 2.6; for (const lx of [-laneW / 2, laneW / 2]) { const u = (lx + CW) / (2 * CW) * w; for (let j = 0; j < 4; j++) x.fillRect(u - 3, j * 128 + 20, 6, 70); } });
 const yardFloorTex = () => canvasTex('yardF' + laneW + HW, 512, 512, (x, w, h) => { x.fillStyle = '#4b4f58'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { x.fillStyle = Math.random() < 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.08)'; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
@@ -3376,26 +3376,34 @@ function rebuildWorld() {
   for (const s of segs) { segLayer.remove(s); disposeMerged(s); }
   segs = []; for (let i = 0; i < NSEG; i++) { const s = buildSegment(); freezeStatic(s); segs.push(s); segLayer.add(s); }
   for (const z of ['cafe', 'yard']) { for (const s of zoneSegs[z]) { segLayer.remove(s); disposeMerged(s); } zoneSegs[z] = []; }
-  if (zoneTheme() && G.themeKey) for (let i = 0; i < NSEG; i++) { const c = buildCafeSeg(), y = buildYardSeg(); freezeStatic(c); freezeStatic(y); c.visible = y.visible = false; zoneSegs.cafe.push(c); zoneSegs.yard.push(y); segLayer.add(c, y); }
+  // round 37: the cafeteria + yard pieces are built one pair per idle moment after the hallway shows (they only appear
+  // hundreds of meters into a run), so the first screen and a theme change don't wait for them
+  { const zb = ZB37.n = (ZB37.n || 0) + 1, idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 250 }) : setTimeout(f, 30));
+    const step = () => { if (zb !== ZB37.n || !(zoneTheme() && G.themeKey) || zoneSegs.cafe.length >= NSEG) return;
+      const c = buildCafeSeg(), y = buildYardSeg(); freezeStatic(c); freezeStatic(y); c.visible = y.visible = false; zoneSegs.cafe.push(c); zoneSegs.yard.push(y); segLayer.add(c, y); if (zoneSegs.cafe.length < NSEG) idle(step); };
+    if (zoneTheme() && G.themeKey) idle(step); }
   while (farLayer.children.length) farLayer.remove(farLayer.children[0]);
   const th = THEME();
+  worldLight37(th);
   if (th.outdoor) {
-    scene.background = skyTex(th); scene.fog.color.set(th.sky2); scene.fog.near = 45; scene.fog.far = 125;
-    hemi.intensity = Q.std ? 0.45 : 0.6; sun.intensity = Q.std ? 0.9 : 0.75;
     const fm = c => { const k = 'nf' + c; return MATS[k] || (MATS[k] = new THREE.MeshLambertMaterial({ color: c, fog: false })); };
     for (let i = 0; i < 9; i++) { const x = -110 + i * 28, h = 12 + hash(i, 3) * 18; mesh(GEO.box, fm(i % 2 ? '#c99a7a' : '#b8876a'), farLayer, x, h / 2, -190 - hash(i, 5) * 30, 22, h, 14); mesh(GEO.box, fm('#7a5a4a'), farLayer, x, h + 1, -190 - hash(i, 5) * 30, 23, 2, 15); }
     mesh(GEO.box, fm('#d8c3a5'), farLayer, 12, 22, -180, 8, 44, 8); const roof = mesh(GEO.cone, fm('#8b1e3f'), farLayer, 12, 48, -180, 6.5, 8, 6.5); roof.rotation.y = Math.PI / 4;
     mesh(GEO.circle, fm('#fff'), farLayer, 12, 36, -175.9, 2.4, 2.4, 1);
-  } else {
-    scene.background = new THREE.Color(th.fog); scene.fog.color.set(th.fog); scene.fog.far = Math.min(92, Q.view + 10); scene.fog.near = scene.fog.far * 0.66;
-    hemi.intensity = Q.std ? 0.46 : (th.gym ? 0.6 : 0.68); sun.intensity = Q.std ? 0.8 : 0.72;
   }
-  scene.environment = envFor(G.themeKey);
   segKey = G.themeKey + '|' + laneW + '|' + hallKey();
+}
+// round 37: the sky, fog and lights on their own, so leaving a dark run doesn't rebuild the whole hallway (that made every
+// Play Again and every run from the menu rebuild all the segments)
+function worldLight37(th) {
+  th = th || THEME();
+  if (th.outdoor) { scene.background = skyTex(th); scene.fog.color.set(th.sky2); scene.fog.near = 45; scene.fog.far = 125; hemi.intensity = Q.std ? 0.45 : 0.6; sun.intensity = Q.std ? 0.9 : 0.75; }
+  else { scene.background = new THREE.Color(th.fog); scene.fog.color.set(th.fog); scene.fog.far = Math.min(92, Q.view + 10); scene.fog.near = scene.fog.far * 0.66; hemi.intensity = Q.std ? 0.46 : (th.gym ? 0.6 : 0.68); sun.intensity = Q.std ? 0.8 : 0.72; }
+  scene.environment = envFor(G.themeKey);
 }
 function syncWorld() {
   if (segKey !== G.themeKey + '|' + laneW + '|' + hallKey()) { rebuildWorld(); if (darkOn) setDark(true); }
-  const kmin = Math.floor((G.dist + PZ - CAMD - 6) / SEG), zon = zonesOn() && zoneSegs.cafe.length;
+  const kmin = Math.floor((G.dist + PZ - CAMD - 6) / SEG), zon = zonesOn() && zoneSegs.cafe.length >= NSEG && zoneSegs.yard.length >= NSEG;
   if (zon || G.zoneWas) { for (const s of segs) s.visible = false; for (const z in zoneSegs) for (const s of zoneSegs[z]) s.visible = false; }
   G.zoneWas = zon;
   for (let i = 0; i < NSEG; i++) {
@@ -5095,8 +5103,16 @@ function joinLiveRace(seed, slotMod) { let slot = Math.floor(Date.now() / 30000)
 
 /* ---------- CHEAT CODES + ADMIN ----------
    Type codes in Settings → Secret codes. Reward codes work once per device; toggle codes switch on/off.
-   Runs with gameplay cheats (or admin god mode) still count on this device but are never sent to the online
-   leaderboard or the weekly tournament. */
+   Round 37 (launch lockdown): toggle cheats and the Admin panel only work while the owner is signed in through
+   Owner sign-in, which the database itself checks (the reports list only answers the owner UID in the Firestore rules).
+   Nothing in the save, a save code or a hacked page can turn them on: the old typed admin code is gone, and
+   save.admin / save.adminGod / save.cheats from older versions are ignored. Once admin tools or a cheat are used,
+   nothing from this tab goes to any board until the page is reloaded (see boardLock37). */
+var ADM = { on: false, god: false, used: false };
+function ownerOk() { return typeof OWN !== 'undefined' && !!(OWN && OWN.verified); }
+function adminOn() { return ownerOk() && !!(ADM && ADM.on); }
+function boardLock37() { return !!(ADM && ADM.used) || adminOn() || (typeof G !== 'undefined' && !!G.adminRun37); }
+delete save.admin; delete save.adminGod;
 const CHEATS = {
   RICHKID: { once: true, t: '+$5,000', f: () => grant({ cash: 5000 }) },
   STARSTRUCK: { once: true, t: '+5 Gold Stars', f: () => grant({ gs: 5 }) },
@@ -5129,48 +5145,46 @@ async function creatorTry(code) {
   toast(had ? 'Already unlocked' : 'CREATOR OUTFIT UNLOCKED!', c.name + ' · pick it in the Locker', 2400); refreshMenuSoft && refreshMenuSoft();
 }
 for (const d of Object.values(save.creators || {})) { try { creatorChar(d); } catch (e) {} }
-// the admin code is never stored in the game, only this salted hash of it
-const ADMIN_HASH = '1f2e3e65';
-function hashCode(str) { let h = 0x811c9dc5; for (const ch of 'hd$alt:' + str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
-const cheatOn = k => !!(save.cheats && save.cheats[k]);
-const unfairCheats = () => (save.admin && save.adminGod) || Object.keys(CHEATS).some(c => CHEATS[c].unfair && cheatOn(CHEATS[c].tog));
+// round 37: toggle cheats only count for the signed-in owner (a save with cheats switched on from an older version does nothing)
+const cheatOn = k => ownerOk() && !!(save.cheats && save.cheats[k]);
+const unfairCheats = () => adminOn() || ADM.used || Object.keys(CHEATS).some(c => CHEATS[c].unfair && cheatOn(CHEATS[c].tog));
 function enterCode(raw) {
   const code = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9-]/g, ''); if (!code) return;
-  if (hashCode(code) === ADMIN_HASH) { save.admin = true; persist(); sfx('win'); toast('ADMIN MODE ON', 'Admin panel unlocked in Settings and Pause', 2200); refreshCodesUI(); openAdmin(); return; }
-  const C = CHEATS[code];
+  const C0 = CHEATS[code], C = C0 && C0.tog && !ownerOk() ? null : C0; // toggle cheats: owner only (everyone else gets "Unknown code")
   if (!C) { if (/^[A-Z]{1,8}-[0-9A-Z]+(-[0-9A-Z]{1,4}){0,2}$/.test(code)) { acceptChallenge(code); return; } creatorTry(code); return; }
   save.cheats = save.cheats || {}; save.redeemed = save.redeemed || {};
   if (C.once) { if (save.redeemed[code]) { sfx('deny'); toast('Already used', 'That code works once per device', 1500); return; } save.redeemed[code] = 1; C.f(); sfx('buy'); toast('CODE ACCEPTED', C.t, 1800); }
-  else if (C.tog) { save.cheats[C.tog] = !save.cheats[C.tog]; sfx('click'); toast(C.t, save.cheats[C.tog] ? 'ON' + (C.unfair ? ' · online scores paused' : '') : 'OFF', 1800); }
+  else if (C.tog) { save.cheats[C.tog] = !save.cheats[C.tog]; if (save.cheats[C.tog]) ADM.used = true; sfx('click'); toast(C.t, save.cheats[C.tog] ? 'ON' + (C.unfair ? ' · online scores paused' : '') : 'OFF', 1800); }
   else { C.f(); sfx('click'); toast('CODE ACCEPTED', C.t, 1500); }
   persist(); refreshCodesUI(); refreshMenuSoft && refreshMenuSoft();
 }
 function refreshCodesUI() {
   const on = Object.keys(CHEATS).filter(c => CHEATS[c].tog && cheatOn(CHEATS[c].tog));
   $('codeState').textContent = on.length ? 'Active: ' + on.join(', ') : 'No cheats active';
-  for (const id of ['bAdmin', 'bAdmin2']) $(id).style.display = save.admin ? '' : 'none';
+  for (const id of ['bAdmin', 'bAdmin2']) $(id).style.display = adminOn() ? '' : 'none';
 }
 function openAdmin() {
-  if (!save.admin) return;
+  if (!adminOn()) { $('adminModal').classList.remove('show'); return; } ADM.used = true; G.adminRun37 = G.scene === 'play' || G.adminRun37; if (G.scene === 'play') G.cheated = true;
   $('admCash').value = save.bank; $('admStars').value = save.gs || 0; $('admWheels').value = save.heelys || 0; $('admTok').value = save.otok || 0; $('admBest').value = save.best || 0;
   $('admRunRow').style.display = G.scene === 'play' ? '' : 'none'; $('admScore').value = Math.floor(G.score || 0); $('admCoins').value = G.coins || 0;
-  $('admGod').classList.toggle('off', !save.adminGod); $('admGod').textContent = '🛡 God mode: ' + (save.adminGod ? 'ON' : 'OFF');
+  $('admGod').classList.toggle('off', !ADM.god); $('admGod').textContent = '🛡 God mode: ' + (ADM.god ? 'ON' : 'OFF');
   $('adminModal').classList.add('show');
 }
 function adminApply() {
+  if (!adminOn()) return; ADM.used = true;
   const n = id => Math.max(0, Math.floor(+$(id).value || 0));
   save.bank = n('admCash'); save.gs = n('admStars'); save.heelys = n('admWheels'); save.otok = n('admTok'); save.best = n('admBest');
   if (G.scene === 'play') { G.score = n('admScore'); G.coins = n('admCoins'); G.cheated = true; }
   persist(); refreshMenuSoft && refreshMenuSoft(); toast('Saved', 'Admin changes applied', 1200);
 }
 function adminDo(what) {
-  if (!save.admin) return;
+  if (!adminOn()) return; ADM.used = true; if (G.scene === 'play') { G.adminRun37 = true; G.cheated = true; }
   if (what === 'stages') { save.unlocked = LEVELS.length; save.stars = save.stars || {}; }
   if (what === 'items') { for (const t of ['char', 'pet', 'pack', 'shoe', 'plane', 'hat', 'wheel']) for (const it of SHOP[t]) save.owned[it.id] = 1; if (typeof HALL_STYLE !== 'undefined') {} }
   if (what === 'upgrades') { for (const it of SHOP.up) { if (it.lv) save.up[it.lv] = MAXLV; else save.up[it.id] = 1; } }
   if (what === 'daily') { save.spinDay = ''; save.spinAds = 0; save.mlocker = 0; if (save.dc) save.dc.done = 0; if (save.tp) save.tp.done = 0; if (save.starDay) save.starDay.n = 0; }
   if (what === 'tokens') { const e = eventSave(); e.tokens = (e.tokens || 0) + 50; }
-  if (what === 'god') { save.adminGod = !save.adminGod; G.cheated = G.cheated || save.adminGod; }
+  if (what === 'god') { ADM.god = !ADM.god; G.cheated = G.cheated || ADM.god; }
   if (what === 'everything') { adminDo.quiet = 1; for (const k of ['stages', 'items', 'upgrades']) adminDo(k); adminDo.quiet = 0; save.bank = Math.max(save.bank, 999999); save.gs = Math.max(save.gs || 0, 999); save.heelys = Math.max(save.heelys || 0, 99); save.otok = Math.max(save.otok || 0, 99); }
   if (what === 'cheatsAll') { save.cheats = save.cheats || {}; for (const c in CHEATS) if (CHEATS[c].tog) save.cheats[CHEATS[c].tog] = 1; }
   if (what === 'cheatsOff') save.cheats = {};
@@ -5183,7 +5197,7 @@ function adminDo(what) {
   if (what === 'dist') { G.dist += 1000; G.score += 1000; }
   if (what === 'slowmo') { G.adminSlow = !G.adminSlow; toast('Slow motion ' + (G.adminSlow ? 'ON' : 'OFF'), '', 900); }
   if (adminDo.quiet) return;
-  if (what === 'off') { save.admin = false; save.adminGod = false; $('adminModal').classList.remove('show'); toast('Admin mode off', '', 1200); }
+  if (what === 'off') { ADM.on = false; ADM.god = false; $('adminModal').classList.remove('show'); toast('Admin mode off', 'Boards stay paused in this tab until you reload it', 1600); }
   persist(); refreshCodesUI(); if (what !== 'off') openAdmin(); refreshMenuSoft && refreshMenuSoft(); if (what !== 'god' && what !== 'off') toast('Done', '', 900);
 }
 
@@ -5540,7 +5554,7 @@ const Online = {
     try {
       const a = await this.token(); name = await this.claimName();
       const r = await fetch(this.url('/scores/' + encodeURIComponent(a.uid)), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.idToken }, body: JSON.stringify({ fields: {
-        name: { stringValue: safeName(name) }, score: { integerValue: String(Math.floor(score)) }, dist: { integerValue: String(Math.floor(dist)) },
+        name: { stringValue: safeName(name) }, score: { integerValue: String(Math.floor(score)) }, dist: { integerValue: String(Math.floor(dist)) }, ...(Tix37.live ? { coins: { integerValue: String(Math.floor(G.coins || 0)) } } : {}),
         code: { stringValue: myCode() }, diff: { stringValue: runDiff() }, ts: { timestampValue: new Date().toISOString() } } }) });
       if (r.ok) { save.onlineBest = score; persist(); }
     } catch (e) { /* offline: ignore */ }
@@ -5611,9 +5625,9 @@ const Online = {
     try {
       const a = await this.token(), I = v => ({ integerValue: String(Math.floor(v || 0)) }), S = v => ({ stringValue: String(v || '') }); name = await this.claimName();
       const r = await fetch(this.url('/runs/' + encodeURIComponent(a.uid + '_' + dk)), { method: 'PATCH', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + a.idToken }, body: JSON.stringify({ fields: {
-        uid: S(a.uid), name: S(safeName(name)), code: S(myCode()), school: S(mySchool()), diff: S(dk), best: I(b.s), bestDist: I(b.d),
+        uid: S(a.uid), name: S(safeName(name)), code: S(myCode()), school: S(mySchool()), diff: S(dk), best: I(b.s), bestDist: I(b.d), ...(Tix37.live ? { bestC: I(b.c) } : {}),
         day: S(p.day), dayS: I(p.dayS), week: S(p.week), weekS: I(p.weekS), month: S(p.month), monthS: I(p.monthS), ...(this.noPlat ? {} : { plat: S(b.p || PLAT()), dayP: S(p.dayP || PLAT()), weekP: S(p.weekP || PLAT()), monthP: S(p.monthP || PLAT()) }), ts: { timestampValue: new Date().toISOString() } } }) });
-      if (r.status === 403 && !this.noPlat) { this.noPlat = 1; return this.submitRun(name, dist); }
+      if (r.status === 403 && !this.noPlat && !Tix37.live) { this.noPlat = 1; return this.submitRun(name, dist); }
       if (r.ok) { p.sent = Date.now(); persist(); } else if (r.status === 403 && mySchool() && !this._retry) { await loadSchools(true).catch(() => {}); if (!mySchool()) { this._retry = 1; try { await this.submitRun(name, dist); } finally { this._retry = 0; } } }
     } catch (e) { /* offline or rules not updated yet: ignore */ }
   },
@@ -5626,17 +5640,19 @@ const Online = {
     if (this._syncing) { this._again = 1; return this._syncing; }
     const go = async () => { const a = await this.token(), name = await this.claimName(); const K = perKeys(), cur = per => r[per] === K[per] ? (r[per + 'S'] || 0) : 0;
       const body = { name, code: myCode(), school: sch, best: r.best, bestDist: r.bestDist || 0, bestDiff: String(r.bestDiff || 'normal'), day: K.day, dayS: Math.min(cur('day'), r.best), week: K.week, weekS: Math.min(cur('week'), r.best), month: K.month, monthS: Math.min(cur('month'), r.best), plat: r.bestP || PLAT(), dayP: cur('day') ? r.dayP || PLAT() : PLAT(), weekP: cur('week') ? r.weekP || PLAT() : PLAT(), monthP: cur('month') ? r.monthP || PLAT() : PLAT(), ts: new Date() };
+      if (Tix37.live) body.bestC = Math.floor(r.bestC || 0); // round 37: coins of the best run (checked against its meters)
       if (this.noPlat) { delete body.plat; delete body.dayP; delete body.weekP; delete body.monthP; }
       const geo = !geoOff36() && typeof geoFields36 === 'function' ? geoFields36(K) : null; if (geo) Object.assign(body, geo); // round 36: country / state, this week's meters, Crown Aura
       try { await fsReq('PATCH', docPath('players', a.uid), a.idToken, fsEnc(body)); }
       catch (e) { if (e.status !== 403) throw e;
-        if (geo) { Online.noGeoT = Date.now(); return go(); } // the live rules are older than round 36: send without the new fields for a while
-        if (!this.noPlat) { this.noPlat = 1; return go(); } // the live rules don't know the Computer / App fields yet (round 30): send without them
+        if (geo && !Tix37.live) { Online.noGeoT = Date.now(); return go(); } // the live rules are older than round 36: send without the new fields for a while
+        if (!this.noPlat && !Tix37.live) { this.noPlat = 1; return go(); } // the live rules don't know the Computer / App fields yet (round 30): send without them
         if (sch) { await loadSchools(true).catch(() => {}); if (mySchool() !== sch) return go(); } // your school was hidden: send without it
         const old = await fsReq('GET', docPath('players', a.uid)).then(fsDoc).catch(() => null); // the board already has a higher best (restored an older save)
         if (old && (old.best || 0) > r.best) { r.best = old.best; r.bestDist = old.bestDist || 0; r.bestDiff = old.bestDiff || r.bestDiff; return go(); }
         throw e; }
-      r.dirty = 0; r.sentName = name; r.sentSchool = sch; r.sentUid = a.uid; r.sentT = Date.now(); persist(); return true; };
+      r.dirty = r.wdW === K.week && body.weekD !== undefined && body.weekD < Math.floor(r.wd || 0) ? 1 : 0; if (body.weekD !== undefined) { r.wdS37 = body.weekD; r.wdS37W = body.week; } // round 37: meters held back by the time cap go next time
+      r.sentName = name; r.sentSchool = sch; r.sentUid = a.uid; r.sentT = Date.now(); persist(); return true; };
     this._syncing = go().catch(() => false).finally(() => { this._syncing = null; if (this._again) { this._again = 0; this.syncPlayer(); } });
     return this._syncing;
   },
@@ -6712,7 +6728,7 @@ G.lastQuiz = 0; G.lastShortcut = 0; G.lastLetter = -999; G.tpStart = undefined; 
   { const nt = $('notice'); if (nt) nt.classList.remove('show'); }
   G.scene = 'play'; G.countdown = 0; G.lastCount = 0; G.intro = fromMenu && mode !== 'campaign' ? INTRO : 0; G.caught = false; clearChase(); startChase(null, { role: 'monitor', t: 3.2, warmup: true, line: 'HEY! NO RUNNING!' }); try { schoolIntroToast(); } catch (e) {}
   if (mode !== 'tutorial') { if (cheatOn('flyer')) G.pw.cheat = pwTime('cheat') + 3; if (cheatOn('juiced')) G.pw.energy = pwTime('energy') + 3; }
-  G.cheated = unfairCheats(); G.shield = mode !== 'tutorial' && charDef().ab === 'shield' ? 1 : 0; P.dj = false;
+  G.adminRun37 = adminOn() || ADM.used; G.cheated = unfairCheats() || G.adminRun37; G.shield = mode !== 'tutorial' && charDef().ab === 'shield' ? 1 : 0; P.dj = false;
   dayBest(); setText('hTop', (save.best || 0).toLocaleString()); setText('hToday', (save.dayBest.s || 0).toLocaleString()); $('hBadges').style.display = G.mode === 'infinite' && !G.fun ? '' : 'none';
   showScreen(null); $('popCol').innerHTML = ''; $('tutSkip').classList.toggle('show', mode === 'tutorial' || G.firstRun); $('hud').classList.add('show'); $('heelyBtn').classList.toggle('show', mode === 'tutorial' || ((save.heelys || 0) > 0 && ftueOpen())); $('pushBtn').classList.toggle('show', mode !== 'tutorial' && pushUnlocked());
   if (mode !== 'tutorial' && pushUnlocked() && !save.pushIntro) { save.pushIntro = 1; persist(); setTimeout(() => { if (G.scene === 'play') toast('NEW: ✋ PUSH', 'Tap it to shove people out of your lane', 2200); }, 2600); }
@@ -6736,7 +6752,7 @@ G.lastQuiz = 0; G.lastShortcut = 0; G.lastLetter = -999; G.tpStart = undefined; 
 function crash(o, msg) {
   if (G.dying) return;
   G.hits = (G.hits || 0) + 1;
-  if (save.admin && save.adminGod && G.mode !== 'tutorial') { if (o) o.ignore = true; return; } // admin god mode
+  if (adminOn() && ADM.god && G.mode !== 'tutorial') { if (o) o.ignore = true; return; } // admin god mode (owner only)
   if (G.shield && G.mode !== 'tutorial') { G.shield = 0; if (o) o.ignore = true; G.pw.pass = Math.max(G.pw.pass, 1.5); G.caught = false; popup('🛡 SHIELD SAVED YOU!', '#7bdff2'); sfx('smash'); G.shake = 0.3; return; }
   if (petDef().help === 'guard' && !G.foxSaved && G.mode !== 'tutorial' && G.mode !== 'maker') { G.foxSaved = true; if (o) o.ignore = true; G.pw.pass = Math.max(G.pw.pass, 1.5); G.caught = false; popup('🦊 FOX TO THE RESCUE!', '#ff9f1c'); sfx('power'); clearChase(); G.stumble = 0; return; }
   if (G.easyRun && !G.frSaved && G.dist < 900) { G.frSaved = true; if (o) o.ignore = true; G.pw.pass = Math.max(G.pw.pass, 1.5); G.caught = false; G.stumble = 0; clearChase(); G.shake = 0.25; sfx('bump'); popup('OOPS! FREE SAVE', '#ffd60a'); toast('First run bonus', 'Your first crash is on us. Next one counts!', 1800); return; }
@@ -6762,6 +6778,7 @@ function acceptChallenge(code) {
   const m = String(code || '').trim().toUpperCase().replace(/\s+/g, '').match(/^([A-Z]{1,8})-([0-9A-Z]+)(?:-([0-9A-Z]{1,4})(?:-([0-9A-Z]{1,4}))?)?$/); if (!m) { toast('That challenge code doesn\'t look right', 'It looks like MAYA-5K2 or MAYA-5K2-AB3', 1600); return; }
   const score = parseInt(m[2], 36), seed = m[3] ? parseInt(m[3], 36) : 0; if (!(score > 0)) return;
   const dist = m[4] ? parseInt(m[4], 36) : 0;
+  if (!duelCodeOk37(score, dist, seed)) { sfx('deny'); toast('That challenge code isn\'t a real run', 'The score is more than that distance can give', 2000); return; }
   save.challenge = { from: m[1][0] + m[1].slice(1).toLowerCase(), score, seed, dist }; persist(); sfx('buy'); buildBoard();
   if (seed) { toast('Challenge accepted!', 'Same hallway as ' + save.challenge.from + ': beat ' + score.toLocaleString() + (dist ? ' · race their ghost 👻' : ''), 2000); setTimeout(() => { if (dist) G.ghostNext = { n: save.challenge.from, d: dist }; startChallengeRun(seed); }, 900); }
   else toast('Challenge accepted!', 'Beat ' + save.challenge.from + '\'s ' + score.toLocaleString() + ' in Infinite Run', 2000);
@@ -6890,7 +6907,7 @@ function endRun(win, reason) {
   if (G.mode === 'infinite' && !G.fun && tourOn() && G.dist >= 1000 && save.tourStamp !== tourWeek()) { save.tourStamp = tourWeek(); save.tourStamps = (save.tourStamps || 0) + 1; grant({ cash: 1000, gs: 1 }); setTimeout(() => toast(tourStop().flag + ' TOUR STAMP!', tourStop().name + ' · +$1,000 +1★ (' + save.tourStamps + ' stamps)', 2600), 1600); }
   let newBest = false;
   let placed = null;
-  if (G.mode === 'infinite' && !G.fun) { if (sc > 0) { const nb = logRunByDiff(sc, Math.floor(G.dist)), np = logRunPeriods(sc), nr = !G.cheated && noteBoardRun(sc, Math.floor(G.dist), runBK()); if ((nb || np || nr) && !G.cheated) { const dd = G.dist, w = WREC.all, wr = Online.ready() && w && (!w.r || sc > w.r.s);
+  if (G.mode === 'infinite' && !G.fun) { if (sc > 0) { const nb = !G.cheated && logRunByDiff(sc, Math.floor(G.dist)), np = !G.cheated && logRunPeriods(sc), nr = !G.cheated && noteBoardRun(sc, Math.floor(G.dist), runBK()); if ((nb || np || nr) && !G.cheated) { const dd = G.dist, w = WREC.all, wr = Online.ready() && w && (!w.r || sc > w.r.s);
       if (wr) { WREC.all = { r: { n: save.name || 'You', s: sc, d: Math.floor(dd), me: true }, t: Date.now() }; }
       if (wr && !save.name) setTimeout(() => askName(() => { Online.submitRun(save.name || 'Runner', dd); Online.syncPlayer(); toast('👑 WORLD RECORD!', (save.name || 'Runner') + ' is #1 in the world', 2400); }, true), 1200); // no nickname yet: ask for one for the record
       else { Online.submitRun(save.name || 'Runner', dd); Online.syncPlayer(); if (wr) setTimeout(() => toast('👑 NEW WORLD RECORD!', 'You\'re #1 on the world board', 2400), 1200); } schoolRecordAfterRun(sc, 'all', wr ? 4000 : 1200); } } duelEnd(sc); if (sc > save.best) { save.best = sc; newBest = true; } save.bestDist = Math.max(save.bestDist, Math.floor(G.dist)); if (sc > 0 && !G.fun) { placed = recordRun(sc, Math.floor(G.dist)); if (sc >= save.best && !G.cheated) Online.submit(save.name || 'Runner', sc, G.dist); } }
@@ -7621,8 +7638,10 @@ function refreshMenu() {
   $('spinBadge').textContent = spinFree() ? '!' : ''; $('spinBadge').classList.toggle('on', spinFree());
   { const n = affordableCount(); $('shopBadge').textContent = n ? '!' : ''; $('shopBadge').classList.toggle('on', n > 0); }
   const lg = leagueSave(); $('lgBtnTxt').textContent = LEAGUES[lg.tier].name + ' #' + leagueRank(); const tc = trophyClaimable(); $('trBadge').textContent = tc; $('trBadge').classList.toggle('on', tc > 0);
-  try { drawAvatar(); } catch (e) {}
+  avatarSoon37();
 }
+// round 37: the menu's little avatar is drawn a couple of frames later (its own WebGL render), so the menu shows first
+function avatarSoon37() { if (avatarSoon37.p) return; avatarSoon37.p = 1; requestAnimationFrame(() => requestAnimationFrame(() => { avatarSoon37.p = 0; try { drawAvatar(); } catch (e) {} })); }
 function buildModes() {
   const box = $('modeList'); box.innerHTML = ''; const fb = save.funBest || {};
   const dc = dailyChallenge(), tp = currentTrip(), ts = tripSave();
@@ -8138,7 +8157,7 @@ function runBK() { return boardKey(runDiff(), runSpeed()); }
 function runDiff() { return (G && G.fixed && G.scene !== 'menu') ? 'normal' : (DIFF[save.difficulty] ? save.difficulty : 'normal'); }
 function migrateBest() { if (save.bestBy) return; save.bestBy = {}; if (save.best > 0) save.bestBy[DIFF[save.difficulty] ? save.difficulty : 'normal'] = { s: save.best, d: save.bestDist || 0, t: save.bestT || 0 }; }
 function bestFor(dk) { migrateBest(); if (dk === 'all') { const r = myRow(); return r.best ? { s: r.best, d: r.bestDist || 0, t: 0 } : null; } return save.bestBy[dk] || null; }
-function logRunByDiff(sc, dist) { migrateBest(); const dk = runBK(), b = save.bestBy[dk]; if (!b || sc > b.s) { save.bestBy[dk] = { s: sc, d: dist, t: Date.now(), p: PLAT() }; return true; } return false; }
+function logRunByDiff(sc, dist) { migrateBest(); const dk = runBK(), b = save.bestBy[dk]; if (!b || sc > b.s) { save.bestBy[dk] = { s: sc, d: dist, c: Math.floor(G.coins || 0), t: Date.now(), p: PLAT() }; return true; } return false; }
 function allTimeBest() { migrateBest(); let top = null; for (const k of Object.keys(save.bestBy)) { const b = save.bestBy[k]; if (b && (!top || b.s > top.s)) top = Object.assign({ k }, b); } return top; }
 var boardDK = null; // which difficulty the leaderboard shows (starts on the one you play)
 function setDifficulty(k) { if (!DIFF[k]) return; save.difficulty = k; persist(); sfx('click'); try { buildModes(); buildSettings(); } catch (e) {} refreshMenu(); toast('Difficulty: ' + DIFF[k].name, DIFF[k].score > 1 ? 'Scores x' + DIFF[k].score : '', 1000); }
@@ -8173,7 +8192,7 @@ function myRow() { if (save.pRow && save.pRow.v === 2) return save.pRow;
   for (const k in (save.pb || {})) { const p = save.pb[k]; if (p) for (const per of ['day', 'week', 'month']) if (p[per] === K[per]) r[per + 'S'] = Math.min(r.best, Math.max(r[per + 'S'], p[per + 'S'] || 0)); }
   return (save.pRow = r); }
 function noteBoardRun(sc, dist, dk) { const r = myRow(), K = perKeys(); let ch = false;
-  if (sc > r.best) { r.best = sc; r.bestDist = dist; r.bestDiff = dk; r.bestP = PLAT(); ch = true; }
+  if (sc > r.best) { r.best = sc; r.bestDist = dist; r.bestC = Math.floor(G.coins || 0); r.bestDiff = dk; r.bestP = PLAT(); ch = true; }
   for (const per of ['day', 'week', 'month']) { if (r[per] !== K[per]) { r[per] = K[per]; r[per + 'S'] = sc; r[per + 'P'] = PLAT(); ch = true; } else if (sc > (r[per + 'S'] || 0)) { r[per + 'S'] = sc; r[per + 'P'] = PLAT(); ch = true; } }
   if (ch) r.dirty = 1; return ch; }
 function myPeriodBest(dk, per) { if (dk === 'all') { const r = myRow(), K = perKeys(); return per === 'all' ? r.best : r[per] === K[per] ? r[per + 'S'] || 0 : 0; }
@@ -8462,12 +8481,19 @@ try { applyPrivacy(); } catch (e) {}
 try { applyA11y(); } catch (e) {}
 try { const away = AWAY_MS; if (save.tutDone && away > 3 * 86400000) setTimeout(() => { grant({ cash: 1000, gs: 3, heelys: 2 }); $('backDays').textContent = Math.floor(away / 86400000); $('backModal').classList.add('show'); refreshMenu(); }, 1500); save.lastSeen = Date.now(); persist(); } catch (e) {}
 try { G.themeKey = hallPick('locations').theme; } catch (e) {}
-loadCharacters().then(() => {
+// round 37: the other school outfits come in a second file (assets-more). Only wait for it when your own runner is one of
+// them; everyone else sees the menu first and gets it a moment later (classmates use a stand-in outfit until then).
+function more37() { if (!window.ASSETS_M_URL || window.GAME_ASSETS_M) return Promise.resolve(false); if (more37.p) return more37.p;
+  return (more37.p = new Promise(res => { const sc = document.createElement('script'); sc.src = ASSETS_M_URL; sc.async = true;
+    sc.onload = () => { const M = window.GAME_ASSETS_M, A = window.GAME_ASSETS; if (M && A) Object.assign(A.chars, M.chars || {}); res(!!M); }; sc.onerror = () => res(false); document.head.appendChild(sc); })); }
+const needMore37 = (() => { try { const k = charDef().key; return !!(k && !/^K_/.test(k) && window.GAME_ASSETS && !GAME_ASSETS.chars[k]); } catch (e) { return false; } })();
+(needMore37 ? more37() : Promise.resolve()).then(() => loadCharacters()).then(() => {
   // round 28: fetch the rest (cartoon runners, sidekicks, voice lines) in the background, then swap them in
+  more37().then(async got => { if (got) { await loadCharacters(); if (curScreen === 'sShop') buildShop(); } }).then(() => {
   if (window.ASSETS_X_URL && !window.GAME_ASSETS_X) { const sc = document.createElement('script'); sc.src = ASSETS_X_URL; sc.async = true;
     sc.onload = async () => { const X = window.GAME_ASSETS_X, A = window.GAME_ASSETS; if (!X || !A) return; Object.assign(A.chars, X.chars || {}); Object.assign(A.clips, X.clips || {}); A.pets = Object.assign(A.pets || {}, X.pets || {}); A.voice = Object.assign(A.voice || {}, X.voice || {});
       await loadCharacters(); CH.extra = true; if (G.scene !== 'play') rebuildPlayer(); else G.rebuildAfterRun = true; if (curScreen === 'sShop') buildShop(); };
-    document.head.appendChild(sc); }
+    document.head.appendChild(sc); } });
   rebuildPlayer(); refreshMenu(); try { initWebAds(); } catch (e) {}
   requestAnimationFrame(() => { fitMenu(); requestAnimationFrame(fitMenu); }); setTimeout(fitMenu, 250); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitMenu);
   if (IS_WEB && !save.bmTipOff) setTimeout(() => { // the "bookmark us" tip (browser only), easy to close for good
@@ -8514,7 +8540,9 @@ function blockUid(uid) { if (!uid || isBlocked(uid)) return; save.blocked = (sav
 function fsVal(v) { if (!v) return null; if ('stringValue' in v) return v.stringValue; if ('integerValue' in v) return +v.integerValue; if ('booleanValue' in v) return v.booleanValue; if ('timestampValue' in v) return Date.parse(v.timestampValue); if ('doubleValue' in v) return v.doubleValue; return null; }
 function fsDoc(d) { const o = { id: decodeURIComponent(d.name.split('/').pop()) }; for (const k in d.fields || {}) o[k] = fsVal(d.fields[k]); return o; }
 function fsEnc(o) { const f = {}; for (const k in o) { const v = o[k]; f[k] = typeof v === 'boolean' ? { booleanValue: v } : typeof v === 'number' ? { integerValue: String(Math.floor(v)) } : v instanceof Date ? { timestampValue: v.toISOString() } : { stringValue: String(v == null ? '' : v) }; } return { fields: f }; }
+const BOARD_COLL37 = /^\/(players|scores|runs|hotd|ghosts|racers|worldgoal|referrals|runTix)\//;
 async function fsReq(method, path, tok, body, query) {
+  if (method !== 'GET' && method !== 'DELETE' && BOARD_COLL37.test(path) && boardLock37()) { const e = new Error('boards paused (admin)'); e.status = 423; throw e; } // round 37: admin / cheat sessions never post
   const h = { 'Content-Type': 'application/json' }; if (tok) h.Authorization = 'Bearer ' + tok;
   const r = await fetch(Online.url(path) + (query ? '&' + query : ''), { method, headers: h, body: body ? JSON.stringify(body) : undefined });
   if (!r.ok) { const e = new Error('HTTP ' + r.status); e.status = r.status; throw e; }
@@ -8813,7 +8841,7 @@ function openOwner() {
       const j = await r.json(); const tok = { uid: j.localId, idToken: j.idToken, refresh: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000 };
       try { await fsQuery('reports', null, null, 1, tok.idToken); }
       catch (e) { $('ownErr').textContent = e.status === 403 ? 'Signed in, but the database rules don\'t list this account as the owner yet. Put this UID in the rules: ' + tok.uid : 'Couldn\'t reach the database (' + e.message + ').'; return; }
-      OWN = tok; $('ownerLogin').classList.remove('show'); showOwner();
+      tok.verified = true; OWN = tok; $('ownerLogin').classList.remove('show'); showOwner(); // verified by the database, not by this page
       fsReq('GET', docPath('schools', 'nahs')).catch(e => { if (e.status === 404) fsReq('PATCH', docPath('schools', 'nahs'), OWN.idToken, fsEnc({ name: 'NAHS', status: 'approved', by: OWN.uid, ts: new Date() }), 'currentDocument.exists=false').then(() => { SCHOOLS.t = 0; }).catch(() => {}); });
     } catch (e) { $('ownErr').textContent = 'Couldn\'t reach Firebase. Check your connection.'; }
   };
@@ -8823,7 +8851,8 @@ function showOwner() {
   $('ownerModal').classList.add('show');
   document.querySelectorAll('#ownTabs [data-own]').forEach(b => { b.classList.toggle('on', b.dataset.own === ownTab); b.onclick = () => { ownTab = b.dataset.own; sfx('click'); showOwner(); }; });
   $('ownClose').onclick = () => $('ownerModal').classList.remove('show');
-  $('ownOut').onclick = () => { OWN = null; $('ownerModal').classList.remove('show'); toast('Signed out of moderation', '', 1200); };
+  $('ownOut').onclick = () => { OWN = null; ADM.on = false; ADM.god = false; $('ownerModal').classList.remove('show'); refreshCodesUI(); toast('Signed out of moderation', 'Boards stay paused in this tab until you reload it', 1600); };
+  { let b = $('ownAdmin'); if (!b) { b = mk('button', 'chip', '🛠 Admin tools'); b.id = 'ownAdmin'; $('ownOut').parentNode.insertBefore(b, $('ownOut')); } b.onclick = () => { if (!ownerOk()) return; ADM.on = true; ADM.used = true; $('ownerModal').classList.remove('show'); refreshCodesUI(); toast('ADMIN MODE ON', 'Nothing from this tab goes to the boards until you reload it', 2200); openAdmin(); }; }
   $('ownFind').style.display = ownTab === 'players' ? 'flex' : 'none'; $('ownQGo').onclick = () => ownRender($('ownQ').value.trim()); $('ownQ').onkeydown = e => { if (e.key === 'Enter') ownRender($('ownQ').value.trim()); };
   ownRender();
 }
@@ -9585,7 +9614,7 @@ async function hotdSubmit(m) {
   if (!Online.ready() || G.cheated) return;
   try { const a = await Online.token(), name = await Online.claimName();
     await fsReq('PATCH', docPath('hotd', a.uid + '_' + gDay()), a.idToken, fsEnc(Object.assign({ uid: a.uid, name: safeName(name || save.name), school: mySchool(), day: gDay(), m: Math.floor(m), ts: Date.now() }, geoOff36() ? {} : hotdGeo36())))
-      .catch(e => { if (e.status !== 403 || geoOff36()) throw e; Online.noGeoT = Date.now(); return fsReq('PATCH', docPath('hotd', a.uid + '_' + gDay()), a.idToken, fsEnc({ uid: a.uid, name: safeName(name || save.name), school: mySchool(), day: gDay(), m: Math.floor(m), ts: Date.now() })); });
+      .catch(e => { if (e.status !== 403 || geoOff36() || Tix37.live) throw e; Online.noGeoT = Date.now(); return fsReq('PATCH', docPath('hotd', a.uid + '_' + gDay()), a.idToken, fsEnc({ uid: a.uid, name: safeName(name || save.name), school: mySchool(), day: gDay(), m: Math.floor(m), ts: Date.now() })); });
     HOTD.rows = null; } catch (e) {}
 }
 function hotdShareText() { const h = hotdSave(), md = hotdMedal(h.best); return 'Hallway of the Day #' + hotdNo() + ' ' + (md ? MEDALS[md - 1].i : '🏃') + ' ' + h.best.toLocaleString() + ' m\n' + playUrl('hotd'); }
@@ -10304,7 +10333,7 @@ function geoLabel36(g) { g = g || myGeo36(); if (!g.c) return ''; const rn = reg
 function regKeyName36(k) { const [c, r] = String(k).split('-'); return regName36(c, r) || r || k; }
 function normGeo36(c, r) { c = String(c || '').toUpperCase(); if (!GEO_CODES36.includes(c)) return null; r = String(r || '').toUpperCase(); r = (GEO_ALIAS36[c] && GEO_ALIAS36[c][r]) || r; if (!geoList36(c).some(x => x[0] === r)) r = ''; return { c, r }; }
 // the fields round 36 adds to your players/ row
-function geoFields36(K) { const g = myGeo36(), r = myRow(), cr = crown36(); return { ctry: g.c, reg: g.r, weekD: r.wdW === K.week ? Math.min(3000000, Math.floor(r.wd || 0)) : 0, crown: cr ? cr.k : '', crownW: cr ? cr.w : '' }; }
+function geoFields36(K) { const g = myGeo36(), r = myRow(), cr = crown36(); return { ctry: g.c, reg: g.r, weekD: r.wdW === K.week ? wdCap37(r, K, Math.min(3000000, Math.floor(r.wd || 0))) : 0, crown: cr ? cr.k : '', crownW: cr ? cr.w : '' }; }
 function hotdGeo36() { const g = myGeo36(); return { ctry: g.c, reg: g.r }; }
 function setGeo36(g, src) { if (!g) return; const old = myGeo36(); save.geo = { c: g.c, r: g.r || '', src: src || 'manual', t: Date.now() }; persist(); if (old.c !== g.c || old.r !== (g.r || '')) { myRow().dirty = 1; GEO36.rank = {}; try { Online.syncPlayer(); } catch (e) {} } syncGeoUi36(); }
 // the first guess: the browser's language (en-US → US), then our own /api/geo (country + region code from the IP's country
@@ -10685,6 +10714,52 @@ function after36(st) {
 // "Delete all my data" also deletes your ghosts and your invite row, and forgets your state and country
 { const rm2 = Online.remove; Online.remove = async function () { if (save.fbAuth && Online.ready()) { try { const a = await Online.token(), gs = await fsQuery('ghosts', fsEq('uid', a.uid), null, 60).catch(() => []); await Promise.allSettled(gs.map(g => fsReq('DELETE', docPath('ghosts', g.id), a.idToken)).concat([fsReq('DELETE', docPath('referrals', a.uid), a.idToken)])); } catch (e) {} } const r = await rm2.apply(this, arguments); delete save.geo; delete save.crown36; persist(); return r; }; }
 try { syncGeoUi36(); syncClipChip36(); } catch (e) {}
+
+
+/* ===================== ROUND 37: LAUNCH LOCKDOWN =====================
+   Run tickets: each run (and the first minute after launch) writes runTix/{uid} = { t, p }, stamped by the server's clock.
+   The Firestore rules then only accept a new best, Hallway of the Day distance, ghost, live-race distance, World Goal
+   meters or Takeover War meters that fit in the real time since that ticket (top speed x1.6, a score per meter and coins
+   per meter no real run reaches, at most 4 hours). The game also holds back Takeover War meters it can't send yet, so a
+   long offline session is sent in parts instead of being refused. Admin / cheat sessions never write tickets or rows. */
+var Tix37 = { t: null, uid: '', tT: 0, pT: 0, live: null, busy: null,
+  fresh() { return this.live === true && Date.now() - this.tT < 4 * 3600000 - 60000; },
+  // meters the rules allow right now (any difficulty), with a 10% margin for clock drift
+  allowM() { return this.fresh() ? ((Date.now() - (this.pT || this.tT)) / 1000) * 79 * 0.9 + 700 : 0; },
+  stamp() {
+    if (!Online.ready() || boardLock37() || save.age === 'child') return Promise.resolve(false);
+    if (this.busy) return this.busy; if (Date.now() - this.tT < 3500) return Promise.resolve(this.live === true);
+    this.busy = (async () => {
+      const a = await Online.token(), D = 'projects/' + ONLINE_BOARD.projectId + '/databases/(default)/documents/runTix/' + a.uid, TR = { fieldPath: 't', setToServerValue: 'REQUEST_TIME' };
+      if (this.uid !== a.uid) { this.t = null; this.uid = a.uid; }
+      const write = p => fsReq('POST', ':commit', a.idToken, { writes: [p
+        ? { update: { name: D, fields: { p: { timestampValue: p } } }, updateMask: { fieldPaths: ['p'] }, updateTransforms: [TR], currentDocument: { exists: true } }
+        : { update: { name: D, fields: {} }, updateTransforms: [TR, { fieldPath: 'p', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] });
+      const known = async () => { try { const j = await fsReq('GET', docPath('runTix', a.uid), a.idToken); return (j && j.fields && j.fields.t && j.fields.t.timestampValue) || null; } catch (e) { if (e.status === 404) return null; throw e; } };
+      let j = null, p = this.t;
+      try { if (p === null) p = await known(); j = await write(p); }
+      catch (e) { if (e.status === 423) return false; if (![400, 403, 409].includes(e.status)) throw e; p = await known().catch(() => p); try { j = await write(p); } catch (e2) { if (e2.status === 403 && p === null) this.live = false; return false; } }
+      const tv = j && j.writeResults && j.writeResults[0] && j.writeResults[0].transformResults && j.writeResults[0].transformResults[0];
+      this.t = (tv && tv.timestampValue) || null; this.pT = this.tT || Date.now(); this.tT = Date.now(); this.live = true; return true;
+    })().catch(() => false).finally(() => { this.busy = null; });
+    return this.busy;
+  }
+};
+// Takeover War meters to send now: what the board already has this week + what fits in the time since the ticket
+function wdCap37(r, K, v) { if (!Tix37.live) return v; const base = r.wdS37W === K.week ? r.wdS37 || 0 : 0; return Math.max(Math.min(v, base), Math.min(v, Math.floor(base + Tix37.allowM()))); }
+// a duel code can't claim more than its meters could ever give (codes without meters: the most any run can give)
+function duelCodeOk37(score, dist, seed) { if (!(score > 0) || score > 50000000) return false; if (dist && (dist > 200000 || score > dist * 4500 * (seed ? 1 : 3.2) + 50000)) return false; return true; }
+{ const sr37 = startRun; startRun = function (mode) { const r = sr37.apply(this, arguments); try { if (mode !== 'tutorial' && mode !== 'maker' && !G.cheated) Tix37.stamp(); } catch (e) {} return r; }; }
+// live races: t0 = when you joined, stamped by the server once (round 37 rules check your meters against it)
+{ const rw0 = raceWriteMe; raceWriteMe = async function (extra) { if (!Tix37.live) return rw0.apply(this, arguments);
+  const a = await Online.token(), name = await Online.claimName().catch(() => save.name), id = RACE.code + '_' + a.uid, D = 'projects/' + ONLINE_BOARD.projectId + '/databases/(default)/documents/racers/' + id;
+  const f = fsEnc(Object.assign({ code: RACE.code, uid: a.uid, name: safeName(name || save.name || 'Runner'), d: 0, sc: 0, dead: false, ts: Date.now() }, extra || {})).fields;
+  if (RACE.t0id !== id) { RACE.t0 = null; try { const j = await fsReq('GET', docPath('racers', id), a.idToken); RACE.t0 = (j.fields && j.fields.t0 && j.fields.t0.timestampValue) || null; } catch (e) {} RACE.t0id = id; }
+  const w = RACE.t0 ? { update: { name: D, fields: Object.assign(f, { t0: { timestampValue: RACE.t0 } }) } } : { update: { name: D, fields: f }, updateTransforms: [{ fieldPath: 't0', setToServerValue: 'REQUEST_TIME' }] };
+  const j = await fsReq('POST', ':commit', a.idToken, { writes: [w] });
+  if (!RACE.t0) { try { RACE.t0 = j.writeResults[0].transformResults[0].timestampValue; } catch (e) {} } }; }
+// the first ticket right after launch: tells the game which rules are live, and lets a best saved offline go up
+setTimeout(() => { try { if (Online.ready()) Tix37.stamp(); } catch (e) {} }, 3000);
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->

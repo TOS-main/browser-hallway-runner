@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-9841041313313334">
+<!-- Google Analytics (GA4): visit counts only, no cookies, no visitor id, no Google signals or ad features. It only runs for people who told the game they're 16+. -->
+<script>window.GA_MEASUREMENT_ID = 'G-8XZRP9PG7J';
+(function (id) {
+  if (!id || location.protocol !== 'https:' || /; wv\)/.test(navigator.userAgent)) return; // website only, never the Android app
+  var sv = null; try { sv = JSON.parse(localStorage.getItem('hallwayRush.save.v1') || 'null'); } catch (e) {}
+  if (!sv || sv.age !== 'adult' || (sv.privacy && sv.privacy.analytics === false)) return; // only players who told the game they're 16+ and left usage stats on
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', id, { client_storage: 'none', allow_google_signals: false, allow_ad_personalization_signals: false });
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id); document.head.appendChild(s);
+})(window.GA_MEASUREMENT_ID);</script>
+<title>How Hallway Dash Is Made: A Developer Diary</title>
+<meta name="description" content="How a 3D school-hallway runner is built for the web: three.js, public-domain art, a hallway generated as you run, fair leaderboards, fast loading on Chromebooks and safety for young players.">
+<link rel="canonical" href="https://hallwaydash.org/how-its-made">
+<meta name="theme-color" content="#1b1f3b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hallway Dash">
+<meta property="og:title" content="How Hallway Dash Is Made: A Developer Diary">
+<meta property="og:description" content="How a 3D school-hallway runner is built for the web: three.js, public-domain art, a hallway generated as you run, fair leaderboards, fast loading on Chromebooks and safety for young players.">
+<meta property="og:url" content="https://hallwaydash.org/how-its-made">
+<meta property="og:image" content="https://hallwaydash.org/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/img/icon-192.png" alt="" width="34" height="34">Hallway Dash</a>
+<nav class="nav" aria-label="Main">
+<a href="/how-to-play">How to Play</a>
+<a href="/guides">Guides</a>
+<a href="/tips">Tips</a>
+<a href="/updates">Updates</a>
+<a href="/faq">FAQ</a>
+<a href="/parents">Parents &amp; Teachers</a>
+<a class="cta" href="/play/">▶ Play free</a>
+</nav>
+</div></header>
+<section class="phead"><div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/guides">Guides</a></div><h1>How Hallway Dash Is Made</h1><p>A developer diary: the tools, the design rules and the hardest problems behind the game.</p><p class="byline"><small>By the Hallway Dash developer · Updated November 30, 2026</small></p></div></section>
+<main class="content wrap">
+<p class="lead">Hallway Dash is a full 3D game that runs in a single web page, made by one independent student developer. This is the story of how it's built: the tools, the design rules that shaped it, and the problems that took the longest to get right. If you just want to play better, the <a href="/guides">guides</a> are the place to start.</p>
+
+<h2 id="idea">Starting from a real hallway</h2>
+<p>Most endless runners put you on train tracks or temple ruins. Hallway Dash started from the place almost every player knows: the five minutes between classes, when the hall is packed and the bell is about to ring. That choice decided almost everything after it. Obstacles had to be things you'd actually meet on the way to class, like a class walking in a line, a student digging in a locker, a teacher stepping out of a door, a wet-floor sign or a janitor's cart. Every school in the campaign, from elementary school to a college campus, gets its own set, and the field trips (museum, aquarium, science center and arcade) each add their own. There are now more than forty, all listed in the <a href="/obstacles">obstacle guide</a>.</p>
+<p>A real hallway also suggested moves that a track doesn't. You can run along the top of lunch tables, hop from head to head across a line of students, and push someone out of your lane. Those moves came straight from asking "what would you really do if you were late?"</p>
+
+<h2 id="tech">The technology</h2>
+<p>The game is written in plain JavaScript and drawn with <a href="https://threejs.org/" rel="noopener">three.js</a>, the open-source 3D library for the web (version r149). There's no game engine and no plug-in: the browser's built-in WebGL graphics do all the drawing. The same code is wrapped into the Android app, so the website and the app play exactly the same.</p>
+<p>The 3D characters, animals and animations come from artists who release their work into the public domain (CC0): Quaternius and Kay Lousberg (KayKit) for the runners, pets and animations, and Kenney for the announcer's voice lines. The models are compressed with glTF-Transform and its meshopt compression, and the animations are retargeted so every runner can use every move. The theme song, "Hallway Rush", was written for the game. The full list is on the <a href="/about">about page</a>.</p>
+
+<h2 id="hallway">How the hallway is built</h2>
+<p>The hallway isn't a pre-made level. It's built a short stretch at a time, just ahead of you, and the stretch behind you is recycled. Each new stretch mixes groups of students, obstacles, coin trails, doors and side rooms according to the school, the difficulty and how far you've run. That's why no two Infinite Runs are the same, and also why a duel is fair: both players' hallways are built from the same starting number (a "seed"), so they get exactly the same obstacles in exactly the same places.</p>
+<p>A few rules are written into the builder so the game stays fair:</p>
+<ul>
+<li><b>There's always an open lane.</b> Even on Insane, a row never blocks all three lanes with walls. One of them is always a jump, a slide or empty.</li>
+<li><b>Coins mark a path you can really take.</b> Coin trails are placed in open lanes, in arcs over things you can jump, and in a low line under banners you slide beneath.</li>
+<li><b>Mistakes get a warning first.</b> Clipping something from the side doesn't end the run. Whatever you bumped chases you for ten seconds instead, and only a second hit during the chase gets you caught.</li>
+<li><b>The jump never changes.</b> Your jump is the same height every single time, and the head-hop chain always works the same way, so you can learn it once and trust it.</li>
+</ul>
+
+<h2 id="speed">Making it run on school computers</h2>
+<p>Many players are on school Chromebooks and older phones, so performance has been a priority from the start. The game chooses a graphics level for each device, and while you play it quietly lowers or raises the rendering resolution to hold a steady frame rate. Things that would cause stutters, like creating new particles or rebuilding the whole hallway, were rewritten to reuse what already exists. Sparks and dust, for example, come from one pool of up to 160 sprites that are made once and recycled.</p>
+<p>Loading had the same treatment. The art is split into bundles: the first screen only waits for the runners every hallway needs (about 2 MB instead of nearly 4 MB), and the rest loads while you look at the menu. Every art and music file has a fingerprint of its contents in its name, so your browser can keep it cached for a year and only downloads it again when it actually changes. Music tracks load only when they first play. The <a href="/settings">settings guide</a> explains the graphics and battery options in detail.</p>
+
+<h2 id="fair-boards">Keeping leaderboards fair</h2>
+<p>Online leaderboards are only fun if the scores are real. Players 13 and up can post to world, school, state and country boards, and those boards run on Google Firebase with security rules that check every new score on the server. When a run starts, the server stamps the time. When a score arrives, the rules check that the distance, coins and points fit what a real run could achieve in the time since that stamp, for the difficulty that was played. Scores that couldn't happen are simply refused. Usernames and school names go through a word filter, new schools are checked by a person before they appear, and every name on a board has a 🚩 Report button.</p>
+
+<h2 id="kids">Designing for younger players</h2>
+<p>Hallway Dash is played by students of all ages, so the first screen asks for an age with a neutral slider and keeps only the age group, never the exact age. Players under 13 get the whole game but none of the online features: no leaderboard posting, no friends, no cloud sign-in, no Google Analytics and, on the website, no ad requests at all. Nobody is ever asked for a real name. These choices are explained for parents on the <a href="/parents">parents and teachers page</a> and in full in the <a href="/privacy">privacy policy</a>.</p>
+
+<h2 id="ads-money">How the free game pays for itself</h2>
+<p>The game is free and completely playable without paying. For players 13 and up it shows ads in two places only: when you choose to watch one for a reward or a revive, and in a short break between some runs. Ads never appear in the middle of a run. There's also an optional School Store, and many of its items can be unlocked by watching optional ads instead of paying. The <a href="/updates">updates page</a> has the details of each change as it happened.</p>
+
+<h2 id="feedback">Built with players</h2>
+<p>Since the first browser version went live in November 2026, the game has been updated almost every day, and many changes, like the simpler home screen, started as player suggestions. If you have an idea or found a bug, <a href="/contact">send it in</a>. Every message is read by the developer.</p>
+
+<div class="playband"><p><b>Ready to run?</b> Hallway Dash is free and plays right in your browser. No download or account needed.</p><a class="btn" href="/play/">▶ Play Hallway Dash</a></div>
+
+</main>
+<footer class="foot"><div class="wrap">
+<div><h4>Hallway Dash</h4><p style="margin:0">A free 3D endless runner set in school hallways. Dodge crowds, teachers and bosses on the way to class, in any modern browser on phone, tablet or computer.</p><a class="btn" style="margin-top:14px;display:inline-block;color:#1b1f3b" href="/play/">▶ Play now</a></div>
+<div><h4>Learn</h4><a href="/how-to-play">How to play</a><a href="/obstacles">Obstacle guide</a><a href="/power-ups">Power-ups &amp; runners</a><a href="/campaign">Campaign &amp; bosses</a><a href="/game-modes">Game modes</a><a href="/tips">Tips &amp; strategy</a><a href="/settings">Settings &amp; performance</a></div>
+<div><h4>News &amp; help</h4><a href="/updates">Updates</a><a href="/faq">FAQ</a><a href="/parents">Parents &amp; teachers</a><a href="/contact">Contact</a></div>
+<div><h4>Info</h4><a href="/about">About</a><a href="/how-its-made">How it&#x27;s made</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/sitemap.xml">Sitemap</a></div>
+</div><div class="wrap"><small>© 2026 Hallway Dash. Made by an independent student developer. 3D characters, animations and most music are CC0 / public domain; the theme song is original.</small></div></footer>
+</body>
+</html>
