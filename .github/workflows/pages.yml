@@ -25,12 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Prepare site
-        run: |
-          mkdir -p _site
-          cp *.html site.css favicon.png robots.txt sitemap.xml _site/
-          cp -r img play game-data _site/
-          cp -r game-data _site/play/
-          touch _site/.nojekyll
+        # copies the site and points its root links (/play/, /site.css, /faq...) at /browser-hallway-runner/
+        run: python3 tools/github_pages_build.py _site /browser-hallway-runner
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

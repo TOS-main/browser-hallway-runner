@@ -7,15 +7,20 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="google-adsense-account" content="ca-pub-9841041313313334">
-<!-- ADSENSE-TAG:START (added by tools/adsense_head_tag.py; edit it there). Ad requests start paused, so this page sends none. -->
+<!-- ADSENSE-TAG:START (added by tools/adsense_head_tag.py; edit it there). Child-directed + non-personalized; on the game page requests stay paused until the player picks an ad. -->
 <script>(window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1; window.adsbygoogle.requestNonPersonalizedAds = 1;</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9841041313313334"
-     crossorigin="anonymous" data-ad-frequency-hint="30s"></script>
+     crossorigin="anonymous" data-tag-for-child-directed-treatment="1" data-ad-frequency-hint="30s"></script>
+<script>(function () { var t = document.currentScript && document.currentScript.previousElementSibling, a = null;
+  try { a = (JSON.parse(localStorage.getItem('hallwayRush.save.v1') || 'null') || {}).age; } catch (e) {}
+  if (!t || !/adsbygoogle\.js/.test(t.src) || (a !== 'teen' && a !== 'adult')) return;
+  t.removeAttribute('data-tag-for-child-directed-treatment'); if (a === 'teen') t.setAttribute('data-tag-for-under-age-of-consent', '1');
+})();</script>
 <!-- ADSENSE-TAG:END -->
 <!-- Bidvertiser2108103 -->
-<!-- AdSense: the tag above (tools/adsense_head_tag.py) is the exact code AdSense looks for. Ad requests start paused and
-     non-personalized, and stay paused until a player 13+ chooses to watch an ad, so players under 13 never send an ad
-     request; personalized ads only for 16+ players who leave them on. -->
+<!-- AdSense: the site is verified by the meta tag above. Ad requests start paused and non-personalized, and stay paused
+     until the player chooses to watch an ad (or a between-runs break comes up). Under-13s get child-directed ads only;
+     personalized ads only for 16+ players who leave them on. On hallwaydash.org the site adds the adsbygoogle.js tag. -->
 <script>(window.adsbygoogle = window.adsbygoogle || []).pauseAdRequests = 1; window.adsbygoogle.requestNonPersonalizedAds = 1;</script>
 <!-- Google Analytics (GA4): counts visits and traffic sources only. No cookies, no saved visitor id, no Google signals or ad features, so no visit is tied to a person.
      It only starts for players who told the game's age check they're 16+ (and left usage stats on). To use a different GA4 property, change the Measurement ID on the next line. -->
@@ -497,6 +502,8 @@ kbd{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;margin
 #codeIn,#chalIn{user-select:text;-webkit-user-select:text}
 .muteBtn .mOff{display:none}.muteBtn.muted .mOn{display:none}.muteBtn.muted .mOff{display:inline}.muteBtn.muted{background:#ffe0e6!important}
 .ageMute{position:absolute;top:10px;left:10px;z-index:3;width:44px!important;height:44px!important}.ageMute .ic{width:24px!important;height:24px!important}
+.ageX{position:absolute;top:10px;right:10px;z-index:4;width:36px!important;height:36px!important;min-width:0!important;padding:0!important;opacity:.85}.ageX .ic{width:18px!important;height:18px!important}.ageX:hover{opacity:1}
+.agePanel .ageXNote{position:absolute;top:84px;right:10px;z-index:4;max-width:84px;margin:0;padding:0;font:600 8.5px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:0;text-transform:none;text-align:right;color:rgba(255,255,255,.88);-webkit-text-stroke:0;text-shadow:0 1px 1px rgba(0,0,0,.35);pointer-events:none}
 #tutSkip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(max(18px,env(safe-area-inset-bottom)) + 84px);z-index:40;display:none;border:3px solid #1d2340;border-radius:999px;background:#fff;color:#1d2340;font-family:'Luckiest Guy',sans-serif;font-size:15px;padding:6px 16px;box-shadow:0 3px 0 #1d2340;cursor:pointer}#tutSkip.show{display:block}
 html,body{position:fixed;inset:0;height:100%;height:100dvh}
 .fsChip{left:auto!important;right:12px}.appChip{left:50%!important;transform:translateX(-50%);top:calc(max(12px,env(safe-area-inset-top)) + 200px)!important;text-decoration:none;background:#3ddc84!important;color:#0b3d1f!important;font-weight:900}
@@ -1226,6 +1233,8 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 <!-- AGE GATE (neutral: no age is suggested, nothing is pre-selected) -->
 <div class="modal" id="ageModal">
   <div class="mPanel agePanel">
+    <button class="iconBtn ageX" id="ageX" aria-label="Close. By closing this you confirm you are 18 or older" title="Close (you confirm you are 18 or older)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <p class="ageXNote">By closing this you confirm you are 18 or older</p>
     <button class="iconBtn muteBtn ageMute" aria-label="Mute" title="Mute"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="mOn" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mOff" d="m16 9 6 6M22 9l-6 6"/></svg></button>
     <div class="ageSky"><span class="cl c1"></span><span class="cl c2"></span><span class="ageBus">🚌</span><span class="ageSchool">🏫</span></div>
     <div class="ageHero" id="ageHero">🎒</div>
@@ -1368,7 +1377,7 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
   <div class="mPanel">
     <h2>Delete all your data?</h2>
     <p>This wipes your progress, purchases on this phone, your online leaderboard entry and your cloud save. It can't be undone.</p>
-    <p style="font-size:13px">Questions or a deletion request by email: <!--email_off--><b>ibweintraub@gmail.com</b><!--/email_off--></p>
+    <p style="font-size:13px">Questions or a deletion request by email: <b>ibweintraub@gmail.com</b></p>
     <button class="btn red" id="delYes" style="background:#ef476f">Delete everything</button>
     <button class="btn gray" id="delNo">Cancel</button>
   </div>
@@ -1854,7 +1863,7 @@ function bumpEl(id, k) { const el = document.getElementById(id); if (!el || !el.
 // power-up pickup: a coloured flash from the edges of the screen and a quick zoom punch
 function pwBurst(kind) { G.fovKick = 1; const col = { pass: '255,214,10', cheat: '155,246,255', energy: '255,143,171', spring: '125,255,154', gloves: '255,123,0' }[kind] || '255,255,255'; const el = document.getElementById('pwFlash'); if (!el || (typeof A11Y === 'function' && A11Y().flash)) return; el.style.setProperty('--c', col); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 // the website asks for the age group too (it used to skip it and treat everyone as 13-15): Google Analytics and the
-// AdSense script only load once the player says how old they are, never for under-13s, and analytics only for 16+.
+// AdSense script only load once the player says how old they are (child-directed for under-13s), and analytics only for 16+.
 // Website players who were set to 13-15 without being asked are asked once.
 if (save.webNoGate && !window.HallwayAds && !/; wv\)/.test(navigator.userAgent)) { delete save.age; delete save.webNoGate; }
 const AWAY_MS = save.lastSeen ? Date.now() - save.lastSeen : 0; // how long since you last played (for the comeback gift)
@@ -4806,7 +4815,9 @@ const HOUSE_ADS = [
      WEB_ADS.portal = 'poki' / 'crazygames'.
    - AdinPlay: WEB_ADS.portal = 'adinplay' plus the publisher id in WEB_ADS.adinplay (players 16+ only).
    - Everywhere else on the web (hallwaydash.org): the Google H5 Games Ad Placement API (adBreak / adConfig).
-   Under-13 players on the web never cause a third-party ad request: AdNet answers "no ad" for them before asking anyone. */
+   Under-13 players (round 38) get Google ads only, never a portal, AdinPlay or banner network: on the web only through the
+   H5 API whose adsbygoogle.js tag is marked child-directed (data-tag-for-child-directed-treatment="1") and non-personalized;
+   in the app through AdMob with child-directed treatment and G-rated content. No analytics identifiers either way. */
 const AdNet = {
   kind: '', ready: false, started: false, offUntil: 0, inRun: false,
   cfg: () => window.WEB_ADS || {},
@@ -4822,12 +4833,20 @@ const AdNet = {
     return c.adsenseClient ? 'h5' : '';
   },
   portal() { return this.kind === 'poki' || this.kind === 'crazygames' || this.kind === 'adinplay'; },
-  // who may get a real ad request at all: an age group must be set, never under 13, and AdinPlay only for 16+
-  allowed() { return !!save.age && save.age !== 'child' && (this.kind !== 'adinplay' || save.age === 'adult'); },
+  // who may get a real ad request at all: an age group must be set; under 13 only Google H5 with a child-directed tag;
+  // 13-15 never AdinPlay, and on H5 only with a tag marked under-age-of-consent (or child-directed)
+  allowed() { const a = save.age; if (!a) return false;
+    if (a === 'child') return this.kind === 'h5' && this.tagFits('child');
+    if (a === 'teen') return this.kind !== 'adinplay' && (this.kind !== 'h5' || this.tagFits('teen'));
+    return true; },
+  // the adsbygoogle.js tag's age treatment is fixed when the page loads, so check it is at least as strict as this player needs
+  tagFits(group) { const sc = document.querySelector('script[src*="adsbygoogle.js"]'); if (!sc) return true; // none yet: initH5 adds one for this age group
+    const kid = sc.getAttribute('data-tag-for-child-directed-treatment') === '1';
+    return group === 'child' ? kid : kid || sc.getAttribute('data-tag-for-under-age-of-consent') === '1'; },
   script(src, attrs) { return new Promise((res, rej) => { const s = document.createElement('script'); s.async = true; s.src = src; for (const k in attrs || {}) s.setAttribute(k, attrs[k]); s.onload = res; s.onerror = rej; document.head.appendChild(s); }); },
   init() {
     if (window.HallwayAds) { this.kind = 'android'; return; } // AdMob starts in MainActivity once the age group arrives (HallwayPrivacy)
-    if (!save.age || save.age === 'child') return; // ads load only after the age check, and never for players under 13
+    if (!save.age) return; // the game asks for ads only after the age check (the site's own pages are child-directed + non-personalized)
     if (window.adsbygoogle) adsbygoogle.requestNonPersonalizedAds = PRIV.personalAds() ? 0 : 1;
     if (this.started) return; this.kind = this.pick(); if (!this.kind || !this.allowed()) return; this.started = true;
     const done = () => { this.ready = true; }, fail = () => { this.ready = false; };
@@ -4847,6 +4866,8 @@ const AdNet = {
     if (sc) { if (adsbygoogle.loaded) ready(); else sc.addEventListener('load', ready); return; }
     const at = { 'data-ad-frequency-hint': c.frequencyHint || '30s', crossorigin: 'anonymous' };
     if (c.h5Channel) at['data-ad-channel'] = c.h5Channel; // optional AdSense custom channel, to see game ad earnings on their own
+    if (save.age === 'child') at['data-tag-for-child-directed-treatment'] = '1'; // COPPA: no personalized ads, no remarketing
+    else if (save.age === 'teen') at['data-tag-for-under-age-of-consent'] = '1'; // GDPR-K
     if (this.test()) at['data-adbreak-test'] = 'on'; // Google's test ads (?adtest=1 or WEB_ADS.test): never use on the live site
     this.script('https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + encodeURIComponent(c.adsenseClient), at).then(ready).catch(fail);
   },
@@ -4956,14 +4977,14 @@ function houseAd(tag, id) {
 
 /* ---------- interstitial ads between runs ----------
    Every 5th finished run (not in your first 3 runs or on your first day, never right after you chose to watch a rewarded ad, never in
-   the tutorial), shown when you leave the game-over screen. Android: AdMob interstitial. Browser: a Google H5 "next" ad if one is ready (13+ only), otherwise the 5-second house ad. These breaks and the rewarded buttons are the only places ads show. */
-const INTER_EVERY = 5, ADS_BETWEEN_RUNS = true; // on for players 13+ only (never under-13s), and never for anyone who bought No Ads or anything else
+   the tutorial), shown when you leave the game-over screen. Android: AdMob interstitial. Browser: a Google H5 "next" ad if one is ready (child-directed for under-13s), otherwise the 5-second house ad. These breaks and the rewarded buttons are the only places ads show. */
+const INTER_EVERY = 5, ADS_BETWEEN_RUNS = true; // every age group (under-13s get child-directed, non-personalized ads), never for anyone who bought No Ads or anything else
 function maybeInterstitial(then) {
   save.runsSinceAd = (save.runsSinceAd || 0) + 1; const total = (save.runsTotal = (save.runsTotal || 0) + 1);
   if (total === 2 && save.remind !== false && window.HallwayNotify) { try { HallwayNotify.requestPermission(); } catch (e) {} }
   if (!ADS_BETWEEN_RUNS) { persist(); then(); return; }
   const recentReward = Date.now() - (save.lastRewardAd || 0) < 90000;
-  if (total <= 3 || playDays() < 1 || save.runsSinceAd < INTER_EVERY || recentReward || G.mode === 'tutorial' || save.noAds || !save.age || save.age === 'child') { persist(); then(); return; }
+  if (total <= 3 || playDays() < 1 || save.runsSinceAd < INTER_EVERY || recentReward || G.mode === 'tutorial' || save.noAds || !save.age) { persist(); then(); return; }
   save.runsSinceAd = 0; persist();
   let done = false; const fin = () => { if (done) return; done = true; G.adOpen = false; appShown(); then(); };
   window.onInterstitialDone = () => fin();
@@ -5047,7 +5068,7 @@ function closeStore() { $('storeModal').classList.remove('show'); }
    Pack, Gold Track tiers of the School Year Pass, Heel Wheels, Outfit Tokens, Locker Boxes, a 2x Cash run and Free Revives.
    Bigger rewards take several ads ("Watch 3 ads: 1/3"). Progress lives in save.adu, so it is kept between runs and days and
    travels with the save code / Google cloud save. Only real network ads count (no house promo), there is a daily cap so ad
-   traffic stays natural, and under-13 players never see any of this (they get no third-party ads on the web at all). */
+   traffic stays natural, and under-13 players never see any of this (their only ads are child-directed Google ads). */
 const ADU_DAY = 20, GOLD_TIER_ADS = 2, REVIVE_TOK_MAX = 3;
 const AD_UNLOCKS = [
   { id: 'starter', ico: '🎒', name: 'Starter Pack', ads: 3, sub: '$12,000 · 5 👟 · 15 👕', ok: () => !save.starterBought && !save.starterAd,
@@ -5528,7 +5549,7 @@ function heelySave(o) {
 function reviveCost() { return [1, 2, 4, 8][Math.min(3, G.revives || 0)]; }
 function offerRevive() {
   if (G.mode === 'tutorial' || G.reviving || G.fun === 'hardcore') return false;
-  { const c0 = reviveCost(); if (G.dist < 150 || ((save.gs || 0) < c0 && !(save.revTok > 0) && (G.adRevived || save.age === 'child'))) return false; } // round 24: straight to Play Again when a revive isn't worth it or can't be paid for
+  { const c0 = reviveCost(); if (G.dist < 150 || ((save.gs || 0) < c0 && !(save.revTok > 0) && G.adRevived)) return false; } // round 24: straight to Play Again when a revive isn't worth it or can't be paid for
   G.reviving = true;
   const cost = reviveCost(), m = $('reviveModal');
   $('revStars').textContent = cost; $('revStarBtn').disabled = (save.gs || 0) < cost;
@@ -5835,7 +5856,7 @@ function stats() { return save.stats || (save.stats = { runs: 0, dist: 0, coins:
 /* ---------- privacy & age (what data we're allowed to collect) ----------
    A neutral age screen on first launch puts the player in an age group; we keep only the group.
    child (<13, COPPA): no analytics, no online leaderboard/friends, no cloud sign-in, no purchase offers,
-                       ads are child-directed + non-personalised.
+                       ads (Google only) are child-directed + non-personalised + G-rated.
    teen (13-15, GDPR-K): no analytics, non-personalised ads; online board/friends/cloud allowed.
    adult (16+): analytics + personalised ads allowed, each can be switched off in Settings; Google's consent form shows where required. */
 const PRIV = {
@@ -5855,6 +5876,7 @@ function openAgeGate(then) {
   const m = $('ageModal'), sl = $('ageSlider'); m.classList.add('show'); sl.value = 4; let moved = false;
   $('ageVal').textContent = 'Slide to your age'; $('ageGo').disabled = true;
   $('ageHero').textContent = '🎒';
+  $('ageX').onclick = () => { moved = true; sl.value = 18; $('ageGo').onclick(); }; // closing the age check = the player confirms they are 18 or older (the note under the X says so)
   sl.oninput = () => { moved = true; const v = +sl.value; $('ageVal').textContent = v >= 99 ? '99+' : v; $('ageGo').disabled = false; const e = v < 8 ? '🧸' : v < 11 ? '🎒' : v < 14 ? '🛹' : v < 18 ? '🎧' : v < 23 ? '🎓' : v < 40 ? '💼' : v < 60 ? '☕' : '🌻'; const hh = $('ageHero'); if (hh.textContent !== e) { hh.textContent = e; hh.classList.add('pop'); setTimeout(() => hh.classList.remove('pop'), 180); } };
   $('ageGo').onclick = () => {
     if (!moved) return; const v = +sl.value;
@@ -7704,7 +7726,7 @@ function buildModes() {
 function buildMissions() {
   ensureMissions(); const box = $('missionList'); box.innerHTML = '';
   for (const m of save.missions) { const d = document.createElement('div'); d.className = 'mission' + (m.done ? ' done' : ''); d.innerHTML = '<b></b><small></small><div class="mbar"><i></i></div>'; d.querySelector('b').textContent = (m.done ? '✓ ' : '') + MISSIONS[m.id].txt(m.target); d.querySelector('small').textContent = m.prog.toLocaleString() + ' / ' + m.target.toLocaleString(); d.querySelector('i').style.width = (m.prog / m.target * 100) + '%';
-    if (!m.done && !save.missions.some(q => q.adDone) && save.age !== 'child') { const b = document.createElement('button'); b.className = 'btn green small msAd'; b.textContent = '📺 Watch ad: complete now'; b.onclick = async () => { const ok = await Ads.show('mission'); if (ok) { m.prog = m.target; m.done = 1; m.adDone = 1; persist(); sfx('power'); toast('MISSION COMPLETE!', MISSIONS[m.id].txt(m.target), 1600); buildMissions(); } }; d.appendChild(b); }
+    if (!m.done && !save.missions.some(q => q.adDone)) { const b = document.createElement('button'); b.className = 'btn green small msAd'; b.textContent = '📺 Watch ad: complete now'; b.onclick = async () => { const ok = await Ads.show('mission'); if (ok) { m.prog = m.target; m.done = 1; m.adDone = 1; persist(); sfx('power'); toast('MISSION COMPLETE!', MISSIONS[m.id].txt(m.target), 1600); buildMissions(); } }; d.appendChild(b); }
     box.appendChild(d); }
   $('msMult').textContent = 'x' + (save.mult || 1); $('bClaimSet').style.display = missionsAllDone() ? 'block' : 'none';
   const w = dailyWord(); $('wordTiles').innerHTML = w.split('').map((c, i) => '<span class="' + (i < save.word.got ? 'got' : '') + '">' + (i < save.word.got ? c : '?') + '</span>').join('');
@@ -8006,12 +8028,11 @@ const LOCKER_MS = 4 * 3600000;
 const lockerLeft = () => Math.max(0, (save.mlocker || 0) + LOCKER_MS - Date.now());
 $('bMLocker').onclick = () => { initAudio(); if (lockerLeft() > 0) { sfx('deny'); toast('Mystery Locker', 'Opens again in ' + fmtLeft(lockerLeft()), 1300); return; }
   save.mlocker = Date.now(); const r = Math.random(), rw = r < 0.1 ? { gs: 1 } : r < 0.25 ? { heelys: 1 } : r < 0.35 ? { otok: 1 } : { cash: pick([80, 120, 150, 200, 300]) }; grant(rw); sfx('locker'); setTimeout(() => sfx('win'), 250); toast('MYSTERY LOCKER!', rewardText(rw), 1800); refreshMenu(); };
-// AD MYSTERY BOX: one full Mystery Box every 4 hours for watching an ad (13+; under-13s never see ad offers)
+// AD MYSTERY BOX: one full Mystery Box every 4 hours for watching an ad (under-13s too: child-directed ads)
 const ADBOX_MS = 4 * 3600000, adBoxLeft = () => Math.max(0, (save.adBox || 0) + ADBOX_MS - Date.now());
 function syncAdBox() { const el = $('adBoxTxt'); if (!el) return; const l = adBoxLeft(); el.textContent = l ? fmtLeft(l) : '📺 Free box'; $('bAdBox').classList.toggle('wait', !!l); }
 $('bAduStore').onclick = e => { e && e.stopPropagation && e.stopPropagation(); initAudio(); sfx('click'); openStore(); };
 $('bAdBox').onclick = async e => { e && e.stopPropagation && e.stopPropagation(); initAudio(); sfx('click');
-  if (save.age === 'child') { toast('Mystery Box', 'Open the free Mystery Locker every 4 hours', 1500); return; }
   if (adBoxLeft() > 0) { toast('Ad Mystery Box', 'Next one in ' + fmtLeft(adBoxLeft()), 1300); return; }
   const ok = await Ads.show('adbox'); if (ok) { save.adBox = Date.now(); persist(); openBox('Mystery Box', () => { syncAdBox(); refreshMenuSoft(); }); } };
 setInterval(() => { if (curScreen === 'sMore' || curScreen === 'sMenu') syncAdBox(); }, 30000);
@@ -8356,7 +8377,7 @@ const MORE_TILES = [ // [icon, label, button it presses, element with its live s
   ['🎟️', 'School Pass', 'bPass', 'passTierTxt', 'passBadge', () => passClaimable() > 0],
   ['🏆', 'Trophies', 'bTrophies', null, 'trBadge', () => trophyClaimable() > 0],
   ['📺', 'Free Gold Star', 'bAdStar', 'adStarTxt', null, null],
-  ['📦', 'Ad Mystery Box', 'bAdBox', 'adBoxTxt', null, () => !adBoxLeft() && save.age !== 'child'],
+  ['📦', 'Ad Mystery Box', 'bAdBox', 'adBoxTxt', null, () => !adBoxLeft()],
   ['🎬', 'Watch & Unlock', 'bAduStore', null, null, null, 'web'],
   ['❓', 'How to Play', 'bHow', null, null, null],
   ['📈', 'Hall Shares', 'bShares', null, null, null, 'web'],
@@ -8373,7 +8394,7 @@ function moreTile([icon, label, btn], fromHome) {
   t.onclick = e => { e.stopPropagation(); initAudio(); const lk = moreLocked(btn); if (lk) { sfx('deny'); toast('🔒 ' + label, 'Unlocks after ' + lk + ' more run' + (lk > 1 ? 's' : '') + ' (or come back tomorrow)', 1600); return; } $(btn).click(); if (!fromHome && curScreen && curScreen !== 'sMenu' && curScreen !== 'sMore') moreReturn = true; setTimeout(syncMore, 50); };
   return t; }
 function buildMore() { const g = $('moreGrid'); if (!g) return; g.innerHTML = '';
-  for (const tl of MORE_TILES) { if (tl[6] === 'web' && !IS_WEB) continue; if (FTUE_GATED[tl[2]] && !ftueOpen()) continue; if (tl[2] === 'bAdBox' && save.age === 'child') continue; if (tl[2] === 'bAduStore' && !aduOn()) continue; if (tl[2] === 'bShares' && !hsOn()) continue; if (!$(tl[2])) continue; g.appendChild(moreTile(tl)); }
+  for (const tl of MORE_TILES) { if (tl[6] === 'web' && !IS_WEB) continue; if (FTUE_GATED[tl[2]] && !ftueOpen()) continue; if (tl[2] === 'bAduStore' && !aduOn()) continue; if (tl[2] === 'bShares' && !hsOn()) continue; if (!$(tl[2])) continue; g.appendChild(moreTile(tl)); }
   syncMore(); }
 // ---- wide browser windows: records on the left of the runner, today's extras on the right ----
 const HOME_QUICK = ['bFree', 'bMissions', 'bSpin', 'bEvents', 'bMLocker', 'bPass'];
