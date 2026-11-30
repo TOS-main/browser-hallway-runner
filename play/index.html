@@ -9154,8 +9154,10 @@ mkLoad();
 function mkStat(key) { save.mkStats = save.mkStats || {}; let s = save.mkStats[key]; if (!s) { s = save.mkStats[key] = { a: 0, b: 0, c: 0, t: Date.now() }; const ks = Object.keys(save.mkStats); if (ks.length > 300) { ks.sort((x, y) => (save.mkStats[x].t || 0) - (save.mkStats[y].t || 0)); delete save.mkStats[ks[0]]; } } s.t = Date.now(); return s; }
 
 /* ---------- playing a maker level ---------- */
+// the seed hash for a level's walkers and wobbles (FNV-1a, same numbers as the old hashCode, which round 37 removed with the admin code: without it no level could start)
+function mkHash(str) { let h = 0x811c9dc5; for (const ch of 'hd$alt:' + str) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); }
 function mkPlay(lv, o) { // o: { test, remote, practice, from }
-  MK.play = Object.assign({ lvl: { name: lv.name, theme: THEMES[lv.theme] ? lv.theme : 'high', speed: clamp(lv.speed | 0 || 16, 8, 40), dark: !!lv.dark, o: lv.o.slice().sort((a, b) => a.d - b.d), len: mkLen(lv), stars: lv.stars || 3 }, draft: o.test ? lv : null, att: 0, cps: [], start: o.from || 0, at: o.from || 0, lane: 0, y: 0, t0: 0, seed: 1 + parseInt(hashCode(String(lv.lid || (o.remote && o.remote.id) || lv.name)), 16) % 100000 }, o);
+  MK.play = Object.assign({ lvl: { name: lv.name, theme: THEMES[lv.theme] ? lv.theme : 'high', speed: clamp(lv.speed | 0 || 16, 8, 40), dark: !!lv.dark, o: lv.o.slice().sort((a, b) => a.d - b.d), len: mkLen(lv), stars: lv.stars || 3 }, draft: o.test ? lv : null, att: 0, cps: [], start: o.from || 0, at: o.from || 0, lane: 0, y: 0, t0: 0, seed: 1 + parseInt(mkHash(String(lv.lid || (o.remote && o.remote.id) || lv.name)), 16) % 100000 }, o);
   MK.play.key = o.remote ? o.remote.id : 'L' + (lv.lid || ''); showScreen(null); MK.play.att = 0; mkStart(); }
 function mkStart() { G.mkRetry = MK.play.att > 0; startRun('maker'); G.mkRetry = false; }
 function mkOnStart() { // called at the end of startRun('maker')
