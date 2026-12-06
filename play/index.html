@@ -8284,23 +8284,36 @@ const AT = { resDone: false, lastFps: 0, lastPr: 0, warm: 0, slow: 0, scene: '',
 function setPr(p) { curPr = p; renderer.setPixelRatio(Math.min(DPR, curPr)); renderer.setSize(W, H, false); }
 function autoTune(now) {
   const playing = G.scene === 'play' && !G.paused && !G.dying;
-  if (G.scene !== AT.scene) { AT.scene = G.scene; AT.warm = now + 2500; fpsAcc = 0; fpsN = 0; AT.work = 0; fpsT = now; return; } // let a new screen load in first
+  if (G.scene !== AT.scene) { AT.scene = G.scene; atBetweenRuns(); AT.warm = now + 2500; fpsAcc = 0; fpsN = 0; AT.work = 0; fpsT = now; return; } // let a new screen load in first
   if (now < AT.warm) { fpsT = now; AT.work = 0; return; }
   const fdt = (now - lastT) / 1000; if (fdt > 0 && fdt < 1) { fpsAcc += fdt; fpsN++; }
   if (now - fpsT < 2000 || fpsN < 8) return;
   const fps = fpsN / fpsAcc, work = AT.work / fpsN; fpsAcc = 0; fpsN = 0; AT.work = 0; fpsT = now;
   if (AT.lastPr) { const was = AT.lastPr; AT.lastPr = 0; // the last change was a resolution drop: did it help?
-    if (fps < AT.lastFps + 1.5 && fps < 45) { AT.resDone = true; if (AT.ceil && AT.ceil < was) AT.ceil = was; setPr(was); return; } }
+    if (fps < AT.lastFps + 1.5 && fps < 45) { AT.resDone = true; if (AT.ceil && AT.ceil < was) AT.ceil = was; if (playing) AT.revert = was; else setPr(was); return; } }
   const top = Math.min(Q.pr, DPR, AT.ceil || 9), cur = Math.min(curPr, DPR); // a ratio above the screen's own does nothing, so count from what's really used
-  if (fps > 57) { AT.slow = 0; if (cur < top - 0.001) setPr(Math.min(top, cur + 0.1)); return; }
+  // round 44: during a run the picture never changes sharpness or shadows (each change was a hitch plus a visible blur/sharpen
+  // of the whole view, which read as lag even with no power-ups). Steps up wait for the menu; mid-run only one step down,
+  // and only when the run is really struggling (under 35 fps). Shadow/effect steps are saved and done between runs.
+  if (fps > 57) { AT.slow = 0; if (cur < top - 0.001 && !playing) setPr(Math.min(top, cur + 0.1)); return; }
   if (fps >= 45) { AT.slow = 0; return; }
   // round 40: a step down that a run needed is also the new ceiling. Without it the light start screen stepped the resolution
   // back up and the next run stepped it down again: every resize is a hitch and a visible sharp/blurry change mid-run
+  if (playing && (fps >= 35 || AT.runDrop)) { if (fps < 40 && work >= 11 && ++AT.slow >= 2) { AT.slow = 0; AT.owed = 1; } return; }
+  if (playing) AT.runDrop = true;
   if (!AT.resDone && cur > Q.minPr + 0.001) { AT.lastFps = fps; AT.lastPr = cur; const np = Math.max(Q.minPr, cur - 0.15); if (playing) AT.ceil = np; setPr(np); return; }
   // past what resolution can fix: only go further if it's clearly slow in a run, twice in a row, and the game itself is busy
   if (!playing || fps >= 40 || work < 11) { AT.slow = 0; return; }
   if (++AT.slow < 2) return;
   AT.slow = 0;
+  atStep();
+}
+function atBetweenRuns() {
+  AT.runDrop = false; AT.slow = 0; if (G.scene === 'play') return;
+  if (AT.revert) { setPr(AT.revert); AT.revert = 0; }
+  if (AT.owed) { AT.owed = 0; atStep(); }
+}
+function atStep() {
   if (sun.castShadow && sun.shadow.mapSize.x > 512) { sun.shadow.mapSize.set(sun.shadow.mapSize.x / 2, sun.shadow.mapSize.y / 2); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } return; }
   if (sun.castShadow) { sun.castShadow = false; renderer.shadowMap.enabled = false; shadowMat.opacity = 1; if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } return; }
   if (Q.particles) { Q.particles = false; return; }
