@@ -1863,7 +1863,7 @@ const pushUnlocked = () => true; // round 39: the ✋ PUSH button is back on scr
 // little bounce on a HUD number (coins, multiplier) when it goes up
 function bumpEl(id, k) { const el = document.getElementById(id); if (!el || !el.animate || (typeof A11Y === 'function' && A11Y().flash)) return; try { el.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + (k || 1.2) + ')', offset: 0.35 }, { transform: 'scale(1)' }], { duration: 260, easing: 'ease-out' }); } catch (e) {} }
 // power-up pickup: a coloured flash from the edges of the screen and a quick zoom punch
-function pwBurst(kind) { G.fovKick = 1; const col = { pass: '255,214,10', cheat: '155,246,255', energy: '255,143,171', spring: '125,255,154', gloves: '255,123,0' }[kind] || '255,255,255'; const el = document.getElementById('pwFlash'); if (!el || (typeof A11Y === 'function' && A11Y().flash)) return; el.style.setProperty('--c', col); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
+function pwBurst(kind) { const col = { pass: '255,214,10', cheat: '155,246,255', energy: '255,143,171', spring: '125,255,154', gloves: '255,123,0' }[kind] || '255,255,255'; const el = document.getElementById('pwFlash'); if (!el || (typeof A11Y === 'function' && A11Y().flash)) return; el.style.setProperty('--c', col); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
 // the website asks for the age group too (it used to skip it and treat everyone as 13-15): Google Analytics and the
 // AdSense script only load once the player says how old they are (child-directed for under-13s), and analytics only for 16+.
 // Website players who were set to 13-15 without being asked are asked once.
@@ -3459,8 +3459,13 @@ function syncWorld() {
 }
 
 /* ---------- CAMERA ---------- */
+let _rsz = '';
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
+  // round 44: phones send lots of viewport resize events (address bar, keyboard) with no real size change. Each one
+  // re-allocated the canvas and re-aimed the camera mid-run. Skip them when nothing changed.
+  const key = window.innerWidth + 'x' + window.innerHeight + '@' + DPR + '/' + curPr;
+  if (key === _rsz) return; _rsz = key;
   W = window.innerWidth; H = window.innerHeight;
   renderer.setPixelRatio(Math.min(DPR, curPr)); renderer.setSize(W, H, false);
   const oDpr = QKEY === 'low' ? Math.min(DPR, 1.5) : DPR; // the 2D effects layer doesn't need full phone sharpness on Low
@@ -3488,7 +3493,7 @@ let PITCH = 0.3;
 function setCamera() {
   // Chase cam like classic lane runners: close behind and above, looking down,
   // runner low in the frame (~75% down), horizon about a third from the top.
-  const aspect = W / Math.max(1, H), vfov = aspect < 1 ? 68 : 54;
+  const aspect = W / Math.max(1, H), vfov = aspect < 1 ? 68 : 54, fov0 = camera.fov, base0 = baseFov;
   camera.fov = vfov; baseFov = vfov; camera.aspect = aspect;
   const t = Math.tan(vfov * Math.PI / 360);
   const dWidth = (laneW * 1.06) / (t * aspect);      // outer lanes touch the screen edges at the runner (closer camera, bigger runner)
@@ -3499,6 +3504,17 @@ function setCamera() {
   const theta = PITCH + Math.atan((feet - 0.5) * 2 * t);
   CAMY = Math.min(CAMD * Math.tan(theta), WALLH - 2.6); // stay well below the ceiling (jumps add up to ~1m)
   camera.updateProjectionMatrix();
+  // round 44: during a run, a new screen shape (address bar sliding, rotating) glides the camera there instead of jumping
+  const to = { fov: vfov, d: CAMD, y: CAMY, p: PITCH };
+  if (CAMT && G && G.scene === 'play' && !G.dying) { const f = CAMT.cur || CAMT.to; CAMT = { to, cur: { ...f } }; camera.fov = fov0 - base0 + f.fov; baseFov = f.fov; CAMD = f.d; CAMY = f.y; PITCH = f.p; camera.updateProjectionMatrix(); }
+  else CAMT = { to, cur: null };
+}
+let CAMT = null;
+function camEase(rdt) {
+  if (!CAMT || !CAMT.cur) return;
+  const c = CAMT.cur, t = CAMT.to, k = 1 - Math.exp(-rdt * 5); let done = true;
+  for (const n of ['fov', 'd', 'y', 'p']) { c[n] += (t[n] - c[n]) * k; if (Math.abs(t[n] - c[n]) > 1e-3) done = false; else c[n] = t[n]; }
+  camera.fov += c.fov - baseFov; baseFov = c.fov; CAMD = c.d; CAMY = c.y; PITCH = c.p; if (done) CAMT.cur = null;
 }
 window.addEventListener('resize', resize);
 const V3 = new THREE.Vector3();
@@ -4393,9 +4409,11 @@ function syncPlayer() {
 let lastRenderT = performance.now(), baseFov = 60, FRAME_DT = 0.016;
 function render() {
   pulsePickGlow(G.t);
-  const now = performance.now(), rdt = Math.min(0.05, (now - lastRenderT) / 1000); lastRenderT = now; FRAME_DT = rdt; G.frameN = (G.frameN || 0) + 1; if (G.frameN % 12 === 0 && G.scene === 'play' && typeof syncQuickPanel === 'function') syncQuickPanel(); // hide the controls panel while you fall, bring it back on revive
+  const now = performance.now(), rdt = FRAME_DT0 > 0 ? FRAME_DT0 : Math.min(0.05, (now - lastRenderT) / 1000); lastRenderT = now; // round 44: same smoothed frame time as the game update FRAME_DT = rdt; G.frameN = (G.frameN || 0) + 1; if (G.frameN % 12 === 0 && G.scene === 'play' && typeof syncQuickPanel === 'function') syncQuickPanel(); // hide the controls panel while you fall, bring it back on revive
   updParts(rdt);
-  if (A11Y().flash) G.shake = 0; if (G.shake > 0) G.shakeX = rand(-1, 1) * G.shake * 0.5; else G.shakeX = 0;
+  // round 44: shake is a smooth wobble now. It used to be a new random offset every frame, which looks exactly like dropped frames
+  if (A11Y().flash) G.shake = 0; G.shakeT = (G.shakeT || 0) + rdt;
+  if (G.shake > 0) { const a = Math.min(G.shake, 0.5), t = G.shakeT; G.shakeX = (Math.sin(t * 37) + Math.sin(t * 23 + 1.3) * 0.6) * a * 0.3; G.shakeY = (Math.sin(t * 31 + 2.1) + Math.sin(t * 19) * 0.5) * a * 0.22; } else { G.shakeX = 0; G.shakeY = 0; }
   const menuView = G.scene === 'menu' && curScreen !== 'sLevels';
   if (!menuSet) menuSet = buildMenuSet();
   menuSet.visible = menuView || (G.scene === 'play' && G.intro > 0); objLayer.visible = !menuView;
@@ -4407,8 +4425,9 @@ function render() {
   const introK = G.scene === 'play' && G.intro > 0 ? 1 - G.intro / INTRO : 1;
   const menu = G.scene === 'menu';
   const cx = menu ? Math.sin(G.t * 0.35) * 0.8 : CAMX;
-  G.camY = G.camY === undefined ? P.y : lerp(G.camY, P.y, Math.min(1, rdt * 7)); // camera follows jumps softly instead of snapping
-  camera.position.set(cx + G.shakeX, Math.min(CAMY + G.camY * 0.5, WALLH - 1.2) + (G.shake > 0 ? rand(-1, 1) * G.shake * 0.4 : 0), CAMD);
+  G.camY = G.camY === undefined ? P.y : lerp(G.camY, P.y, 1 - Math.exp(-rdt * 7)); // camera follows jumps softly instead of snapping
+  camEase(rdt);
+  camera.position.set(cx + G.shakeX, Math.min(CAMY + G.camY * 0.5, WALLH - 1.2) + (G.shakeY || 0), CAMD);
   camera.rotation.set(-PITCH, 0, 0);
   if (introK < 1) { // swing from the start-screen shot to behind the runner
     // one smooth glide: blend the camera position and the point it looks at (never the rotation itself),
@@ -4421,9 +4440,13 @@ function render() {
   }
   // speed feel: widen the view a little when boosting
   if (camera.fov < baseFov - 16 || camera.fov > baseFov + 22) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
-  if (G.fovKick > 0) G.fovKick = Math.max(0, G.fovKick - rdt * 2.5);
-  const wantFov = baseFov + (G.pw.energy > 0 ? 7 : 0) + (G.burstT > 0 ? 9 : 0) + (G.scene === 'play' ? clamp((G.speed - 12) * 0.25, 0, 5) : 0) + (G.fovKick || 0) * 9 - (G.scene === 'play' && G.dying ? (G.caught ? 12 : 6) * clamp(1 - G.dyingT / 1.3, 0, 1) : 0);
-  if (Math.abs(camera.fov - wantFov) > 0.05) { camera.fov = lerp(camera.fov, wantFov, Math.min(1, rdt * 4)); camera.updateProjectionMatrix(); }
+  // round 44: the view used to zoom out by up to ~20 degrees (Juice +7, Burst +9, a +9 kick on every power-up and +5 with speed),
+  // which shrank the hallway and pulled the runner up the screen, then snapped back. It felt like the game lagging.
+  // Now a boost widens it by 3 degrees at most, eased in and out over about a second, and power-up pickups don't zoom.
+  const boost = G.scene === 'play' && !G.dying ? Math.min(3, (G.pw.energy > 0 ? 1.5 : 0) + (G.burstT > 0 ? 1.5 : 0) + clamp((G.speed - 14) * 0.08, 0, 1)) : 0;
+  G.camFovB = (G.camFovB || 0) + (boost - (G.camFovB || 0)) * (1 - Math.exp(-rdt * 2));
+  const wantFov = baseFov + G.camFovB - (G.scene === 'play' && G.dying ? (G.caught ? 12 : 6) * clamp(1 - G.dyingT / 1.3, 0, 1) : 0);
+  if (Math.abs(camera.fov - wantFov) > 0.02) { camera.fov = lerp(camera.fov, wantFov, 1 - Math.exp(-rdt * 4)); camera.updateProjectionMatrix(); }
   // the shadow-casting light follows the runner
   // round 40: it stays put sideways now. Sliding the shadow camera with every lane change moved every shadow in the
   // hallway by part of a shadow-map pixel each frame, so their edges crawled and flickered while you switched lanes.
@@ -5983,7 +6006,7 @@ function closeCall(kind) {
   const pts = 40 * Math.min(G.cc, 10) * scoreMult(); G.score += pts; G.run.cc = (G.run.cc || 0) + 1;
   popup((kind === 'jump' ? 'CLOSE JUMP!' : kind === 'bump' ? 'CLOSE CALL! RUN!' : 'CLOSE CALL!') + (G.cc > 1 ? ' x' + G.cc : '') + ' +' + pts, '#7fd3ff');
   // no slow-motion: a near miss never changes your running speed (it used to drop to half speed for 0.2 s)
-  buzz('close'); sfx('bill'); whoosh(G.cc); nearMissFx(kind); if (!A11Y().flash) G.shake = Math.max(G.shake || 0, 0.08); if (kind !== 'bump') addChain(1);
+  buzz('close'); sfx('bill'); whoosh(G.cc); nearMissFx(kind); if (kind !== 'bump') addChain(1);
 }
 
 /* ---------- weekly leagues ---------- */
@@ -6870,7 +6893,7 @@ G.lastQuiz = 0; G.lastShortcut = 0; G.lastLetter = -999; G.tpStart = undefined; 
   if (charDef().perk === 'pass') G.pw.pass = 3;
   G.weight = baseWeight();
   Object.assign(P, { lane: 0, fromLane: 0, x: 0, y: 0, vy: 0, slide: 0, slideAge: 0, slideQ: false, rollQ: false, rollT: 0, fall: 0, fl: 0, ltx: 0, lx0: 0, lt: 9, ldur: 1, ldir: 0 }); G.highAir = false; G.onPlat = false; G.plat = null;
-  G.speed = baseSpeed(); G.sbLast = 1;
+  G.speed = baseSpeed(); G.sbLast = 1; G.spMul = undefined; G.camFovB = 0; G.shakeT = 0;
   if (G.adOpen || Ads.cb) { $('adModal').classList.remove('show'); if (Ads.cb) Ads.finish(false); G.adOpen = false; } // safety: a new run always clears an ad that got stuck, so it can never freeze the runner
   { const nt = $('notice'); if (nt) nt.classList.remove('show'); }
   G.scene = 'play'; G.countdown = 0; G.lastCount = 0; G.intro = fromMenu && mode !== 'campaign' ? INTRO : 0; G.caught = false; clearChase(); startChase(null, { role: 'monitor', t: 3.2, warmup: true, line: 'HEY! NO RUNNING!' }); try { schoolIntroToast(); } catch (e) {}
@@ -7389,7 +7412,13 @@ function update(dt) {
   const stumbleMul = G.stumble > CHASE_TIME - 1.2 ? 0.8 : 1;
   let introK = 1; if (G.intro > 0) { G.intro = Math.max(0, G.intro - dt); introK = 1 - G.intro / INTRO; introK = introK * introK; }
   if (G.headTo) { if (G.dist >= G.headTo) { G.headTo = 0; G.pw.pass = 1.5; toast('GO!', '', 700); } }
-  G.speed = baseSpeed() * (G.headTo ? 4 : 1) * (G.pw.energy > 0 ? 1.35 : 1) * (G.heely > 0 ? 1.08 : 1) * (G.burstT > 0 ? 1.4 : 1) * (G.fun === 'sled' ? 1.15 : 1) * stumbleMul; // full running speed from the very first frame (the intro is only a camera move)
+  // round 44: power-ups, Burst, skates, head start and stumbles used to switch the speed in a single frame (x1.4 on, x1.4 off),
+  // so the whole hallway lurched and it read as lag. The extra speed now eases in (~0.2 s) and out (~0.35 s).
+  // Jumps are timed in seconds, so jump height (2.4 m) and head-hop chaining don't depend on this.
+  const spT = (G.headTo ? 4 : 1) * (G.pw.energy > 0 ? 1.35 : 1) * (G.heely > 0 ? 1.08 : 1) * (G.burstT > 0 ? 1.4 : 1) * (G.fun === 'sled' ? 1.15 : 1) * stumbleMul;
+  G.spMul = G.spMul === undefined ? spT : G.spMul + (spT - G.spMul) * (1 - Math.exp(-dt * (spT > G.spMul ? 5 : 3)));
+  if (Math.abs(spT - G.spMul) < 0.002) G.spMul = spT;
+  G.speed = baseSpeed() * G.spMul; // full running speed from the very first frame (the intro is only a camera move)
   { const sb = speedBonus(); if (sb > (G.sbLast || 1) && G.scene === 'play' && !G.dying) { G.sbLast = sb; popup('SPEED UP! SCORE x' + sb, '#7dff9a'); sfx('power'); } }
   if (menuSet && menuSet.visible) menuSet.position.z += G.speed * wdt;
   if (G.mode === 'infinite') { const st = Math.floor(G.dist / 1000); if (st > G.speedStage && st <= 5) { G.speedStage = st; const maxed = baseSpeed() >= SPEED_MAX; toast(maxed ? 'MAX SPEED!' : 'SPEED UP!', maxed ? 'Hang on...' : st * 1000 + 'm', 1300); sfx('go'); } }
@@ -8279,11 +8308,16 @@ function autoTune(now) {
 // Battery Saver: a steady 30 fps by the clock. Skipping every other refresh only gave 30 on a 60 Hz screen (45 on 90 Hz,
 // 60 on 120 Hz phones) and doubled up frames unevenly; now a frame runs once 1/30 s has passed (2 ms early is fine),
 // so each one is the same length on any screen.
+let dtAvg = 1 / 60, FRAME_DT0 = 0;
 function frame(now) {
   if (save.battery && now - lastT < 1000 / 30 - 2) { requestAnimationFrame(frame); return; }
   if (G.scene === 'play') layoutStack(); // HUD measuring first, while the page layout from the last frame is still clean (no forced re-layout)
   if (AUTO_Q && !(save.battery && G.scene === 'play')) autoTune(now); else if (AUTO_Q) { AT.scene = ''; }
-  const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
+  // round 44: browsers hand out frame times that wobble by a millisecond or two even at a steady 60 fps. Moving the hallway by
+  // exactly that wobble makes it judder, so a frame time within 25% of the recent average uses the average instead
+  const raw = Math.min(0.05, Math.max(0, (now - lastT) / 1000)); lastT = now;
+  if (raw > 0 && raw < 0.05) dtAvg += (raw - dtAvg) * 0.08;
+  const dt = Math.abs(raw - dtAvg) < dtAvg * 0.25 ? dtAvg : raw; FRAME_DT0 = dt;
   const w0 = performance.now();
   try { if (curScreen !== 'sMkEdit') { update(dt); render(); } if (curScreen === 'sShop') drawPreview(); } catch (e) { console.error(e); }
   AT.work += performance.now() - w0;
