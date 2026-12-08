@@ -1073,7 +1073,7 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
     <div class="setRow"><b>Vibration</b><div class="seg" id="vibeSeg"><button data-v="off">Off</button><button data-v="light">Light</button><button data-v="full">Full</button></div><small>Light = only crashes, bumps and pushes.</small></div>
     <div class="setRow" id="cloudRow"><b>☁️ Cloud save (Google account)</b><small id="cloudState"></small>
       <div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="chip" id="cloudSignIn">Sign in with Google Play Games</button><button class="chip" id="cloudSaveNow">Save now</button><button class="chip" id="cloudLoadNow">Load from cloud</button></div></div>
-    <div class="setRow"><b>🔒 Privacy</b><small>Age group: <b id="privAge"></b></small>
+    <div class="setRow"><b>🔒 Privacy</b><small>Age group: <b id="privAge"></b> <button class="chip" id="privSetAge" style="display:none;margin-left:6px">Set my age</button></small>
       <div id="privAdult"><label class="volRow"><span>Share anonymous usage stats</span><input type="checkbox" id="privAnalytics"></label><label class="volRow"><span>Personalized ads</span><input type="checkbox" id="privAds"></label></div>
       <div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="chip" id="privOptions">Ad privacy choices</button><button class="chip" id="privTerms">Terms of Service</button><button class="chip" id="privPolicy">Privacy policy</button><button class="chip" id="privDelete">Delete all my data</button></div></div>
     </details>
@@ -1288,8 +1288,8 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 <!-- AGE GATE (neutral: no age is suggested, nothing is pre-selected) -->
 <div class="modal" id="ageModal">
   <div class="mPanel agePanel">
-    <button class="iconBtn ageX" id="ageX" aria-label="Close. By closing this you confirm you are 18 or older" title="Close (you confirm you are 18 or older)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <p class="ageXNote">By closing this you confirm you are 18 or older</p>
+    <button class="iconBtn ageX" id="ageX" aria-label="Skip: play in kid-safe mode. You can set your age later in Settings" title="Skip (kid-safe mode, set your age later in Settings)"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <p class="ageXNote">Skip = kid-safe mode. Set your age later in Settings</p>
     <button class="iconBtn muteBtn ageMute" aria-label="Mute" title="Mute"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="mOn" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/><path class="mOff" d="m16 9 6 6M22 9l-6 6"/></svg></button>
     <div class="ageSky"><span class="cl c1"></span><span class="cl c2"></span><span class="ageBus">🚌</span><span class="ageSchool">🏫</span></div>
     <div class="ageHero" id="ageHero">🎒</div>
@@ -1813,7 +1813,7 @@ window.ANALYTICS = {
 
 /* ===== Privacy policy link (required by Google Play) =====
    Host PRIVACY_POLICY.md somewhere public (GitHub Pages, Google Sites...) and paste the link. */
-window.PRIVACY_URL = 'https://hallwaydash.org/privacy.html';
+window.PRIVACY_URL = 'https://hallwaydash.org/privacy';
 
 /* ===== Browser ads (optional) =====
    With this empty, the web version shows its own 5-second "house ads" (promos for game features) before a reward.
@@ -1842,10 +1842,10 @@ window.WEB_ADS = {
   // Each time the popup opens it starts with the next ad in this list; if that one comes back empty it tries the other one.
   // Delete an entry to stop using that network.
   // w/h is the ad's size: a tall one (like 300x250) takes the house card's place, a thin banner sits under it.
-  popupAds: [ // the ad codes themselves live in adframe.html
-    { ad: 'bidvertiser', w: 300, h: 250 },
-    { ad: 'adsterra', w: 468, h: 60 }
-  ]
+  // Off since Dec 2026 (monetization audit): BidVertiser and Adsterra have no child-safe or sensitive-category controls and
+  // the age check is self-declared, so a kid-heavy audience could see gambling, dating or scam ads. Google's H5 ads (with
+  // AdSense's category blocking) cover the same popup. To turn one back on, add e.g. { ad: 'adsterra', w: 468, h: 60 }.
+  popupAds: [] // the ad codes live in adframe.html
 };
 
 /* ===== Card payments on the website (optional) =====
@@ -5999,11 +5999,16 @@ function openAgeGate(then) {
   const m = $('ageModal'), sl = $('ageSlider'); m.classList.add('show'); sl.value = 4; let moved = false;
   $('ageVal').textContent = 'Slide to your age'; $('ageGo').disabled = true;
   $('ageHero').textContent = '🎒';
-  $('ageX').onclick = () => { moved = true; sl.value = 18; $('ageGo').onclick(); }; // closing the age check = the player confirms they are 18 or older (the note under the X says so)
+  // closing the age check without an age = kid-safe mode (Play Families neutral age screen: skipping must never unlock adult
+  // treatment). Same as under 13: child-directed, non-personalized, G-rated ads, no analytics, online features off. The player
+  // can set a real age once from Settings > Privacy (only offered while ageSkipped is set).
+  $('ageX').onclick = () => { save.age = 'child'; save.over18 = false; save.ageSkipped = true; persist(); m.classList.remove('show'); applyPrivacy(); sfx('click');
+    toast('Kid-safe mode on', 'Set your age any time in Settings → Privacy', 2200); if (then) then(); else startRun('infinite'); };
   sl.oninput = () => { moved = true; const v = +sl.value; $('ageVal').textContent = v >= 99 ? '99+' : v; $('ageGo').disabled = false; const e = v < 8 ? '🧸' : v < 11 ? '🎒' : v < 14 ? '🛹' : v < 18 ? '🎧' : v < 23 ? '🎓' : v < 40 ? '💼' : v < 60 ? '☕' : '🌻'; const hh = $('ageHero'); if (hh.textContent !== e) { hh.textContent = e; hh.classList.add('pop'); setTimeout(() => hh.classList.remove('pop'), 180); } };
   $('ageGo').onclick = () => {
     if (!moved) return; const v = +sl.value;
-    save.age = v < 13 ? 'child' : v < 16 ? 'teen' : 'adult'; save.over18 = v >= 18; persist(); m.classList.remove('show');
+    const wasAge = save.age; save.age = v < 13 ? 'child' : v < 16 ? 'teen' : 'adult'; save.over18 = v >= 18; delete save.ageSkipped; persist(); m.classList.remove('show');
+    if (wasAge && wasAge !== save.age && !window.HallwayAds) { location.reload(); return; } // the page's ad tag age treatment is fixed at load: reload so it matches
     applyPrivacy(); sfx('click');
     if (save.age === 'child') toast('Kid-safe mode on', 'No personal info collected, online features off', 2200);
     if (then) then(); else startRun('infinite'); // straight into a real run: the first one shows swipe hints as things come up
@@ -7919,6 +7924,7 @@ function buildSettings() { try { buildTitles(); } catch (e) {}
     $('nameNote').textContent = (save.name ? 'Friends can add you by this username or your code #' + myCode() + '. ' : 'Each username belongs to one player. ') + (left > 0 ? 'You can change it again in ' + fmtDays(left) + '.' : save.name && save.nameAt ? 'You can change it once every 30 days.' : 'After your first pick you can change it once every 30 days.'); }
   $('privAge').textContent = save.age === 'child' ? 'Under 13 (kid-safe mode)' : save.age === 'teen' ? '13–15' : save.age === 'adult' ? '16 or older' : 'Not set';
   $('privAdult').style.display = save.age === 'adult' ? 'block' : 'none';
+  $('privSetAge').style.display = save.ageSkipped ? 'inline-block' : 'none'; $('privSetAge').onclick = () => { showScreen(null); openAgeGate(() => goMenu()); };
   $('privAnalytics').checked = PRIV.analytics(); $('privAds').checked = PRIV.personalAds();
   let po = false; try { po = !!(window.HallwayPrivacy && HallwayPrivacy.privacyOptionsRequired()); } catch (e) {} $('privOptions').style.display = po ? 'inline-block' : 'none';
   $('privPolicy').style.display = window.PRIVACY_URL ? 'inline-block' : 'none';
