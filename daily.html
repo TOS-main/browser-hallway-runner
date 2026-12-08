@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-9841041313313334">
+<!-- ADSENSE-TAG:START (added by tools/adsense_head_tag.py; edit it there). Child-directed + non-personalized ads (COPPA-safe for visitors whose age we don't know). -->
+<script>(window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9841041313313334"
+     crossorigin="anonymous" data-tag-for-child-directed-treatment="1"></script>
+<!-- ADSENSE-TAG:END -->
+<!-- Google Analytics (GA4): visits and active players. One first-party cookie holds the game's anonymous player id; no Google signals or ad features. It only runs for people who told the game they're 16+. -->
+<script>window.GA_MEASUREMENT_ID = 'G-8XZRP9PG7J';
+(function (id) {
+  if (!id || location.protocol !== 'https:' || /; wv\)/.test(navigator.userAgent)) return; // website only, never the Android app
+  var sv = null; try { sv = JSON.parse(localStorage.getItem('hallwayRush.save.v1') || 'null'); } catch (e) {}
+  if (!sv || sv.age !== 'adult' || (sv.privacy && sv.privacy.analytics === false)) return; // only players who told the game they're 16+ and left usage stats on
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', id, { client_id: sv.pid || undefined, cookie_flags: 'SameSite=Lax;Secure', cookie_expires: 34128000, allow_google_signals: false, allow_ad_personalization_signals: false }); // the game's anonymous player id, kept in GA's first-party cookie, so a returning player counts as returning instead of a new user on every page
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id); document.head.appendChild(s);
+  window.GA_LOADED = true;
+})(window.GA_MEASUREMENT_ID);</script>
+<title>Outfit-dle: the Daily Hallway Dash Runner Puzzle</title>
+<meta name="description" content="Guess today's mystery Hallway Dash runner in 6 tries. Shirt, pants, hair, style, unlock and perk clues turn green or yellow. One new puzzle a day, the same for everyone, with streaks and a spoiler-free result to share.">
+<link rel="canonical" href="https://hallwaydash.org/daily">
+<meta name="theme-color" content="#1b1f3b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hallway Dash">
+<meta property="og:title" content="Outfit-dle: the Daily Hallway Dash Runner Puzzle">
+<meta property="og:description" content="Guess today's mystery Hallway Dash runner in 6 tries. One new puzzle a day, the same for everyone, with streaks and a spoiler-free result to share.">
+<meta property="og:url" content="https://hallwaydash.org/daily">
+<meta property="og:image" content="https://hallwaydash.org/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="stylesheet" href="/site.css">
+<style>
+.od{max-width:680px;margin:0 auto}
+.odTop{display:flex;gap:18px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 18px;margin:6px 0 14px}
+.odTop svg{width:96px;height:132px;flex:none}
+.odTop .st{flex:1;min-width:0}
+.odTop .st b{font-size:1.2rem}
+.odTop .st p{margin:2px 0;color:var(--muted);font-size:.95rem}
+.flame{display:inline-block;background:#fff1e6;border:2px solid #ffb37a;color:#b4470e;border-radius:999px;padding:2px 12px;font-weight:900;font-size:1rem;margin-right:6px}
+.flame.off{filter:grayscale(1);opacity:.6}
+.odIn{display:flex;gap:8px;position:relative}
+.odIn input{flex:1;font:inherit;font-size:1.05rem;padding:12px 14px;border:2px solid var(--ink);border-radius:12px;min-width:0}
+.odIn button,.odBtn{font:inherit;font-weight:800;font-size:1.05rem;border:0;border-radius:12px;padding:12px 18px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 var(--gold2);cursor:pointer}
+.odIn button:disabled,.odIn input:disabled{opacity:.5;cursor:default}
+.odList{position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:2px solid var(--ink);border-radius:12px;max-height:280px;overflow:auto;z-index:5;display:none;padding:4px;box-shadow:0 10px 24px #0003}
+.odList button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;color:var(--ink)}
+.odList button:hover,.odList button.on{background:#fff3c4}
+.odList i{display:inline-block;width:16px;height:16px;border-radius:4px;border:1px solid #0003;flex:none}
+.odGrid{margin:14px 0;overflow-x:auto}
+.odGrid table{table-layout:fixed;min-width:560px;background:none;margin:0}
+.odGrid th{background:none;border:0;font-size:.76rem;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);padding:2px 3px;text-align:center}
+.odGrid th:first-child{text-align:left;width:22%}
+.odGrid td{border:0;padding:3px}
+.odGrid td div{border-radius:10px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;line-height:1.15;text-align:center;padding:4px;color:#fff;animation:odflip .35s ease both}
+.odGrid td:first-child div{background:#fff;color:var(--ink);border:2px solid var(--line);align-items:flex-start;text-align:left;font-size:.88rem;animation:none}
+.odGrid td div i{display:block;width:18px;height:18px;border-radius:5px;border:2px solid #fff9;margin-bottom:3px}
+.odGrid .g{background:#2f9e44}.odGrid .y{background:#d39e00}.odGrid .x{background:#6b7089}
+@media(max-width:560px){.odGrid table{min-width:0}.odGrid th:first-child{width:20%}.odGrid th{font-size:.58rem;letter-spacing:0;padding:2px 1px}.odGrid td{padding:2px}.odGrid td div{font-size:.64rem;min-height:46px;padding:3px 2px;border-radius:8px;word-break:break-word}.odGrid td:first-child div{font-size:.7rem}.odGrid td div i{width:13px;height:13px;border-width:1px}.odTop svg{width:76px;height:104px}}
+@keyframes odflip{from{transform:rotateX(90deg)}to{transform:none}}
+.odDone{background:var(--ink);color:#fff;border-radius:18px;padding:18px 20px;margin:14px 0;display:none}
+.odDone h2{margin:0 0 6px;color:var(--gold);font-size:1.4rem}
+.odDone pre{background:#0004;border-radius:10px;padding:10px 12px;font-size:1.05rem;white-space:pre-wrap;margin:10px 0;font-family:inherit}
+.odDone .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.odDone a.odBtn{text-decoration:none;display:inline-block}
+.odBtn.blue{background:#7bdff2;box-shadow:0 4px 0 #3fa9c0}
+.odStats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 6px}
+.odStats div{background:#fff1;border-radius:10px;padding:6px 12px;text-align:center;min-width:70px}
+.odStats b{display:block;font-size:1.3rem;color:var(--gold)}
+.odStats small{opacity:.8}
+.odKey{display:flex;gap:14px;flex-wrap:wrap;font-size:.9rem;color:var(--muted);margin:8px 0 0}
+.odKey span.k:before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.odKey .kg:before{background:#2f9e44}.odKey .ky:before{background:#d39e00}.odKey .kx:before{background:#6b7089}
+.odKey #odTries{margin-left:auto;font-weight:700;color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/img/icon-192.png" alt="" width="34" height="34">Hallway Dash</a>
+<nav class="nav" aria-label="Main">
+<a href="/how-to-play">How to Play</a>
+<a href="/guides">Guides</a>
+<a href="/tips">Tips</a>
+<a href="/daily" aria-current="page">Daily Puzzle</a>
+<a href="/updates">Updates</a>
+<a href="/faq">FAQ</a>
+<a href="/parents">Parents &amp; Teachers</a>
+<a class="cta" href="/play/">▶ Play free</a>
+</nav>
+</div></header>
+<section class="phead"><div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/guides">Guides</a></div><h1>👕 Outfit-dle</h1><p>Guess today's mystery Hallway Dash runner in 6 tries. Everyone gets the same runner, and a new one shows up every day.</p></div></section>
+<main class="content wrap">
+<div class="od" id="od">
+<div class="odTop"><svg id="odFig" viewBox="0 0 96 132" role="img" aria-label="Today's mystery runner"></svg><div class="st"><b id="odNo">Outfit-dle</b><p id="odSub">Loading today's runner…</p><p><span class="flame off" id="odFlame" title="Days in a row solved">🔥 0</span><span id="odLeft"></span></p></div></div>
+<div class="odIn"><input id="odGuess" placeholder="Type a runner's name…" autocomplete="off" aria-label="Guess a runner" aria-controls="odList"><button id="odGo">Guess</button><div class="odList" id="odList" role="listbox"></div></div>
+<div class="odKey"><span class="k kg">Match</span><span class="k ky">Close</span><span class="k kx">No</span><span id="odTries"></span></div>
+<div class="odGrid"><table><thead><tr><th>Runner</th><th>Shirt</th><th>Pants</th><th>Hair</th><th>Style</th><th>Unlock</th><th>Perk</th></tr></thead><tbody id="odRows"></tbody></table></div>
+<div class="odDone" id="odDone" aria-live="polite"><h2 id="odDoneT"></h2><p id="odDoneP" style="margin:0"></p><pre id="odShareTxt"></pre>
+<div class="row"><button class="odBtn" id="odShare">📤 Share result</button><a class="odBtn blue" id="odPlay" href="/play/">▶ Play the full game</a></div>
+<div class="odStats" id="odStats"></div><p style="margin:6px 0 0;opacity:.9;font-size:.95rem">Next runner in <b id="odNext"></b>. Want more today? Run the <a style="color:#7bdff2" href="/play/?hotd">Hallway of the Day</a>: one hallway, the same for everyone.</p></div>
+</div>
+
+<h2>How to play Outfit-dle</h2>
+<p>There are 28 runners in the Hallway Dash Locker Room that can be today's mystery runner. Type any runner's name and press <b>Guess</b>. Each clue tile turns:</p>
+<ul>
+<li><b style="color:#2f9e44">Green</b> when it matches today's runner exactly.</li>
+<li><b style="color:#a77d00">Yellow</b> when it's close: a neighboring color (orange is next to red and yellow), or a perk from the same family (two different coin perks, or two power-up perks).</li>
+<li><b style="color:#6b7089">Gray</b> when it's not a match.</li>
+</ul>
+<p>Every green color clue paints that part of the mystery runner in the picture, so you can watch the outfit come together. You have 6 guesses. Everyone in the world gets the same runner on the same day, and a new one appears at midnight UTC.</p>
+<h3>The clues</h3>
+<div class="tablewrap"><table>
+<tr><th>Clue</th><th>What it means</th></tr>
+<tr><td>Shirt, Pants, Hair</td><td>The color family of the runner's top, pants and hair. "Built-in" pants come with the outfit (skirts and suits), and "Hat" means the hair is hidden under a hat or helmet.</td></tr>
+<tr><td>Style</td><td>The outfit type: Casual, Beach, Formal, Suit, Punk or Worker.</td></tr>
+<tr><td>Unlock</td><td>How you get the runner: Free, Coins, Gold Stars, the School Year Pass, a Weekly runner, a seasonal Event, or the School of the Month prize. Free, Coins and Gold Stars count as close to each other, and so do Pass, Weekly, Event and School.</td></tr>
+<tr><td>Perk</td><td>The runner's bonus. Perks come in families: score, coins, movement (jumping, lane switching, agility), power-ups (Hall Pass, Juice Box magnet, Heel Wheels, Paper Plane), chases, and collecting (Gold Stars, letters, event tokens).</td></tr>
+</table></div>
+<h3>Streaks and sharing</h3>
+<p>Solve the puzzle on days in a row to grow your 🔥 streak. Miss a day and it starts again. When you're done, <b>Share result</b> copies a spoiler-free grid of colored squares, so friends can see how you did without learning the answer. Your streak and stats stay in this browser only: Outfit-dle doesn't need an account and doesn't send your guesses anywhere.</p>
+<div class="tip"><b>Tip:</b> open with a runner whose colors are very different from each other, like Track Star (yellow top, red pants). One guess then tells you about three color families. The <a href="/power-ups">power-ups and runners guide</a> lists every runner's perk.</div>
+<div class="playband"><p><b>Know your runners?</b> Unlock them all in Hallway Dash, free in your browser.</p><a class="btn" href="/play/">▶ Play Hallway Dash</a></div>
+</main>
+<script>/* Outfit-dle: one mystery runner a day, the same for everyone (picked from the UTC day number). Nothing leaves the browser: streak and stats live in localStorage. */
+(function () {
+  'use strict';
+  // [name, shirt, pants ('' = built into the outfit), hair ('' = under a hat), style, unlock, perk] from the game's Locker Room (secret runners left out)
+  var R = [["Hoodie Kid","#ef476f","#2f3e46","#3b2414","Casual","Free",""],["Sporty","#ffffff","#118ab2","#4a2e16","Casual","Free","jump"],["Skater","#2ec4b6","#264653","#141414","Casual","Coins","heelys"],["Summer School","#ffd166","#118ab2","#a55728","Beach","Coins","magnet"],["Punk Rocker","#1b1b1b","#2b2d42","","Punk","Gold Stars","pass"],["Rocker Girl","#ff006e","","#141414","Punk","Gold Stars","coins"],["Class President","#3a86ff","","#c0392b","Formal","Gold Stars","mult"],["Band Kid","#7b2cbf","#1b1f3b","#6b3e1e","Casual","Coins","weight"],["Track Star","#ffbe0b","#e63946","#141414","Casual","Coins","lanes"],["Science Fair Champ","#2a9d8f","#3d405b","#d4a373","Casual","Coins","stars"],["Bookworm","#6a994e","","#5a3a22","Formal","Coins","letters"],["Robotics Captain","#00b4d8","","#3a0ca3","Punk","Gold Stars","pass2"],["Space Club","#14213d","#fca311","#141414","Casual","Gold Stars","chase"],["Drama Club","#ff7b00","","#141414","Punk","Event","tokens"],["Snow Day","#dff4ff","#4d96ff","#f4f4f4","Casual","Event","cheat"],["Golden Hoodie","#ffcc33","#1b1f3b","#141414","Casual","Pass","mult"],["Team Mascot","#ffb703","#023047","#6b3e1e","Beach","Weekly","chase"],["Exchange Student","#2a9d8f","#264653","#141414","Casual","Weekly","coins"],["Valedictorian","#1d3557","","#5a3a22","Suit","Weekly","mult"],["Skate Pro","#3a86ff","#1b1b1b","","Punk","Weekly","heelys"],["Lunch Line Legend","#ff7b00","#3d405b","#d4a373","Casual","Weekly","magnet"],["Art Kid","#8338ec","","#ff006e","Punk","Weekly","letters"],["School Champion","#ffd60a","#1d3557","#141414","Casual","School","mult"],["Fire Marshal","#ff7b00","","","Worker","Event","chase"],["Speedster","#06d6a0","#118ab2","#141414","Casual","Event","lanes"],["Lunch Hero","#ffffff","#e63946","#3b2414","Casual","Event","magnet"],["Turkey Trot Champ","#e07a1f","#7c2d12","#3b2414","Casual","Event","coins15"],["Prom King","#ffd60a","","#3b2414","Suit","Event","coins15"]];
+  var DAY0 = 20787; // UTC day number of 30 Nov 2026 = puzzle #1
+  var KEY = 'hallwayDash.outfitdle.v1', MAX = 6;
+  var $ = function (id) { return document.getElementById(id); };
+  var day = Math.floor(Date.now() / 86400000), no = day - DAY0 + 1;
+
+  // the same runner order for everyone: a seeded shuffle per lap of the list, so nobody repeats until all have been used
+  function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function answerFor(n) { var lap = Math.floor((n - 1) / R.length), i = (n - 1) % R.length, ord = R.map(function (_, k) { return k; }), r = rng(4242 + lap * 7919);
+    for (var k = ord.length - 1; k > 0; k--) { var j = Math.floor(r() * (k + 1)), t = ord[k]; ord[k] = ord[j]; ord[j] = t; } return ord[i]; }
+  var ans = answerFor(Math.max(1, no)), A = R[ans];
+
+  // color families on a wheel: neighbors count as "close"
+  var WHEEL = ['Red', 'Orange', 'Yellow', 'Green', 'Teal', 'Blue', 'Purple', 'Pink'];
+  function fam(hex, what) {
+    if (!hex) return what === 'hair' ? 'Hat' : 'Built-in';
+    var r = parseInt(hex.substr(1, 2), 16) / 255, g = parseInt(hex.substr(3, 2), 16) / 255, b = parseInt(hex.substr(5, 2), 16) / 255;
+    var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn, s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1)), h = 0;
+    if (d) { h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; }
+    if (l > 0.86) return 'White';
+    if (l < 0.1) return 'Black';
+    if (h >= 10 && h < 45 && s > 0.25 && l < 0.42) return 'Brown';
+    if (l < 0.2 && s < 0.5) return 'Black';
+    if (s < 0.18) return l > 0.6 ? 'White' : 'Gray';
+    if (what === 'hair' && h >= 20 && h < 55 && l > 0.5) return 'Blonde';
+    if (h >= 20 && h < 40 && l < 0.6 && s < 0.5) return 'Brown';
+    if (h < 12 || h >= 345) return 'Red';
+    if (h < 38) return 'Orange';
+    if (h < 62) return 'Yellow';
+    if (h < 165) return 'Green';
+    if (h < 186) return 'Teal';
+    if (h < 255) return l < 0.3 ? 'Navy' : 'Blue';
+    if (h < 300) return 'Purple';
+    return 'Pink';
+  }
+  var NEAR = { Blonde: ['Yellow', 'Orange', 'Brown'], Brown: ['Orange', 'Black', 'Red', 'Blonde'], Black: ['Navy', 'Gray', 'Brown'], Navy: ['Blue', 'Black', 'Purple'], Gray: ['Black', 'White'], White: ['Gray'] };
+  function colorClose(a, b) {
+    if (a === b) return 'g';
+    var ia = WHEEL.indexOf(a), ib = WHEEL.indexOf(b);
+    if (ia >= 0 && ib >= 0) { var dd = Math.abs(ia - ib); return dd === 1 || dd === WHEEL.length - 1 ? 'y' : 'x'; }
+    if ((NEAR[a] || []).indexOf(b) >= 0 || (NEAR[b] || []).indexOf(a) >= 0) return 'y';
+    if ((a === 'Navy' && b === 'Blue') || (a === 'Blue' && b === 'Navy')) return 'y';
+    return 'x';
+  }
+  var UNLOCK = { 'Free': 'shop', 'Coins': 'shop', 'Gold Stars': 'shop', 'Pass': 'limited', 'Weekly': 'limited', 'Event': 'limited', 'School': 'limited' };
+  var UNLOCK_TXT = { 'Pass': 'Year Pass', 'School': 'School prize' };
+  var PERK = { '': ['None', 'none'], mult: ['+1 multiplier', 'score'], score: ['+10% score', 'score'], coins: ['+10% coins', 'coins'], coins15: ['+15% coins', 'coins'],
+    jump: ['Higher jump', 'move'], lanes: ['Fast lanes', 'move'], weight: ['+15 agility', 'move'],
+    pass: ['Start Hall Pass', 'power'], pass2: ['Longer Hall Pass', 'power'], magnet: ['Longer magnet', 'power'], heelys: ['Longer Heel Wheels', 'power'], cheat: ['Longer Paper Plane', 'power'],
+    chase: ['Short chases', 'chase'], stars: ['More Gold Stars', 'collect'], letters: ['More letters', 'collect'], tokens: ['Double tokens', 'collect'] };
+  function perk(p) { return PERK[p] || [p, p]; }
+
+  function clues(gi) { // one guess against today's runner: [[mark, label, swatch]] for the 6 clue tiles
+    var G = R[gi], out = [];
+    [[1, 'shirt'], [2, 'pants'], [3, 'hair']].forEach(function (c) { var fg = fam(G[c[0]], c[1]), fa = fam(A[c[0]], c[1]); out.push([colorClose(fg, fa), fg, G[c[0]]]); });
+    out.push([G[4] === A[4] ? 'g' : 'x', G[4]]);
+    out.push([G[5] === A[5] ? 'g' : UNLOCK[G[5]] === UNLOCK[A[5]] ? 'y' : 'x', UNLOCK_TXT[G[5]] || G[5]]);
+    var pg = perk(G[6]), pa = perk(A[6]); out.push([G[6] === A[6] ? 'g' : pg[1] === pa[1] ? 'y' : 'x', pg[0]]);
+    return out;
+  }
+
+  // saved state (this browser only)
+  var S; try { S = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  if (!S || typeof S !== 'object') S = {};
+  S.dist = S.dist || [0, 0, 0, 0, 0, 0, 0]; S.played = S.played || 0; S.won = S.won || 0; S.streak = S.streak || 0; S.maxStreak = S.maxStreak || 0;
+  if (S.lastWin != null && day - S.lastWin > 1) S.streak = 0; // missed a day: the flame goes out
+  if (!S.today || S.today.day !== day) S.today = { day: day, g: [], done: 0 };
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  save();
+
+  // the mystery runner picture: gray until a green clue (or the end) paints each part
+  function fig() {
+    var T = S.today, show = { s: !!T.done, p: !!T.done, h: !!T.done };
+    T.g.forEach(function (gi) { var c = clues(gi); if (c[0][0] === 'g') show.s = 1; if (c[1][0] === 'g') show.p = 1; if (c[2][0] === 'g') show.h = 1; });
+    var q = '#c9cbd8', sh = show.s ? A[1] : q, pa = show.p ? (A[2] || A[1]) : q, ha = show.h ? (A[3] || '#e63946') : q, sk = T.done ? '#d9a066' : '#dfe0ea';
+    var hat = !A[3] && show.h;
+    $('odFig').innerHTML =
+      '<ellipse cx="48" cy="126" rx="26" ry="5" fill="#0001"/>' +
+      '<rect x="31" y="78" width="14" height="40" rx="6" fill="' + pa + '" stroke="#1b1f3b" stroke-width="2.5"/><rect x="51" y="78" width="14" height="40" rx="6" fill="' + pa + '" stroke="#1b1f3b" stroke-width="2.5"/>' +
+      '<rect x="27" y="115" width="20" height="9" rx="4" fill="#fff" stroke="#1b1f3b" stroke-width="2.5"/><rect x="49" y="115" width="20" height="9" rx="4" fill="#fff" stroke="#1b1f3b" stroke-width="2.5"/>' +
+      '<rect x="16" y="46" width="12" height="32" rx="6" fill="' + sh + '" stroke="#1b1f3b" stroke-width="2.5"/><rect x="68" y="46" width="12" height="32" rx="6" fill="' + sh + '" stroke="#1b1f3b" stroke-width="2.5"/>' +
+      '<rect x="26" y="42" width="44" height="42" rx="12" fill="' + sh + '" stroke="#1b1f3b" stroke-width="2.5"/>' +
+      '<circle cx="48" cy="26" r="16" fill="' + sk + '" stroke="#1b1f3b" stroke-width="2.5"/>' +
+      (hat ? '<path d="M30 22 Q48 2 66 22 Z" fill="' + ha + '" stroke="#1b1f3b" stroke-width="2.5"/><rect x="28" y="19" width="44" height="6" rx="3" fill="' + ha + '" stroke="#1b1f3b" stroke-width="2.5"/>'
+           : '<path d="M32 26 Q30 8 48 9 Q66 8 64 26 Q58 16 48 17 Q38 16 32 26 Z" fill="' + ha + '" stroke="#1b1f3b" stroke-width="2.5"/>') +
+      (T.done ? '<circle cx="42" cy="28" r="2" fill="#1b1f3b"/><circle cx="54" cy="28" r="2" fill="#1b1f3b"/><path d="M42 34 Q48 38 54 34" stroke="#1b1f3b" stroke-width="2" fill="none"/>'
+              : '<text x="48" y="32" font-size="15" font-weight="900" text-anchor="middle" fill="#1b1f3b">?</text>');
+  }
+
+  function rowHtml(gi, anim) {
+    var c = clues(gi), h = '<tr><td><div>' + esc(R[gi][0]) + '</div></td>';
+    c.forEach(function (t, k) { h += '<td><div class="' + t[0] + '" style="animation-delay:' + (anim ? k * 0.12 : 0) + 's">' + (t[2] !== undefined ? '<i style="background:' + (t[2] || 'transparent') + '"></i>' : '') + esc(t[1]) + '</div></td>'; });
+    return h + '</tr>';
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  var SQ = { g: '🟩', y: '🟨', x: '⬛' };
+  function shareText() {
+    var T = S.today, won = T.done === 1;
+    var lines = ['Hallway Dash Outfit-dle #' + no + ' ' + (won ? T.g.length : 'X') + '/' + MAX + (S.streak > 1 && won ? ' 🔥' + S.streak : '')];
+    T.g.forEach(function (gi) { lines.push(clues(gi).map(function (t) { return SQ[t[0]]; }).join('')); });
+    lines.push('hallwaydash.org/daily');
+    return lines.join('\n');
+  }
+  function left() { var ms = (day + 1) * 86400000 - Date.now(), h = Math.floor(ms / 3600000), m = Math.floor(ms % 3600000 / 60000); return h + 'h ' + m + 'm'; }
+
+  function render(anim) {
+    var T = S.today;
+    $('odNo').textContent = 'Outfit-dle #' + no;
+    $('odSub').textContent = T.done ? (T.done === 1 ? 'Solved! Come back tomorrow for a new runner.' : 'Today\'s runner was ' + A[0] + '.') : 'Which runner is this? ' + (MAX - T.g.length) + ' guess' + (MAX - T.g.length === 1 ? '' : 'es') + ' left.';
+    var f = $('odFlame'); f.textContent = '🔥 ' + S.streak; f.classList.toggle('off', !S.streak);
+    $('odLeft').textContent = S.streak ? (S.streak === 1 ? 'day in a row' : 'days in a row') : 'Solve today to light your streak';
+    $('odTries').textContent = T.g.length + ' / ' + MAX;
+    var h = ''; T.g.forEach(function (gi, i) { h += rowHtml(gi, anim && i === T.g.length - 1); }); $('odRows').innerHTML = h;
+    $('odGuess').disabled = $('odGo').disabled = !!T.done;
+    fig();
+    var D = $('odDone');
+    if (T.done) {
+      D.style.display = 'block';
+      $('odDoneT').textContent = T.done === 1 ? ['Wow, first try! 🤯', 'Brilliant! 🎉', 'Great job! 🎉', 'Nice! 👕', 'Got it! 👕', 'Phew, just in time! 😅'][T.g.length - 1] : 'Out of guesses 😬';
+      $('odDoneP').textContent = (T.done === 1 ? 'Today\'s runner was ' : 'It was ') + A[0] + ' (' + A[4] + ' style, ' + perk(A[6])[0].toLowerCase() + ').';
+      $('odShareTxt').textContent = shareText();
+      $('odPlay').textContent = '▶ Play as ' + A[0] + ' in Hallway Dash';
+      $('odStats').innerHTML = '<div><b>' + S.played + '</b><small>Played</small></div><div><b>' + (S.played ? Math.round(S.won / S.played * 100) : 0) + '%</b><small>Solved</small></div><div><b>🔥 ' + S.streak + '</b><small>Streak</small></div><div><b>' + S.maxStreak + '</b><small>Best streak</small></div>';
+      $('odNext').textContent = left();
+    } else D.style.display = 'none';
+  }
+
+  function guess(gi) {
+    var T = S.today; if (T.done || gi < 0 || T.g.indexOf(gi) >= 0) return;
+    T.g.push(gi);
+    if (gi === ans) { T.done = 1; S.played++; S.won++; S.dist[T.g.length - 1]++; S.streak = (S.lastWin === day - 1 ? S.streak : 0) + 1; S.lastWin = day; S.maxStreak = Math.max(S.maxStreak, S.streak); }
+    else if (T.g.length >= MAX) { T.done = 2; S.played++; S.dist[6]++; S.streak = 0; }
+    save(); $('odGuess').value = ''; list(false); render(true);
+    if (T.done) setTimeout(function () { $('odDone').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 900);
+  }
+
+  // type-ahead list of runners not guessed yet
+  var sel = -1, opts = [];
+  function list(open) {
+    var L = $('odList'), q = $('odGuess').value.trim().toLowerCase();
+    opts = R.map(function (r, i) { return i; }).filter(function (i) { return S.today.g.indexOf(i) < 0 && (!q || R[i][0].toLowerCase().indexOf(q) >= 0); })
+      .sort(function (a, b) { var pa = R[a][0].toLowerCase().indexOf(q), pb = R[b][0].toLowerCase().indexOf(q); return pa - pb || (R[a][0] < R[b][0] ? -1 : 1); });
+    if (!open || !opts.length || S.today.done) { L.style.display = 'none'; return; }
+    if (sel >= opts.length) sel = opts.length - 1;
+    L.innerHTML = opts.map(function (i, k) { return '<button type="button" role="option" data-i="' + i + '" class="' + (k === sel ? 'on' : '') + '"><i style="background:' + R[i][1] + '"></i>' + esc(R[i][0]) + '</button>'; }).join('');
+    L.style.display = 'block';
+  }
+  function pick() { var q = $('odGuess').value.trim().toLowerCase(); if (sel >= 0 && opts[sel] != null) return opts[sel];
+    for (var i = 0; i < R.length; i++) if (R[i][0].toLowerCase() === q) return i; return opts.length === 1 ? opts[0] : -1; }
+  $('odGuess').addEventListener('input', function () { sel = 0; list(true); });
+  $('odGuess').addEventListener('focus', function () { list(true); });
+  $('odGuess').addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown') { sel = Math.min(opts.length - 1, sel + 1); list(true); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { sel = Math.max(0, sel - 1); list(true); e.preventDefault(); }
+    else if (e.key === 'Enter') { e.preventDefault(); var i = pick(); if (i >= 0) guess(i); }
+    else if (e.key === 'Escape') list(false);
+  });
+  $('odList').addEventListener('mousedown', function (e) { var b = e.target.closest('button'); if (b) { e.preventDefault(); guess(+b.dataset.i); } });
+  document.addEventListener('click', function (e) { if (!e.target.closest('.odIn')) list(false); });
+  $('odGo').addEventListener('click', function () { var i = pick(); if (i >= 0) guess(i); else { $('odGuess').focus(); list(true); } });
+  $('odShare').addEventListener('click', function () {
+    var t = shareText(), b = $('odShare'), done = function (ok) { b.textContent = ok ? '✅ Copied! Paste it in your group chat' : '📋 Select the text above to copy it'; setTimeout(function () { b.textContent = '📤 Share result'; }, 2600); };
+    var touch = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    if (navigator.share && touch) { navigator.share({ text: t }).catch(function () {}); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { done(true); }, function () { done(false); }); else done(false);
+  });
+  render(false);
+  setInterval(function () { if (Math.floor(Date.now() / 86400000) !== day) location.reload(); else if (S.today.done) $('odNext').textContent = left(); }, 30000);
+})();
+</script>
+<footer class="foot"><div class="wrap">
+<div><h4>Hallway Dash</h4><p style="margin:0">A free 3D endless runner set in school hallways. Dodge crowds, teachers and bosses on the way to class, in any modern browser on phone, tablet or computer.</p><a class="btn" style="margin-top:14px;display:inline-block;color:#1b1f3b" href="/play/">▶ Play now</a></div>
+<div><h4>Learn</h4><a href="/how-to-play">How to play</a><a href="/obstacles">Obstacle guide</a><a href="/power-ups">Power-ups &amp; runners</a><a href="/campaign">Campaign &amp; bosses</a><a href="/game-modes">Game modes</a><a href="/tips">Tips &amp; strategy</a><a href="/daily">Outfit-dle daily puzzle</a><a href="/settings">Settings &amp; performance</a></div>
+<div><h4>News &amp; help</h4><a href="/updates">Updates</a><a href="/faq">FAQ</a><a href="/parents">Parents &amp; teachers</a><a href="/contact">Contact</a></div>
+<div><h4>Info</h4><a href="/about">About</a><a href="/how-its-made">How it&#x27;s made</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/sitemap.xml">Sitemap</a></div>
+</div><div class="wrap"><small>© 2026 Hallway Dash. Made by an independent student developer. 3D characters, animations and most music are CC0 / public domain; the theme song is original.</small></div></footer>
+</body>
+</html>
