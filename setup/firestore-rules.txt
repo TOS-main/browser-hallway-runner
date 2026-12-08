@@ -1,6 +1,7 @@
 rules_version = '2';
 // Hallway Dash database rules. Paste this whole file into Firebase console > Firestore Database > Rules > Publish.
 // Steps (and what each collection is for) are in FIREBASE_SETUP.md.
+// Round 43: adds chal/ and chalP/ (live Challenge a Friend: two players, one room, positions only, no chat).
 // Round 37 (pre-launch security pass): score sanity checks. Every run starts with a server-stamped run ticket (runTix/),
 //   and any new best on players/, runs/, scores/, hotd/ (Hallway of the Day = "Daily Bell"), ghosts/ (duel + daily ghosts),
 //   racers/ (live races), worldgoal/ and weekD (Takeover War) must fit in the real time since that ticket: at most the
@@ -444,6 +445,55 @@ service cloud.firestore {
         && request.resource.data.d is int && request.resource.data.d >= 0 && request.resource.data.d < 200000
         && request.resource.data.sc is int && request.resource.data.sc >= 0 && request.resource.data.sc < 50000000
         && request.resource.data.dead is bool;
+      allow delete: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    // ===== round 43: LIVE CHALLENGE. chal/{CODE} = one challenge between a host and one guest; chalP/{CODE}_{uid} = where
+    // each of the two runners is (no free text anywhere: names must be your own claimed username or 'Runner') =====
+    function chalKeys() { return ['host', 'hn', 'guest', 'gn', 'seed', 'mode', 'goal', 'st', 'startAt', 'ts']; }
+    function chalOk(d) {
+      return d.keys().hasOnly(chalKeys()) && d.host is string && d.guest is string
+        && d.seed is int && d.seed > 0 && d.seed < 1000000 && d.startAt is int && d.ts is int
+        && d.st in ['open', 'go', 'done']
+        && ((d.mode == 'time' && d.goal in [60, 90, 120, 180]) || (d.mode == 'score' && d.goal in [10000, 25000, 50000, 100000]))
+        && okName(d.hn) && (d.gn == '' || okName(d.gn)) && (d.guest == '') == (d.gn == '');
+    }
+    match /chal/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && notBanned() && code.matches('[A-HJ-NP-Z2-9]{5}') && chalOk(request.resource.data)
+        && request.resource.data.host == request.auth.uid && request.resource.data.guest == ''
+        && request.resource.data.st == 'open' && request.resource.data.startAt == 0
+        && (request.resource.data.hn == 'Runner' || nameIs(request.resource.data.hn));
+      // the host runs the room: rules, start, rematch (only with a guest in it). The guest can only join an open room
+      // that has nobody in it yet, or leave.
+      allow update: if signedIn() && chalOk(request.resource.data) && request.resource.data.host == resource.data.host
+        && request.resource.data.hn == resource.data.hn && (
+          (request.auth.uid == resource.data.host && request.resource.data.guest == resource.data.guest && request.resource.data.gn == resource.data.gn
+            && (request.resource.data.st == 'open' || request.resource.data.guest != ''))
+          || (request.auth.uid != resource.data.host && notBanned() && resource.data.guest == '' && resource.data.st == 'open'
+            && request.resource.data.guest == request.auth.uid && (request.resource.data.gn == 'Runner' || nameIs(request.resource.data.gn))
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guest', 'gn', 'ts']))
+          || (request.auth.uid == resource.data.guest && request.resource.data.guest == '' && request.resource.data.st == 'open'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['guest', 'gn', 'ts', 'st'])));
+      allow delete: if isOwner() || (signedIn() && resource.data.host == request.auth.uid);
+    }
+    match /chalP/{id} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && notBanned()
+        && request.resource.data.keys().hasOnly(['code', 'uid', 'name', 'i0', 'g', 't', 'd', 'sc', 'fin', 'end', 'ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.code is string && request.resource.data.code.matches('[A-HJ-NP-Z2-9]{5}')
+        && id == request.resource.data.code + '_' + request.auth.uid
+        && (get(/databases/$(db)/documents/chal/$(request.resource.data.code)).data.host == request.auth.uid
+          || get(/databases/$(db)/documents/chal/$(request.resource.data.code)).data.guest == request.auth.uid)
+        && okName(request.resource.data.name) && (request.resource.data.name == 'Runner' || nameIs(request.resource.data.name))
+        // g = runner positions only: base-36 numbers, dots and commas, at most ~40 samples
+        && request.resource.data.g is string && request.resource.data.g.size() <= 1200 && request.resource.data.g.matches('[0-9a-z.,]*')
+        && request.resource.data.i0 is int && request.resource.data.i0 >= 0 && request.resource.data.i0 < 20000
+        && request.resource.data.t is int && request.resource.data.t >= 0 && request.resource.data.t < 4000000
+        && request.resource.data.d is int && request.resource.data.d >= 0 && request.resource.data.d < 200000
+        && request.resource.data.sc is int && request.resource.data.sc >= 0 && request.resource.data.sc < 50000000
+        && request.resource.data.fin is int && request.resource.data.fin >= 0 && request.resource.data.end is bool && request.resource.data.ts is int;
       allow delete: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
     }
 
