@@ -823,6 +823,7 @@ body.homeWide .mSide .worldCard .cTxt{text-align:left}
 /* ---- round 26: roomier layout. Fewer, smaller things over the hallway so the game has space to breathe ---- */
 #hudStack #toast{font-size:clamp(17px,4.8vw,30px)}
 #hudStack #toast small{font-size:.55em}
+#hudStack #toast.onCard.show{position:fixed;top:auto;bottom:max(16px,env(safe-area-inset-bottom));left:0;right:0;background:rgba(20,24,48,.92);border-radius:16px;padding:8px 14px;margin:0 auto;width:max-content;max-width:min(92vw,560px);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #sOver .oHot.cold{display:none!important}
 #sOver .panel{row-gap:0}
 #sOver .bigAgain{margin:14px 0 12px}
@@ -5258,6 +5259,9 @@ function startAppTour(force) {
     Object.assign(hole.style, { left: r.left - 6 + 'px', top: r.top - 6 + 'px', width: r.width + 12 + 'px', height: r.height + 12 + 'px' }); card.querySelector('b').textContent = st[1]; card.querySelector('p').textContent = st[2];
     card.style.top = (r.top > innerHeight * 0.55 ? Math.max(10, r.top - 170) : Math.min(innerHeight - 170, r.bottom + 14)) + 'px'; $('tourNext').textContent = i === TOUR_STEPS.length - 1 ? 'Done' : 'Next'; };
   ov.querySelector('#tourNext').onclick = e => { e.stopPropagation(); i++; show(); }; ov.querySelector('#tourSkip').onclick = e => { e.stopPropagation(); ov.remove(); }; ov.onclick = e => e.stopPropagation(); show();
+  // playtest fix: a key press (Space / arrows) could start a run under the tour, and the tour then stayed on top of the
+  // run and the game-over card. Leaving the home screen for any reason now closes it.
+  const iv = setInterval(() => { if (!ov.isConnected) { clearInterval(iv); return; } if (G.scene !== 'menu' || curScreen !== 'sMenu') { clearInterval(iv); ov.remove(); } }, 250);
 }
 /* ---------- BUTTON LAYOUT: drag Push / Heel Wheels / Finisher where you want them ---------- */
 const BTN_IDS = ['pushBtn', 'heelyBtn', 'finBtn'];
@@ -6459,7 +6463,7 @@ function tutCard(key, then) {
   $('tutCardSkip').style.display = key === 'done' ? 'none' : '';
 }
 function tutPrompt(step) {
-  $('tutTitle').textContent = step.title; $('tutSub').textContent = step.sub;
+  $('tutTitle').textContent = kbTxt(step.title); $('tutSub').textContent = step.sub;
   $('tutHand').className = 'tutHand' + (step.hint ? ' h-' + step.hint : ''); $('tutPrompt').classList.add('show');
 }
 function tutNext() {
@@ -6505,7 +6509,13 @@ function tutUpdate() {
    No separate tutorial and no menu before your first run. The first time a jump, a slide or a lane change is needed in
    your lane, the game slows right down and shows which way to swipe; it speeds back up the moment you do it. */
 const FR_HINTS = { low: ['Swipe UP to JUMP', 'over low stuff on the floor', 'up'], high: ['Swipe DOWN to SLIDE', 'under things hanging down', 'down'], block: ['Swipe LEFT or RIGHT', 'to get around people', 'side'] };
-function frPrompt(t, sub, hand) { $('tutTitle').textContent = t; $('tutSub').textContent = sub; $('tutHand').className = 'tutHand h-' + hand; $('tutPrompt').classList.add('show'); }
+// playtest fix: on a computer (no touch, or the player is using the keyboard) the hints name the keys instead of swipes
+let KBD48 = !(('ontouchstart' in window) || navigator.maxTouchPoints > 0);
+addEventListener('keydown', e => { if (/^Arrow|^Key[WASD]$|^Space$/.test(e.code)) KBD48 = true; }, true);
+addEventListener('touchstart', () => { KBD48 = false; }, { capture: true, passive: true });
+function kbTxt(t) { if (!KBD48 || typeof t !== 'string') return t;
+  return t.replace(/Swipe LEFT (and|or) RIGHT/, 'Press ← or →').replace('Swipe UP', 'Press ↑').replace('Swipe DOWN', 'Press ↓').replace(/Swipe ↓/, 'Press ↓').replace('tap PUSH', 'press Q'); }
+function frPrompt(t, sub, hand) { t = kbTxt(t); $('tutTitle').textContent = t; $('tutSub').textContent = sub; $('tutHand').className = 'tutHand h-' + hand; $('tutPrompt').classList.add('show'); }
 function firstRunHints() {
   const F = G.fr || (G.fr = { done: {}, cur: null, introT: 2.6 });
   if (G.intro > 0 || G.dying) { G.tutSlow = 1; return; }
@@ -7351,7 +7361,7 @@ const TIP_EXTRA = { shortcut: ['SHORTCUT!', 'Run through the classroom door: coi
 function firstTip(o) {
   save.seen = save.seen || {}; const k = o.kind; if (save.seen[k]) return; let tip = TIP_EXTRA[k];
   if (!tip && o.K.cat === 'obs' && o.K.label) tip = [o.K.label.replace(/^(a|an|the|two) /, '').toUpperCase(), o.K.type === 'low' ? 'Swipe UP to jump it' : o.K.type === 'high' ? 'Swipe DOWN to slide under it' : o.acts && o.acts.length ? ($('pushBtn').classList.contains('show') ? 'Switch lanes, or tap PUSH' : 'Switch lanes to get around them') : 'Switch lanes to get around it'];
-  if (!tip) return; save.seen[k] = 1; persist(); toast('NEW: ' + tip[0], tip[1], 2000);
+  if (!tip) return; save.seen[k] = 1; persist(); toast('NEW: ' + tip[0], kbTxt(tip[1]), 2000);
 }
 function inShortcut() { const sc = G.shortcut; return sc && G.objs.includes(sc) && sc.z < PZ + 0.3 && sc.z + sc.len > PZ - 0.3 ? sc : null; }
 function act(a) {
@@ -7864,6 +7874,7 @@ function toast(title, sub, ms) {
   if (save.msgsOff && G.scene === 'play' && !/REVIVE|BACK IN|PAUSED|GO!|FINISH|LATE|HUNTING/i.test(title)) return; // in-run messages muted (🔔 button)
   layoutStack(true); const el = $('toast'); el.innerHTML = ''; el.appendChild(document.createTextNode(title));
   if (sub) { const s = document.createElement('small'); s.textContent = sub; el.appendChild(s); }
+  el.classList.toggle('onCard', G.scene !== 'play' && !!curScreen); // playtest fix: over a menu card (e.g. the game-over score) it gets a dark backing so it doesn't mash into the card's text
   el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms || 1500);
 }
 
@@ -8853,7 +8864,7 @@ const needMore37 = (() => { try { const k = charDef().key; return !!(k && !/^K_/
   if (IS_WEB && !save.bmTipOff) setTimeout(() => { // the "bookmark us" tip (browser only), easy to close for good
     const mob = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent), mac = /Mac/i.test(navigator.platform || navigator.userAgent);
     $('bmTxt').textContent = mob ? (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'Tip: tap Share → Add to Home Screen to keep Hallway Dash one tap away' : 'Tip: tap ⋮ → Add to Home screen (or ☆ bookmark) to keep Hallway Dash one tap away') : 'Tip: press ' + (mac ? '⌘+D' : 'Ctrl+D') + ' to bookmark Hallway Dash (tick "Bookmarks bar" to keep it one click away)';
-    const syncBm = () => $('bmTip').classList.toggle('show', !save.bmTipOff && save.best > 0 && G.scene === 'menu' && curScreen === 'sMenu'); syncBm(); const iv = setInterval(() => { if (save.bmTipOff) { clearInterval(iv); $('bmTip').classList.remove('show'); } else syncBm(); }, 600);
+    const syncBm = () => $('bmTip').classList.toggle('show', !save.bmTipOff && save.best > 0 && G.scene === 'menu' && curScreen === 'sMenu' && !NOTICE.on && !document.querySelector('.modal.show')); // playtest fix: never on top of a notice (both sit at the top centre) or a popup syncBm(); const iv = setInterval(() => { if (save.bmTipOff) { clearInterval(iv); $('bmTip').classList.remove('show'); } else syncBm(); }, 600);
     $('bmX').onclick = e => { e.stopPropagation(); save.bmTipOff = 1; persist(); $('bmTip').classList.remove('show'); };
     addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && (e.key === 'd' || e.key === 'D')) { save.bmTipOff = 1; persist(); } });
   }, 4000);
