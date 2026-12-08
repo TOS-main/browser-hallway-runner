@@ -801,6 +801,8 @@ body.homeWide .mSide .worldCard .cTxt{text-align:left}
 .hotdMedals{display:flex;gap:8px;justify-content:center;margin:8px 0}
 .hotdMedals div{flex:1;max-width:120px;background:#fff;border:3px solid var(--ink);border-radius:14px;padding:6px 4px;text-align:center;color:#1d2340;opacity:.55}
 .hotdMedals div.got{opacity:1;box-shadow:0 4px 0 var(--ink)}
+.hotdStreak43{display:inline-block;margin:4px auto 2px;background:#fff1e6;border:3px solid #ff9f1c;color:#b4470e;border-radius:999px;padding:3px 14px;font-weight:900;font-size:15px}
+.hotdStreak43.off{border-color:#c9cbd8;color:#6b7089;background:#f4f5fa;font-weight:700;font-size:13px}
 .hotdMedals i{display:block;font-style:normal;font-size:26px}.hotdMedals b{display:block;font-size:15px}.hotdMedals small{display:block;font-size:11px}
 .hotdTabs{display:flex;gap:6px;justify-content:center;margin:8px 0 4px}
 .hotdTabs button{border:2px solid var(--ink);border-radius:999px;background:#fff;color:#1d2340;padding:4px 12px;font-weight:800;cursor:pointer}
@@ -1400,11 +1402,13 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
   <div class="panel">
     <div class="topbar"><h2>Hallway of the Day</h2></div>
     <div class="sub" id="hotdSub"></div>
+    <div class="hotdStreak43 off" id="hotdStreak43"></div>
     <div class="hotdMedals" id="hotdMedals"></div>
     <button class="btn gold" id="bHotdPlay">▶ Run today's hallway</button>
     <div class="hotdTabs" id="hotdTabs"><button class="on" data-h="world">🌍 World</button><button data-h="school">🏫 My school</button><button data-h="region" style="display:none">📍 My state</button><button data-h="country" style="display:none">🏳️ My country</button></div><div class="sub geoNote" id="hotdGeo" style="display:none"></div>
     <ol class="board league" id="hotdList"></ol>
     <button class="btn blue small" id="bHotdShare">📤 Share my result</button>
+    <button class="btn purple small" id="hotdOdl43">👕 Today's Outfit-dle puzzle</button>
     <button class="btn gray" data-back>Back</button>
   </div>
 </div>
@@ -9826,6 +9830,40 @@ $('bHotdPlay').onclick = () => startHotd();
 $('bHotdShare').onclick = () => { sfx('click'); shareText(hotdShareText(), 'Paste it in your group chat'); };
 document.querySelectorAll('#hotdTabs button').forEach(b => b.onclick = () => { sfx('click'); HOTD.tab = b.dataset.h; buildHotd(); });
 $('mHotd').onclick = e => { e.stopPropagation(); openHotd(); };
+
+/* ---- ROUND 43: Daily Hallway share card. A daily 🔥 streak for running the Hallway of the Day, a spoiler-free emoji result
+   (like a word-puzzle grid: how far along the medal track you got, never the layout), a "Top X% today" brag from the board,
+   and one tap to share it from the game-over screen. Streaks are local; ranks use the board the game already loads. ---- */
+function hotdStreak43() { const s = save.hstk43 || { n: 0, last: -9, best: 0 }; return s.last >= gDay() - 1 ? s.n : 0; } // still alive if you ran today or yesterday
+function hotdStreakTick43() { const s = save.hstk43 || (save.hstk43 = { n: 0, last: -9, best: 0 }), d = gDay(); if (s.last === d) return s.n;
+  s.n = s.last === d - 1 ? s.n + 1 : 1; s.last = d; s.best = Math.max(s.best || 0, s.n); persist(); return s.n; }
+function hotdBar43(m) { const g = hotdTargets()[2]; let t = ''; for (let i = 0; i < 10; i++) { const a = g * i / 10, b = g * (i + 1) / 10; t += m >= b ? '🟩' : m > a ? '🟨' : '⬛'; } return t; }
+function hotdRank43(m) { // where a distance sits on today's board: { n: runners, k: place, pct, sk: place at my school, sn }
+  const rows = HOTD.rows || HOTD.prev43; if (!rows || !Online.ready() || !(m > 0)) return null;
+  const myId = save.fbAuth && save.fbAuth.uid, o = rows.filter(r => r.uid !== myId), k = 1 + o.filter(r => (r.m || 0) > m).length, n = o.length + 1, sch = mySchool();
+  const so = sch ? o.filter(r => r.school === sch) : [], sk = sch ? 1 + so.filter(r => (r.m || 0) > m).length : 0;
+  return { n, k, pct: Math.max(1, Math.ceil(k / n * 100)), sk, sn: so.length + 1 };
+}
+function hotdBrag43(m) { // only good news goes in a brag: top half of the world board, top half (or top 3) of my school
+  const r = hotdRank43(m); if (!r) return ''; const w = r.n >= 5 ? (r.k === 1 ? '#1 in the world today' : r.pct <= 50 ? 'Top ' + r.pct + '% of ' + r.n.toLocaleString() + ' today' : '') : '',
+    sc = r.sk && r.sn >= 2 && r.sk <= Math.max(3, Math.ceil(r.sn / 2)) ? '#' + r.sk + ' at my school' : '';
+  return [w, sc].filter(Boolean).join(' · '); }
+hotdShareText = function () { const h = hotdSave(), md = hotdMedal(h.best), st = hotdStreak43(), br = hotdBrag43(h.best);
+  return 'Hallway Dash Daily #' + hotdNo() + ' ' + (md ? MEDALS[md - 1].i : '🏃') + (st >= 2 ? ' 🔥' + st : '') + '\n' + hotdBar43(h.best) + ' ' + h.best.toLocaleString() + ' m' + (h.tries === 1 && h.best ? ' (first try!)' : '') + (br ? '\n🏆 ' + br : '') + '\n' + playUrl('hotd'); };
+{ const hl0 = hotdLoad; hotdLoad = async function () { const r = await hl0.apply(this, arguments); if (HOTD.rows) HOTD.prev43 = HOTD.rows; return r; }; }
+{ const ar0 = r24AfterRun; r24AfterRun = function () { let st = 0; if (G.hotd) try { st = hotdStreakTick43(); } catch (e) {}
+  const r = ar0.apply(this, arguments);
+  try { const b = $('bShare'); b.textContent = G.hotd ? '📤 Share Daily #' + hotdNo() : '📤 Share / challenge'; b.classList.toggle('gold', !!G.hotd); b.classList.toggle('blue', !G.hotd);
+    if (G.hotd) { const el = $('oHot'), m = Math.floor(G.dist || 0), br = hotdBrag43(m), add = t => { const l = document.createElement('div'); l.textContent = t; el.appendChild(l); };
+      add(hotdBar43(m) + (st >= 2 ? '  🔥 ' + st + '-day streak' : '  🔥 Daily streak started')); if (br) add('🏆 ' + br);
+      const sb = document.createElement('button'); sb.className = 'btn gold small'; sb.style.margin = '6px auto 0'; sb.textContent = '📤 Share my result'; sb.onclick = e => { e.stopPropagation(); $('bShare').onclick(); }; el.appendChild(sb); el.style.display = 'block'; } } catch (e) {}
+  return r; }; }
+$('bShare').onclick = () => { sfx('click'); if (G.hotd) { Analytics.log('share', { method: 'hotd_text' }); shareText(hotdShareText(), 'Paste it in your group chat'); } else shareCard(); };
+{ const r24m0 = r24Menu; r24Menu = function () { const r = r24m0.apply(this, arguments); try { const st = hotdStreak43(), t = $('mHotdTxt'); if (st && t && !/^🔥/.test(t.textContent)) t.textContent = '🔥' + st + ' · ' + t.textContent; } catch (e) {} return r; }; }
+{ const bh0 = buildHotd; buildHotd = function () { const r = bh0.apply(this, arguments); try { const st = hotdStreak43(), s = save.hstk43, h = hotdSave(), el = $('hotdStreak43');
+    if (el) { el.textContent = st ? '🔥 ' + st + '-day streak' + (h.best ? '' : ' · run today to keep it') + (s && s.best > st ? ' · best ' + s.best : '') : '🔥 Run today\'s hallway every day to grow a streak'; el.classList.toggle('off', !st); }
+    const b = $('hotdOdl43'); if (b) b.style.display = navigator.onLine === false ? 'none' : ''; } catch (e) {} return r; }; }
+$('hotdOdl43').onclick = () => { sfx('click'); window.open(siteUrl() + 'daily', '_blank'); };
 
 /* ---- share links: open straight into a duel, and a spoiler-free result line ---- */
 function duelLink(code) { return playUrl('c=' + encodeURIComponent(code) + refParam36()); } // round 34: links go to /play/ (the site's root is the home page now)
