@@ -2976,6 +2976,32 @@ function faceFit(key, model, sc = 1) {
   const okz = z => z > nose.z - 0.07 ? z : nose.z - 0.03;
   return (FACE[key] = { ey, my, ezL: okz(surfZ(ey, -0.04)), ezR: okz(surfZ(ey, 0.04)), mz: okz(surfZ(my, 0)), nose });
 }
+// round 49: a face was ~19 little meshes (eyes, pupils, glints, lashes, brows, nose, blush), one draw call each, on every
+// classmate in view (~11 at once = ~200 draws a frame). The parts that never move on their own (everything except the
+// blinking lids and the mouth) are merged per lighting type into one mesh on the head bone: same shapes, same colours,
+// ~7 draws per face. Merged shapes are cached by layout, so 100 classmates with the same face share one geometry.
+const FACE_GEO49 = new Map(), FACE_MAT49 = {};
+function faceMat49(k) {
+  return FACE_MAT49[k] || (FACE_MAT49[k] = k === 'b' ? VCMAT_B : k === 'l' ? new THREE.MeshLambertMaterial({ vertexColors: true })
+    : k === 't' ? new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.22, depthWrite: false }) : new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.18 }));
+}
+function mergeFace49(head, parts, lids) {
+  const skip = new Set(lids), groups = { b: [], s: [], l: [], t: [] };
+  for (const m of parts) { if (skip.has(m) || m.material === _eyeMats.mouth) continue; const mt = m.material; groups[mt.transparent ? 't' : mt.isMeshBasicMaterial ? 'b' : mt.isMeshLambertMaterial ? 'l' : 's'].push(m); }
+  for (const k in groups) {
+    const ms = groups[k]; if (ms.length < 2) continue;
+    ms.forEach(m => m.updateMatrix());
+    const sig = k + ms.map(m => m.material.color.getHexString() + (m.geometry === GEO.sph ? '' : m.geometry.uuid) + m.matrix.elements.map(v => v.toFixed(4)).join(',')).join('|');
+    let geo = FACE_GEO49.get(sig);
+    if (!geo) {
+      geo = mergeParts(ms.map(m => { const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); g.applyMatrix4(m.matrix);
+        const n = g.attributes.position.count, col = new Float32Array(n * 3), c = m.material.color; for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+        g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; }));
+      FACE_GEO49.set(sig, geo); // shared: never userData.merged, so disposeMerged() leaves it alone
+    }
+    ms.forEach(m => head.remove(m)); const mm = new THREE.Mesh(geo, faceMat49(k)); mm.castShadow = ms[0].castShadow; head.add(mm);
+  }
+}
 // Realistic-ish face: almond sclera, coloured iris, pupil, catch-light, skin eyelids that blink, eyebrows and lips.
 function addEyes(model, spec) {
   if (isK(spec.key)) return null; // painted faces
@@ -3017,6 +3043,7 @@ function addEyes(model, spec) {
     // soft rounded nose over the model's flat wedge nose
     if (F && F.nose) add(cache(_eyeMats.lid, '#n' + sk.getHexString(), () => new THREE.MeshLambertMaterial({ color: new THREE.Color(sk).multiplyScalar(0.86) })), F.nose.x * s, F.nose.y * s + r * 0.05, F.nose.z * s - r * 0.42, r * 0.62, r * 0.5, r * 0.55); }
   for (const m of parts) { model.parent.add(m); head.attach(m); }
+  mergeFace49(head, parts, lids);
   for (const l of lids) { const w = l.userData.eye; l.userData = { p0: l.position.clone(), p1: l.position.clone().lerp(w.position, 0.75), s0: l.scale.clone() }; }
   return lids;
 }
@@ -3345,7 +3372,10 @@ function buildSegment() {
   if (!th.outdoor && !th.gym && (key === 'elem' || key === 'middle' || key === 'high')) { slots.archIn = makeArch(g, 'cafe', 'HALLWAY'); slots.archOut = makeArch(g, 'brick', 'BACK TO CLASS'); }
   const keep = new Set([slots.archIn, slots.archOut, ...(slots.hallBanners || []), slots.eventDecor, slots.grass, ...slots.trees, ...slots.doors, ...slots.posters, ...slots.banners, slots.clock, slots.trophy, slots.fountain, slots['cork-1'], slots.cork1, slots.exit, slots['lamp-1'], slots.lamp1, slots['bench-1'], slots.bench1].filter(Boolean));
   bake(g, true, keep, true);
-  if (slots.eventDecor) bake(slots.eventDecor, true, new Set([slots.disco].filter(Boolean)), true); // round 48: lights, pumpkins, garlands: one or two draws instead of ~40
+  if (slots.eventDecor) bake(slots.eventDecor, true, new Set([slots.disco].filter(Boolean)), true);
+  // round 49: decorations that are only ever shown/hidden as a whole get their insides merged too (trophy case ~16 draws,
+  // brick arch ~31, clock, fountain...). Doors and banners keep their face, whose picture changes per hallway.
+  for (const d of [slots.archIn, slots.archOut, slots.clock, slots.trophy, slots.fountain, slots['cork-1'], slots.cork1, slots.exit, slots['lamp-1'], slots.lamp1, slots['bench-1'], slots.bench1, ...slots.doors, ...(slots.hallBanners || [])]) if (d && d.isObject3D && !d.isMesh) bake(d, true, d.userData.face ? new Set([d.userData.face]) : null, true); // round 48: lights, pumpkins, garlands: one or two draws instead of ~40
   setShadow(g, false, true);
   g.userData = { slots, k: null };
   return g;
@@ -3359,12 +3389,12 @@ function bake(group, deep, keep, unlit) { // unlit: also merge MB() meshes (only
   _inv.copy(group.matrixWorld).invert();
   const cands = [];
   if (deep) group.traverse(m => { if (m !== group) cands.push(m); }); else cands.push(...group.children);
-  const parts = [], dead = [], partsB = [], deadB = [];
+  const parts = [], dead = [], partsB = [], deadB = [], same = new Map();
   for (const m of cands) {
     if (!m.isMesh) continue;
     const mat = m.material;
-    if (Array.isArray(mat) || !(mat.userData.plain || (unlit && mat.userData.plainB))) continue;
     if (keep) { let skip = false; for (let q = m; q && q !== group; q = q.parent) if (keep.has(q)) { skip = true; break; } if (skip) continue; }
+    if (Array.isArray(mat) || !(mat.userData.plain || (unlit && mat.userData.plainB))) { if (unlit && sameOk49(m, group)) (same.get(mat) || same.set(mat, []).get(mat)).push(m); continue; }
     // round 48: small balls on the walls (string lights, event lights, pumpkins) don't need a 700-triangle sphere
     const src = unlit && m.geometry === GEO.sph && Math.max(m.scale.x, m.scale.y, m.scale.z) < 0.3 ? (GEO.decoSph || (GEO.decoSph = new THREE.SphereGeometry(1, 12, 8))) : m.geometry;
     const gg = src.index ? src.toNonIndexed() : src.clone();
@@ -3376,10 +3406,26 @@ function bake(group, deep, keep, unlit) { // unlit: also merge MB() meshes (only
   }
   // round 48: unlit one-colour meshes (pennant flags, string lights, event lights: ~20-40 per hallway piece) are merged
   // too, into one unlit mesh. They used to cost one draw call each, ~500 a frame in a decorated hallway.
+  // round 49: lit hallway parts that share one material with no texture (trophy cups, door frames, brick rows, lockers'
+  // trim) are merged per material too: the same material, so they look exactly the same, in one draw instead of many.
+  for (const [mat, ms] of same) { if (ms.length < 2) continue;
+    const gs = ms.map(m => { const gg = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(); _m4.multiplyMatrices(_inv, m.matrixWorld); gg.applyMatrix4(_m4); return gg; });
+    ms.forEach(m => m.parent.remove(m)); const ms1 = new THREE.Mesh(mergeAttrs49(gs, ['position', 'normal']), mat); ms1.userData.merged = true; group.add(ms1); }
   if (partsB.length >= 2) { deadB.forEach(m => m.parent.remove(m)); const mb = new THREE.Mesh(mergeParts(partsB), VCMAT_B); mb.userData.merged = true; group.add(mb); } else partsB.forEach(g => g.dispose());
   if (parts.length < 2) { parts.forEach(g => g.dispose()); return; }
   dead.forEach(m => m.parent.remove(m));
   const mm = new THREE.Mesh(mergeParts(parts), VCMAT); mm.userData.merged = true; group.add(mm);
+}
+function sameOk49(m, root) {
+  for (let q = m; q && q !== root; q = q.parent) if (!q.visible || q.userData.face) return false;
+  const t = m.material; if ( m.isSkinnedMesh || m.isInstancedMesh || m.isSprite || m.morphTargetInfluences || Array.isArray(t)) return false;
+  if (t.transparent || t.map || t.normalMap || t.emissiveMap || t.alphaMap || t.aoMap || t.lightMap || t.roughnessMap || t.metalnessMap || t.bumpMap || t.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return false;
+  const a = m.geometry.attributes; return !!(a.position && a.normal) && !m.geometry.morphAttributes.position && !m.userData.face && m.renderOrder === 0;
+}
+function mergeAttrs49(parts, names) {
+  const out = new THREE.BufferGeometry();
+  for (const name of names) { let n = 0; for (const gg of parts) n += gg.attributes[name].array.length; const arr = new Float32Array(n); let off = 0; for (const gg of parts) { arr.set(gg.attributes[name].array, off); off += gg.attributes[name].array.length; } out.setAttribute(name, new THREE.BufferAttribute(arr, parts[0].attributes[name].itemSize)); }
+  parts.forEach(g => g.dispose()); return out;
 }
 function mergeParts(parts) {
   const out = new THREE.BufferGeometry();
@@ -6012,7 +6058,7 @@ const PlayStats = {
     let q = []; try { q = JSON.parse(localStorage.getItem(this.KEY) || '[]'); } catch (e) {} if (!q.length) return;
     const e = q[0], v = Math.min(e.v, 5), s = Math.min(e.s, 3600), r = Math.min(e.r, 50), t = this.noT ? 0 : Math.min(e.t || 0, 3600), fts = [];
     if (v) fts.push(['v_' + e.g, v]); if (s) fts.push(['s_' + e.g, s]); if (r) fts.push(['r_' + e.g, r]); if (t) fts.push(['t_' + e.g, t]);
-    const xs = {}; if (!this.noX) for (const k of R24_STAT_KEYS.concat(this.noT ? [] : R29_STAT_KEYS)) { const n = Math.min((e.x && e.x[k]) || 0, 5); if (n) { xs[k] = n; fts.push([k, n]); } }
+    const xs = {}; if (!this.noX) for (const k of R24_STAT_KEYS.concat(this.noT ? [] : R29_STAT_KEYS)) { const n = Math.min((e.x && e.x[k]) || 0, 5); if (n && fts.length < 12) { xs[k] = n; fts.push([k, n]); } } // round 49: at most 12 counters per write (the rest go next flush) so the rule stays under Firestore's 1,000-expression limit
     if (!fts.length) { if (e.x) { q = q.filter(z => z !== e); try { localStorage.setItem(this.KEY, JSON.stringify(q)); } catch (e0) {} } return; }
     const doc = 'projects/' + ONLINE_BOARD.projectId + '/databases/(default)/documents/stats/' + e.d + '_' + Math.floor(Math.random() * 5);
     const body = { writes: [{ transform: { document: doc, fieldTransforms: fts.map(([k, n]) => ({ fieldPath: k, increment: { integerValue: String(n) } })) } }] };
@@ -7915,7 +7961,8 @@ let curScreen = 'sMenu';
 function showScreen(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('show'));
   curScreen = id; if (id) $(id).classList.add('show');
-  if (id) { const hr = $('hRival'); if (hr) hr.style.display = 'none'; if (id !== 'sPause') hideRunUi(); } // the "next player to pass" tag never stays up over menus
+  if (id) { const hr = $('hRival'); if (hr) hr.style.display = 'none'; if (id !== 'sPause') hideRunUi(); }
+  if (id && id !== 'sPause') $('tutSkip').classList.remove('show'); // round 49: it stayed on top of the game-over card's buttons after a tutorial run // the "next player to pass" tag never stays up over menus
   if (id === 'sMenu') requestAnimationFrame(fitMenu);
 }
 function goMenu() { $('tutSkip').classList.remove('show'); $('pwSide').classList.remove('show');
@@ -9018,7 +9065,7 @@ function mktPrice(it) { return mktItem(it) ? Math.max(10, Math.round(it.price * 
 async function mktBought(id) {
   if (!Online.ready() || MKT.denied) return;
   try { const a = await Online.token(), D = 'projects/' + ONLINE_BOARD.projectId + '/databases/(default)/documents/market/d' + gDay();
-    await fsReq('POST', ':commit', a.idToken, { writes: [{ transform: { document: D, fieldTransforms: [{ fieldPath: id, increment: { integerValue: '1' } }] } }] }); if (MKT.d) MKT.d[id] = (+MKT.d[id] || 0) + 1;
+    await fsReq('POST', ':commit', a.idToken, { writes: [{ update: { name: D, fields: { _k: { stringValue: id } } }, updateMask: { fieldPaths: ['_k'] }, updateTransforms: [{ fieldPath: id, increment: { integerValue: '1' } }] }] }); // round 49: _k names the item (the rules can't list changed keys) if (MKT.d) MKT.d[id] = (+MKT.d[id] || 0) + 1;
   } catch (e) { if (e.status === 403) MKT.denied = true; }
 }
 

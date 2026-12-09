@@ -1,6 +1,7 @@
 rules_version = '2';
 // Hallway Dash database rules. Paste this whole file into Firebase console > Firestore Database > Rules > Publish.
 // Steps (and what each collection is for) are in FIREBASE_SETUP.md.
+// Round 48 (playtest fix): stats/ rule rewritten so it fits Firestore's rule-step limit (every stats write was refused).
 // Round 43: adds chal/ and chalP/ (live Challenge a Friend: two players, one room, positions only, no chat).
 // Round 37 (pre-launch security pass): score sanity checks. Every run starts with a server-stamped run ticket (runTix/),
 //   and any new best on players/, runs/, scores/, hotd/ (Hallway of the Day = "Daily Bell"), ghosts/ (duel + daily ghosts),
@@ -369,24 +370,32 @@ service cloud.firestore {
 
     // anonymous play counts (every age): stats/{date}_{0-4} = totals of visits (v_), seconds played (s_) and runs (r_)
     // per age group. No ids or names, just numbers. Anyone can only ADD a small amount; only the owner can read them.
+    // ROUND 48 FIX: the old version checked all 54 counters on every write, which went over Firestore's limit of 1,000
+    // evaluated expressions per request, so EVERY stats write was refused (the Owner panel's Stats tab stopped counting).
+    // Now the counters are checked in small groups and a group is skipped with one hasAny() when the write doesn't touch
+    // it. Emulator-tested with tools/test_rules_round48.js (the biggest write the game can send passes).
+    // Same limits as before: anyone can only ADD a small amount to known counters; only the owner can read them.
     function statBase(k) { return resource == null ? 0 : resource.data.get(k, 0); }
-    function sbump(k, cap) {
-      return request.resource.data.get(k, 0) is int
-        && request.resource.data.get(k, 0) >= statBase(k)
-        && request.resource.data.get(k, 0) <= statBase(k) + cap;
+    function sb(n, o, ch, k, cap) { return !(k in ch) || bumpOk(n[k] - o.get(k, 0), cap); } // a non-number fails the subtraction = refused
+    function bumpOk(d, cap) { return d >= 0 && d <= cap; }
+    function statsOk(n, o, ch) {
+      return ch.hasOnly(['n', 'd1', 'd7', 'd30', 'f1', 'f3', 'f10', 'sh', 'dl', 'v_kid', 's_kid', 'r_kid', 't_kid', 'v_teen', 's_teen', 'r_teen', 't_teen', 'v_adult', 's_adult', 'r_adult', 't_adult', 'v_unset', 's_unset', 'r_unset', 't_unset', 'm1', 'm5', 'm15', 'm30', 'm60', 'h0', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h9', 'h10', 'h11', 'h12', 'h13', 'h14', 'h15', 'h16', 'h17', 'h18', 'h19', 'h20', 'h21', 'h22', 'h23'])
+        && (!ch.hasAny(['v_kid', 's_kid', 'r_kid', 't_kid']) || (sb(n, o, ch, 'v_kid', 5) && sb(n, o, ch, 's_kid', 3600) && sb(n, o, ch, 'r_kid', 50) && sb(n, o, ch, 't_kid', 3600)))
+        && (!ch.hasAny(['v_teen', 's_teen', 'r_teen', 't_teen']) || (sb(n, o, ch, 'v_teen', 5) && sb(n, o, ch, 's_teen', 3600) && sb(n, o, ch, 'r_teen', 50) && sb(n, o, ch, 't_teen', 3600)))
+        && (!ch.hasAny(['v_adult', 's_adult', 'r_adult', 't_adult']) || (sb(n, o, ch, 'v_adult', 5) && sb(n, o, ch, 's_adult', 3600) && sb(n, o, ch, 'r_adult', 50) && sb(n, o, ch, 't_adult', 3600)))
+        && (!ch.hasAny(['v_unset', 's_unset', 'r_unset', 't_unset']) || (sb(n, o, ch, 'v_unset', 5) && sb(n, o, ch, 's_unset', 3600) && sb(n, o, ch, 'r_unset', 50) && sb(n, o, ch, 't_unset', 3600)))
+        && (!ch.hasAny(['n', 'd1', 'd7', 'd30', 'f1']) || (sb(n, o, ch, 'n', 5) && sb(n, o, ch, 'd1', 5) && sb(n, o, ch, 'd7', 5) && sb(n, o, ch, 'd30', 5) && sb(n, o, ch, 'f1', 5)))
+        && (!ch.hasAny(['f3', 'f10', 'sh', 'dl']) || (sb(n, o, ch, 'f3', 5) && sb(n, o, ch, 'f10', 5) && sb(n, o, ch, 'sh', 5) && sb(n, o, ch, 'dl', 5)))
+        && (!ch.hasAny(['m1', 'm5', 'm15', 'm30', 'm60']) || (sb(n, o, ch, 'm1', 5) && sb(n, o, ch, 'm5', 5) && sb(n, o, ch, 'm15', 5) && sb(n, o, ch, 'm30', 5) && sb(n, o, ch, 'm60', 5)))
+        && (!ch.hasAny(['h0', 'h1', 'h2', 'h3', 'h4', 'h5']) || (sb(n, o, ch, 'h0', 5) && sb(n, o, ch, 'h1', 5) && sb(n, o, ch, 'h2', 5) && sb(n, o, ch, 'h3', 5) && sb(n, o, ch, 'h4', 5) && sb(n, o, ch, 'h5', 5)))
+        && (!ch.hasAny(['h6', 'h7', 'h8', 'h9', 'h10', 'h11']) || (sb(n, o, ch, 'h6', 5) && sb(n, o, ch, 'h7', 5) && sb(n, o, ch, 'h8', 5) && sb(n, o, ch, 'h9', 5) && sb(n, o, ch, 'h10', 5) && sb(n, o, ch, 'h11', 5)))
+        && (!ch.hasAny(['h12', 'h13', 'h14', 'h15', 'h16', 'h17']) || (sb(n, o, ch, 'h12', 5) && sb(n, o, ch, 'h13', 5) && sb(n, o, ch, 'h14', 5) && sb(n, o, ch, 'h15', 5) && sb(n, o, ch, 'h16', 5) && sb(n, o, ch, 'h17', 5)))
+        && (!ch.hasAny(['h18', 'h19', 'h20', 'h21', 'h22', 'h23']) || (sb(n, o, ch, 'h18', 5) && sb(n, o, ch, 'h19', 5) && sb(n, o, ch, 'h20', 5) && sb(n, o, ch, 'h21', 5) && sb(n, o, ch, 'h22', 5) && sb(n, o, ch, 'h23', 5)));
     }
     match /stats/{id} {
       allow read, delete: if isOwner();
       allow create, update: if id.matches('^20[0-9][0-9]-[01][0-9]-[0-3][0-9]_[0-4]$')
-        && request.resource.data.keys().hasOnly(['v_kid', 'v_teen', 'v_adult', 'v_unset', 's_kid', 's_teen', 's_adult', 's_unset', 'r_kid', 'r_teen', 'r_adult', 'r_unset', 'n', 'd1', 'd7', 'd30', 'f1', 'f3', 'f10', 'sh', 'dl',
-          't_kid', 't_teen', 't_adult', 't_unset', 'm1', 'm5', 'm15', 'm30', 'm60', 'h0', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'h7', 'h8', 'h9', 'h10', 'h11', 'h12', 'h13', 'h14', 'h15', 'h16', 'h17', 'h18', 'h19', 'h20', 'h21', 'h22', 'h23'])
-        && sbump('n', 5) && sbump('d1', 5) && sbump('d7', 5) && sbump('d30', 5) && sbump('f1', 5) && sbump('f3', 5) && sbump('f10', 5) && sbump('sh', 5) && sbump('dl', 5)
-        && sbump('v_kid', 5) && sbump('v_teen', 5) && sbump('v_adult', 5) && sbump('v_unset', 5)
-        && sbump('s_kid', 3600) && sbump('s_teen', 3600) && sbump('s_adult', 3600) && sbump('s_unset', 3600)
-        && sbump('r_kid', 50) && sbump('r_teen', 50) && sbump('r_adult', 50) && sbump('r_unset', 50)
-        && sbump('t_kid', 3600) && sbump('t_teen', 3600) && sbump('t_adult', 3600) && sbump('t_unset', 3600)
-        && sbump('m1', 5) && sbump('m5', 5) && sbump('m15', 5) && sbump('m30', 5) && sbump('m60', 5)
-        && sbump('h0', 5) && sbump('h1', 5) && sbump('h2', 5) && sbump('h3', 5) && sbump('h4', 5) && sbump('h5', 5) && sbump('h6', 5) && sbump('h7', 5) && sbump('h8', 5) && sbump('h9', 5) && sbump('h10', 5) && sbump('h11', 5) && sbump('h12', 5) && sbump('h13', 5) && sbump('h14', 5) && sbump('h15', 5) && sbump('h16', 5) && sbump('h17', 5) && sbump('h18', 5) && sbump('h19', 5) && sbump('h20', 5) && sbump('h21', 5) && sbump('h22', 5) && sbump('h23', 5);
+        && statsOk(request.resource.data, resource == null ? {} : resource.data, request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys());
     }
     // ROUND 29, PLAYING RIGHT NOW: live/{random id} = { ts } only. A random id made fresh on each page load (not tied to
     // any player), and ts must be the server's own clock. Only the owner can read or delete them.
@@ -507,14 +516,16 @@ service cloud.firestore {
     }
 
     // LOCKER MARKET: market/d{day} = { itemId: purchases today }. Anyone can read it. A signed-in player can only add 1
-    // to one item per write; nothing can be lowered or removed except by the owner.
+    // to one item per write; nothing can be lowered or removed except by the owner. _k = the item this write added to.
     match /market/{id} {
       allow read: if true;
       allow create, update: if signedIn() && notBanned() && id.matches('^d[0-9]{4,6}$')
-        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().size() == 1
-        && request.resource.data.keys().size() <= 200
-        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().toList()[0].matches('^[a-z][a-z0-9_]{0,30}$')
-        && request.resource.data[request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().toList()[0]] == statBase(request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().toList()[0]) + 1;
+        && request.resource.data.keys().size() <= 201
+        // ROUND 49 FIX: the old check used affectedKeys().toList(), which doesn't exist in Firestore rules, so every market
+        // write was refused. Now the write names its item in _k, and only that item (+ _k) may change, by exactly +1.
+        && request.resource.data._k is string && request.resource.data._k.matches('^[a-z][a-z0-9_]{0,30}$')
+        && request.resource.data.diff(resource == null ? {} : resource.data).affectedKeys().hasOnly([request.resource.data._k, '_k'])
+        && request.resource.data[request.resource.data._k] == statBase(request.resource.data._k) + 1;
       allow delete: if isOwner();
     }
 
