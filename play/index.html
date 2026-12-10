@@ -11744,22 +11744,36 @@ HOME_QUICK.splice(1, 0, 'bMooreHidden'); if ($('mQuick')) { $('mQuick').innerHTM
 syncMooreDoor();
 
 /* ===================== ROUND 52: SPEEDWALK RECORD =====================
-   A walking-only mode in the style of POV "speedwalk record attempt" videos: you power-walk a 600 m course through a crowd
-   of slow walkers going the same way as you, weaving past them. Bump anyone and the attempt is DISQUALIFIED (no revives,
-   no head starts, no energy drinks or skates: that would be running). Fastest time is your record. Every other attempt
-   is in an airport terminal with travellers rolling suitcases. Now and then a yellow tactile line runs down one lane:
-   stay on it to the end for a bonus. Big white captions call out the moments ("slow walkers 👎", "record pace 👀").
-   Collision is untouched: the new traveller uses the same block hitbox fields as every other person. */
-const SW_LEN = 600, SW_PACE = 0.72;
-const SW_POOL = [['student', 6], ['walkers', 6], ['traveler', 5], ['group', 2], ['kidline', 1], ['backpack', 2], ['cone', 1], ['trash', 1], ['banner', 1], ['carry', 1]];
-const SW_POOL_AIR = [['traveler', 9], ['walkers', 5], ['student', 4], ['group', 2], ['backpack', 2], ['cone', 1], ['trash', 1], ['banner', 1]];
-function swTheme() { const n = save.swN || 0; save.swN = n + 1; return n % 2 ? 'terminal' : 'high'; }
-// slow walkers: in this mode every walking student heads the same way you do, at an easy stroll
-for (const k of ['student', 'walkers']) { const K = KINDS[k], f = K.init; K.init = function (o) { if (f) f.call(this, o); if (G.fun === 'speedwalk' && !o.queue && !o.fast) { o.same = true; o.vz = rand(0.9, 1.7); } }; }
+   A walking-only mode in the style of POV "speedwalk record attempt" videos, with three levels:
+   1 School Hallway (the normal school hallway), 2 Airport Terminal (a glass wall with parked planes and jet bridges outside,
+   gates, seats and departure boards), 3 Train Station (a platform beside the tracks, trains standing at it, a yellow
+   tactile line along the edge). You power-walk the course through slow walkers going the same way as you. Bump anyone and
+   the attempt is DISQUALIFIED (no revives, no head starts, no energy drinks or skates: that would be running). Each level
+   keeps its own record; finishing a level unlocks the next. A yellow tactile line sometimes runs down one lane: stay on it
+   for a bonus. Big white captions call out the moments ("slow walkers 👎", "record pace 👀").
+   Everything here only runs while G.fun === 'speedwalk': the main game is unchanged. */
+const SW_PACE = 0.72;
+const SW_POOL = [['student', 7], ['walkers', 7], ['group', 2], ['kidline', 1], ['backpack', 2], ['cone', 1], ['trash', 1], ['banner', 1], ['carry', 1]];
+const SW_POOL_AIR = [['traveler', 10], ['walkers', 4], ['student', 3], ['group', 2], ['backpack', 2], ['cone', 1], ['trash', 1]];
+const SW_POOL_STN = [['traveler', 7], ['walkers', 6], ['student', 4], ['group', 3], ['backpack', 1], ['cone', 1], ['trash', 2]];
+const SW_LEVELS = [
+  { id: 'school', name: 'School Hallway', icon: '🏫', theme: 'high', len: 500, dens: 0.08, pool: SW_POOL, cap: 'speedwalk record attempt', desc: 'Slow walkers between classes. Weave through the hallway.' },
+  { id: 'airport', name: 'Airport Terminal', icon: '✈️', theme: 'terminal', len: 600, dens: 0.12, pool: SW_POOL_AIR, cap: 'airport speedwalk record attempt ✈️', desc: 'Rolling suitcases everywhere. Planes parked outside the glass.' },
+  { id: 'station', name: 'Train Station', icon: '🚆', theme: 'station', len: 700, dens: 0.16, pool: SW_POOL_STN, cap: 'rush hour speedwalk 🚆', desc: 'Rush hour on the platform. Stay on the yellow line.', lines: true }
+];
+THEMES.terminal.fog = '#cfe3f5'; // the sky through the glass
+THEMES.station = { name: 'Train Station', floorA: '#bdb8ae', floorB: '#aaa59b', wall: '#e8e6df', wallUp: '#e8e6df', lockers: ['#1f5fa8'], ceil: '#2f3640', light: '#f8f9fa', fog: '#59616b', trim: '#1f5fa8', door: '#1f5fa8', doors: ['#1f5fa8'], accent: '#f2c200', line: '#ffffff' };
+for (const k of ['terminal', 'station']) { const t = THEMES[k]; t._fog = hex(t.fog); t._fa = hex(t.floorA); t._fb = hex(t.floorB); t._w = hex(t.wall); t._wu = hex(t.wallUp); t._c = hex(t.ceil); }
+const swBest = () => (save.swBest = save.swBest || {});
+const swOpen = i => i === 0 || !!swBest()[SW_LEVELS[i - 1].id];
+const swL = () => G.swL || SW_LEVELS[0];
+function swTheme() { let i = G.swLevelNext !== undefined ? G.swLevelNext : (save.swLast || 0); G.swLevelNext = undefined; if (!swOpen(i)) i = 0; G.swL = SW_LEVELS[i]; return G.swL.theme; }
+// slow walkers: in this mode every walking person heads the same way you do, at an easy stroll
+for (const k of ['student', 'walkers']) { const K = KINDS[k], f = K.init; K.init = function (o) { if (f) f.call(this, o); if (G.fun === 'speedwalk' && !o.queue && !o.fast) { o.same = true; o.vz = rand(0.9, 1.7); if (G.themeKey !== 'high') o.say = ''; } }; }
 const SW_BAGS = ['#1d3557', '#e63946', '#2a9d8f', '#6c757d', '#ffb703', '#7b2cbf'];
 KINDS.traveler = { cat: 'obs', type: 'block', h: 1.75, hw: 0.45, d: 0.9, label: 'a traveler rolling a suitcase', who: 'student', chaseLine: 'Watch my BAG!',
-  init(o) { o.same = true; o.vz = rand(0.8, 1.5); o.col = pick(SW_BAGS); o.say = Math.random() < 0.3 ? pick(['Gate 12... gate 12...', 'Where\'s baggage claim?', '*on the phone*', 'We\'re gonna miss it!', 'Boarding in 5!']) : ''; },
-  build(o) { const g = new THREE.Group(); actorAt(o, g, 'student', -0.08, -0.18, Math.PI);
+  init(o) { o.same = true; o.vz = rand(0.8, 1.5); o.col = pick(SW_BAGS); o.adult = Math.random() < 0.55; o.say = Math.random() < 0.3 ? pick(G.themeKey === 'station' ? ['Platform 4... platform 4...', '*on the phone*', 'Is this the express?', 'We\'re gonna miss it!'] : ['Gate 12... gate 12...', 'Where\'s baggage claim?', '*on the phone*', 'We\'re gonna miss it!', 'Boarding in 5!']) : ''; },
+  build(o) { const g = new THREE.Group(); actorAt(o, g, o.adult ? 'teacher' : 'student', -0.08, -0.18, Math.PI);
     const s = grp(g, 0.24, 0, 0.3); s.rotation.x = -0.28; // trailing behind them, handle tipped up to their hand
     box(s, 0.38, 0.52, 0.24, o.col, 0, 0.34, 0); box(s, 0.4, 0.04, 0.26, '#1b1f3b', 0, 0.6, 0); box(s, 0.03, 0.4, 0.2, '#1b1f3b', 0, 0.34, 0.125);
     for (const x of [-0.1, 0.1]) cyl(s, 0.012, 0.42, '#adb5bd', x, 0.8, -0.06); box(s, 0.24, 0.035, 0.04, '#1b1f3b', 0, 1.01, -0.06);
@@ -11771,29 +11785,155 @@ const swLineTex = () => canvasTex('swLine', 64, 64, (x, w, h) => { x.fillStyle =
 KINDS.yline = { cat: 'deco', label: 'a yellow tactile line',
   build(o) { const g = new THREE.Group(), t = swLineTex().clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, Math.max(1, Math.round(o.len / 0.9)));
     const f = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: t }), g, 0, 0.014, -o.len / 2, 0.7, o.len, 1); f.rotation.x = -Math.PI / 2; return g; } };
-FUN.speedwalk = { name: 'Speedwalk Record', desc: 'No running in the halls? Fine. Power-walk ' + SW_LEN + 'm past the slow walkers. Bump anyone and you\'re DISQUALIFIED.', best: 'Record', icon: '🚶' };
-{ const cp0 = currentPool; currentPool = function (zone) { if (G.fun === 'speedwalk' && zone !== 'cafe' && zone !== 'yard') return G.themeKey === 'terminal' ? SW_POOL_AIR : SW_POOL; return cp0.apply(this, arguments); }; }
+
+/* ---- the airport and the station: their own hallway pieces (the school level uses the normal hallway) ---- */
+const swSignMat = (key, draw, w, h) => MATS['sws' + key] || (MATS['sws' + key] = new THREE.MeshBasicMaterial({ map: canvasTex('sws' + key, w || 256, h || 96, draw) }));
+const swLanes = (x, w) => { x.fillStyle = 'rgba(255,255,255,.45)'; for (const lx of [-laneW / 2, laneW / 2]) { const u = (lx + HW) / (2 * HW) * w; for (let j = 0; j < 4; j++) x.fillRect(u - 3, j * 128 + 20, 6, 70); } };
+const swAirFloor = () => canvasTex('swAirFloor' + laneW + HW, 512, 512, (x, w, h) => { x.fillStyle = '#e9e5dc'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#e2ddd3' : '#ece8e0'; x.fillRect(i * 128, j * 128, 128, 128); }
+  x.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 4; i++) x.fillRect(0, i * 128 + 40, w, 10); x.fillStyle = 'rgba(0,0,0,.08)'; for (let i = 0; i <= 4; i++) { x.fillRect(i * 128, 0, 2, h); x.fillRect(0, i * 128, w, 2); } swLanes(x, w); });
+const swStnFloor = () => canvasTex('swStnFloor' + laneW + HW, 512, 512, (x, w, h) => { x.fillStyle = '#bab5ab'; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 1400; i++) { x.fillStyle = i % 2 ? 'rgba(0,0,0,.07)' : 'rgba(255,255,255,.1)'; x.fillRect((i * 97) % w, (i * 61 + i * i) % h, 3, 3); }
+  x.fillStyle = 'rgba(0,0,0,.1)'; for (let j = 0; j <= 4; j++) x.fillRect(0, j * 128, w, 2); swLanes(x, w); });
+const swTileTex = () => canvasTex('swTile', 256, 256, (x, w, h) => { x.fillStyle = '#eceae3'; x.fillRect(0, 0, w, h); x.fillStyle = '#c9c6bd'; for (let j = 0; j <= 16; j++) x.fillRect(0, j * 16, w, 2); for (let j = 0; j < 16; j++) for (let i = 0; i <= 8; i++) x.fillRect(i * 32 + (j % 2) * 16, j * 16, 2, 16); });
+const swTileMat = () => MATS.swTileM || (MATS.swTileM = (() => { const t = swTileTex().clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(4, 4); return new THREE.MeshLambertMaterial({ map: t }); })());
+function swGateMat(n) { return swSignMat('gate' + n, (x, w, h) => { x.fillStyle = '#20262e'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffd60a'; x.fillRect(0, 0, 70, h); x.fillStyle = '#20262e'; x.font = '900 60px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('A', 35, h / 2 + 3); fitText(x, 'GATE ' + n, 160, h / 2, 170, 52, '#ffffff'); }); }
+const SW_SHOPS = [['COFFEE', '#6f4518'], ['NEWS & GIFTS', '#1f5fa8'], ['SNACKS', '#e63946'], ['BOOKS', '#2a9d8f'], ['HEADPHONES', '#3d405b']];
+const swShopMat = i => swSignMat('shop' + i, (x, w, h) => { x.fillStyle = SW_SHOPS[i][1]; x.fillRect(0, 0, w, h); fitText(x, SW_SHOPS[i][0], w / 2, h / 2, w - 30, 54, '#ffffff'); });
+const SW_CITIES = ['NEW YORK', 'CHICAGO', 'MIAMI', 'DENVER', 'SEATTLE', 'BOSTON', 'DALLAS', 'TORONTO', 'LONDON', 'TOKYO'], SW_STAT = ['ON TIME', 'BOARDING', 'ON TIME', 'DELAYED', 'FINAL CALL'];
+const swBoardMat = () => swSignMat('board', (x, w, h) => { x.fillStyle = '#0d1117'; x.fillRect(0, 0, w, h); x.fillStyle = '#1f5fa8'; x.fillRect(0, 0, w, 34); fitText(x, '✈ DEPARTURES', w / 2, 18, w - 20, 24, '#ffffff');
+  x.font = '700 17px monospace'; x.textBaseline = 'middle'; for (let i = 0; i < 7; i++) { const y = 52 + i * 24; x.fillStyle = '#ffd60a'; x.textAlign = 'left'; x.fillText((9 + i) + ':' + (i * 7 % 6) + '5  ' + SW_CITIES[i * 3 % SW_CITIES.length], 10, y); x.textAlign = 'right'; x.fillStyle = SW_STAT[i % 5] === 'DELAYED' ? '#ff6b6b' : '#7dff9a'; x.fillText('A' + (3 + i * 2) + ' ' + SW_STAT[i % 5], w - 10, y); } }, 320, 220);
+const swWayMat = () => swSignMat('way', (x, w, h) => { x.fillStyle = '#111'; x.fillRect(0, 0, w, h); x.font = '800 36px sans-serif'; x.textBaseline = 'middle'; x.fillStyle = '#ffd60a'; x.textAlign = 'left'; x.fillText('← Gates A1–A24', 20, h / 2); x.textAlign = 'right'; x.fillText('Baggage Claim →', w - 20, h / 2); }, 640, 80);
+const swStnNameMat = () => swSignMat('stn', (x, w, h) => { x.fillStyle = '#1f5fa8'; x.fillRect(0, 0, w, h); x.fillStyle = '#ffffff'; x.fillRect(0, 8, w, 4); x.fillRect(0, h - 12, w, 4); fitText(x, 'MAPLE STREET', w / 2, h / 2, w - 30, 50, '#ffffff'); }, 384, 96);
+const swNextMat = () => swSignMat('next', (x, w, h) => { x.fillStyle = '#111'; x.fillRect(0, 0, w, h); x.font = '700 30px monospace'; x.textBaseline = 'middle'; x.fillStyle = '#ffb703'; x.textAlign = 'left'; x.fillText('1  Downtown', 16, 28); x.fillText('2  Airport Exp', 16, 66); x.textAlign = 'right'; x.fillText('2 min', w - 16, 28); x.fillText('6 min', w - 16, 66); }, 480, 96);
+const SW_ADS = [['RIDE THE EXPRESS', '#e63946'], ['VISIT THE AQUARIUM', '#0077b6'], ['PLAY HALLWAY DASH', '#7b2cbf'], ['FRESH BAGELS', '#e09f3e']];
+const swAdMat = i => swSignMat('ad' + i, (x, w, h) => { x.fillStyle = SW_ADS[i][1]; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.arc(w * 0.78, h * 0.35, 70, 0, 7); x.fill(); fitText(x, SW_ADS[i][0], w / 2, h * 0.62, w - 24, 40, '#ffffff'); }, 256, 180);
+function swPlane(g) { // a parked airliner nose-in to the glass, with its jet bridge
+  const p = grp(g, -HW - 13, 0, -5), W = '#f4f6f8', L = '#1f5fa8';
+  const fu = cyl(p, 1.45, 15, W, 0, 2.6, 0); fu.rotation.z = Math.PI / 2;
+  const nose = ball(p, 1.45, W, 7.5, 2.6, 0); nose.scale.set(1.7, 1, 1); const tail = ball(p, 1.45, W, -7.5, 2.8, 0); tail.scale.set(1.9, 0.8, 0.8);
+  box(p, 13, 0.22, 2.96, '#26334d', 0.3, 3.0, 0); box(p, 15, 0.16, 2.94, L, 0, 2.25, 0); box(p, 1.0, 0.5, 2.6, '#26334d', 8.4, 3.1, 0); // windows, stripe, cockpit
+  box(p, 3.4, 0.22, 21, '#dfe4ea', -1, 1.9, 0); for (const z of [-4.3, 4.3]) { const e = cyl(p, 0.6, 2.4, '#c9ced6', 0, 1.15, z); e.rotation.z = Math.PI / 2; ball(p, 0.45, '#2b2d42', 1.22, 1.15, z).scale.set(0.2, 1, 1); }
+  box(p, 2.4, 3.4, 0.24, L, -7.6, 5.0, 0); box(p, 2.0, 0.18, 7, '#dfe4ea', -7.8, 3.1, 0);
+  for (const [x, z] of [[6, 0], [-1, -1.4], [-1, 1.4]]) cyl(p, 0.12, 1.2, '#333', x, 0.6, z);
+  box(p, 5.6, 2.5, 2.3, '#aeb7c2', 10.3, 3.0, 0.6); box(p, 0.4, 4.2, 0.4, '#56606e', 9.2, 1.1, 0.6); // jet bridge from the gate to the door
+  return p;
+}
+function buildAirSeg() {
+  const g = new THREE.Group(), slots = { trees: [], doors: [], posters: [], banners: [], sw: 1 };
+  const fl = mesh(GEO.plane, MT(swAirFloor(), 'swAirFloor' + laneW + HW, 0.15, 0), g, 0, 0, -SEG / 2, 2 * HW, SEG, 1); fl.rotation.x = -Math.PI / 2;
+  // left: floor-to-ceiling glass onto the apron
+  box(g, 0.3, 0.6, SEG, '#4a5563', -HW - 0.15, 0.3, -SEG / 2);
+  const gl = mesh(GEO.plane, MGlow('#bfe3ff', 0.14), g, -HW, 3.8, -SEG / 2, SEG, 6.4, 1); gl.rotation.y = Math.PI / 2;
+  for (let i = 0; i < 4; i++) box(g, 0.14, 6.6, 0.14, '#56606e', -HW, 3.6, -i * 2.5);
+  box(g, 0.34, 0.34, SEG, '#56606e', -HW, 7.0, -SEG / 2);
+  const up = mesh(GEO.plane, M('#e3e9ef'), g, -HW, (7.2 + WALLH) / 2, -SEG / 2, SEG, WALLH - 7.2, 1); up.rotation.y = Math.PI / 2;
+  const tm = mesh(GEO.plane, M('#8d9299'), g, -HW - 32, -0.06, -SEG / 2, 64, SEG, 1); tm.rotation.x = -Math.PI / 2;
+  box(g, 0.25, 0.02, SEG, '#f2c200', -HW - 9.5, -0.04, -SEG / 2); box(g, 0.25, 0.02, SEG, '#f2c200', -HW - 25, -0.04, -SEG / 2);
+  slots.plane = swPlane(g);
+  // right: gate wall with the gate sign, seats, a departures board and the odd shop
+  const w = mesh(GEO.plane, M('#a9bccf'), g, HW, 1.75, -SEG / 2, SEG, 3.5, 1); w.rotation.y = -Math.PI / 2;
+  const wu = mesh(GEO.plane, M('#eef2f6'), g, HW - 0.01, (3.5 + WALLH) / 2, -SEG / 2, SEG, WALLH - 3.5, 1); wu.rotation.y = -Math.PI / 2;
+  box(g, 0.12, 0.2, SEG, '#1f5fa8', HW - 0.06, 3.45, -SEG / 2);
+  const gs = mesh(GEO.plane, swGateMat(1), g, HW - 0.04, 4.5, -7.5, 1.9, 0.72, 1); gs.rotation.y = -Math.PI / 2; slots.gate = gs;
+  const seats = grp(g, HW - 0.75, 0, -4.2); box(seats, 0.6, 0.06, 5.2, '#2b3a4a', 0, 0.42, 0);
+  for (let i = 0; i < 8; i++) { const z = -2.3 + i * 0.66; box(seats, 0.55, 0.1, 0.56, '#1f5fa8', 0, 0.5, z); box(seats, 0.08, 0.55, 0.56, '#1f5fa8', 0.27, 0.82, z); }
+  for (const z of [-2.4, 0, 2.4]) box(seats, 0.08, 0.42, 0.08, '#555', 0, 0.21, z); slots.seats = seats;
+  const bd = grp(g, HW - 0.1, 4.6, -2.5); box(bd, 0.12, 1.45, 2.05, '#111'); const bf = mesh(GEO.plane, swBoardMat(), bd, -0.065, 0, 0, 1.95, 1.34, 1); bf.rotation.y = -Math.PI / 2; slots.board = bd;
+  const sh = grp(g, HW - 0.03, 0, -5); const sp = mesh(GEO.plane, MB('#3b4250'), sh, 0, 1.6, 0, 3.6, 3.2, 1); sp.rotation.y = -Math.PI / 2;
+  const sn = mesh(GEO.plane, swShopMat(0), sh, -0.02, 3.0, 0, 3.0, 0.6, 1); sn.rotation.y = -Math.PI / 2; const sg = mesh(GEO.plane, MGlow('#fff3c4', 0.35), sh, -0.02, 1.35, 0, 3.2, 2.4, 1); sg.rotation.y = -Math.PI / 2; sh.userData.face = sn; slots.shop = sh;
+  // ceiling: high and white, long skylights, a hanging wayfinding sign every other piece
+  const ce = mesh(GEO.plane, M('#f6f8fa'), g, 0, WALLH, -SEG / 2, 2 * HW, SEG, 1); ce.rotation.x = Math.PI / 2;
+  for (const x of [-1.6, 1.6]) box(g, 0.9, 0.06, SEG, MB('#ffffff'), x, WALLH - 0.03, -SEG / 2);
+  const way = grp(g, 0, 7.6, -5); for (const x of [-2.4, 2.4]) cyl(way, 0.02, WALLH - 7.6, '#555', x, (WALLH - 7.6) / 2, 0); box(way, 5.2, 0.62, 0.08, '#111'); mesh(GEO.plane, swWayMat(), way, 0, 0, 0.045, 5.1, 0.58, 1); slots.way = way;
+  return swFinishSeg(g, slots, [slots.plane, slots.seats, slots.board, slots.shop, slots.way]);
+}
+function buildStationSeg() {
+  const g = new THREE.Group(), slots = { trees: [], doors: [], posters: [], banners: [], sw: 1 };
+  const fl = mesh(GEO.plane, MT(swStnFloor(), 'swStnFloor' + laneW + HW, 0.6, 0), g, 0, 0, -SEG / 2, 2 * HW, SEG, 1); fl.rotation.x = -Math.PI / 2;
+  // right: the platform edge, the yellow tactile strip, the tracks and a train
+  box(g, 0.5, 0.06, SEG, '#efece5', HW - 0.25, 0.012, -SEG / 2); box(g, 0.62, 0.03, SEG, '#f2c200', HW - 0.85, 0.012, -SEG / 2);
+  box(g, 0.2, 1.3, SEG, '#8d877d', HW + 0.1, -0.65, -SEG / 2);
+  const pit = mesh(GEO.plane, M('#4b4640'), g, HW + 3.2, -1.3, -SEG / 2, 6.4, SEG, 1); pit.rotation.x = -Math.PI / 2;
+  for (let i = 0; i < 16; i++) box(g, 2.6, 0.12, 0.25, '#5a4a3c', HW + 3.0, -1.22, -0.3 - i * 0.62);
+  for (const x of [HW + 2.25, HW + 3.75]) box(g, 0.1, 0.14, SEG, MS('#a7adb5', 0.35, 0.9), x, -1.1, -SEG / 2);
+  const far = mesh(GEO.plane, swTileMat(), g, HW + 6.4, 3.5, -SEG / 2, SEG, 9.6, 1); far.rotation.y = -Math.PI / 2;
+  const ad = mesh(GEO.plane, swAdMat(0), g, HW + 6.38, 2.6, -5, 3.2, 2.25, 1); ad.rotation.y = -Math.PI / 2; slots.ad = ad;
+  const tr = grp(g, HW + 3.0, -0.95, -5); box(tr, 2.8, 3.4, 9.4, '#d9dde3', 0, 1.9, 0); box(tr, 2.84, 0.85, 8.6, '#26334d', 0, 2.55, 0); box(tr, 2.86, 0.22, 9.4, '#e63946', 0, 1.55, 0);
+  for (const z of [-2.6, 2.6]) box(tr, 2.88, 2.1, 1.2, '#b8bec6', 0, 1.6, z); box(tr, 2.6, 0.3, 9.4, '#9aa1aa', 0, 3.75, 0); slots.train = tr;
+  // left: tiled wall, station name signs, benches and adverts
+  const w = mesh(GEO.plane, swTileMat(), g, -HW, WALLH / 2, -SEG / 2, SEG, WALLH, 1); w.rotation.y = Math.PI / 2;
+  box(g, 0.06, 0.35, SEG, '#1f5fa8', -HW + 0.03, 2.2, -SEG / 2);
+  const nm = mesh(GEO.plane, swStnNameMat(), g, -HW + 0.05, 3.3, -2.5, 3.0, 0.75, 1); nm.rotation.y = Math.PI / 2;
+  const ad2 = mesh(GEO.plane, swAdMat(1), g, -HW + 0.05, 1.7, -7.5, 2.4, 1.7, 1); ad2.rotation.y = Math.PI / 2; slots.ad2 = ad2;
+  const bn = grp(g, -HW + 0.5, 0, -5); box(bn, 0.5, 0.08, 2.2, '#6b4a2a', 0, 0.48, 0); box(bn, 0.08, 0.5, 2.2, '#6b4a2a', -0.22, 0.78, 0); for (const z of [-0.95, 0.95]) box(bn, 0.4, 0.46, 0.08, '#333', 0, 0.23, z); slots.bench = bn;
+  for (const z of [0, -SEG]) if (z === 0) cyl(g, 0.28, WALLH, '#9aa1aa', -HW + 0.4, WALLH / 2, -0.4);
+  // ceiling: dark with strip lights, and a next-train display
+  const ce = mesh(GEO.plane, M('#2f3640'), g, 0, 7.5, -SEG / 2, 2 * HW + 6.6, SEG, 1); ce.rotation.x = Math.PI / 2; ce.position.x = 3.3;
+  for (const x of [-1.5, 1.5]) box(g, 0.25, 0.08, SEG - 0.6, MB('#f8f9fa'), x, 7.44, -SEG / 2);
+  const nx = grp(g, 0, 6.1, -5); for (const x of [-1.1, 1.1]) cyl(nx, 0.02, 1.4, '#444', x, 0.7, 0); box(nx, 2.6, 0.55, 0.12, '#111'); mesh(GEO.plane, swNextMat(), nx, 0, 0, 0.065, 2.5, 0.5, 1); slots.next = nx;
+  return swFinishSeg(g, slots, [slots.train, slots.bench, slots.next]);
+}
+function swFinishSeg(g, slots, parts) {
+  const keep = new Set([...parts, slots.gate, slots.ad, slots.ad2].filter(Boolean)); bake(g, true, keep, true);
+  for (const d of parts) if (d && d.isObject3D && !d.isMesh) bake(d, true, d.userData.face ? new Set([d.userData.face]) : null, true);
+  setShadow(g, false, true); g.userData = { slots, k: null }; return g;
+}
+{ const bs0 = buildSegment; buildSegment = function () { if (G.themeKey === 'terminal') return buildAirSeg(); if (G.themeKey === 'station') return buildStationSeg(); return bs0.apply(this, arguments); }; }
+function swDecorate(s, k) {
+  if (s.plane) s.plane.visible = ((k % 3) + 3) % 3 === 0 && hash(k, 301) > 0.15;
+  if (s.gate) s.gate.material = swGateMat(((k % 24) + 24) % 24 + 1);
+  if (s.seats) s.seats.visible = hash(k, 310) > 0.25;
+  if (s.board) s.board.visible = hash(k, 311) > 0.55;
+  if (s.shop) { s.shop.visible = hash(k, 312) > 0.6 && !(s.seats.visible && hash(k, 313) > 0.5); s.shop.userData.face.material = swShopMat(Math.floor(hash(k, 314) * SW_SHOPS.length)); if (s.shop.visible) s.seats.visible = false; }
+  if (s.way) s.way.visible = ((k % 2) + 2) % 2 === 0;
+  if (s.train) s.train.visible = hash(Math.floor(k / 5), 400) > 0.4;
+  if (s.ad) s.ad.material = swAdMat(Math.floor(hash(k, 410) * SW_ADS.length)); if (s.ad2) s.ad2.material = swAdMat(Math.floor(hash(k, 411) * SW_ADS.length));
+  if (s.bench) s.bench.visible = hash(k, 412) > 0.35;
+  if (s.next) s.next.visible = ((k % 3) + 3) % 3 === 1;
+}
+{ const dc0 = decorate; decorate = function (g, k0) { const r = dc0.apply(this, arguments); const s = g.userData.slots; if (s && s.sw) try { swDecorate(s, k0); } catch (e) {} return r; }; }
+
+/* ---- the mode itself ---- */
+FUN.speedwalk = { name: 'Speedwalk Record', desc: 'No running in the halls? Fine. Power-walk past the slow walkers in 3 levels: School, Airport, Train Station. Bump anyone and you\'re DISQUALIFIED.', best: 'Record', icon: '🚶' };
+{ const cp0 = currentPool; currentPool = function (zone) { if (G.fun === 'speedwalk' && zone !== 'cafe' && zone !== 'yard') return swL().pool; return cp0.apply(this, arguments); }; }
 // the yellow line: laid down at the start of a row, before that row is filled, so the row logic keeps a way through in its lane
 function swMaybeLine(z) {
-  const L = G.swLine, at = G.dist + z; if (L && !L.done) return;
-  if (at < 90 || at + 45 > SW_LEN || at - (G.swLastLine || 0) < 140 || G.patQ || Math.random() > 0.3) return;
+  const L = G.swLine, at = G.dist + z, lv = swL(); if (L && !L.done) return;
+  if (at < 90 || at + 45 > lv.len || at - (G.swLastLine || 0) < (lv.lines ? 90 : 140) || G.patQ || Math.random() > (lv.lines ? 0.55 : 0.3)) return;
   const len = Math.round(rand(32, 44)), lane = G.prevSafe || 0, o = addObj('yline', lane, z - 1, { len }); if (!o) return;
   G.swLine = { lane, from: at - 1, to: at - 1 + len, o, on: 0, tot: 0 }; G.swLastLine = at; G.lastPat = G.dist + len; // no hand-made combo across the line
 }
 { const sr0 = spawnRow; spawnRow = function (z) { if (G.fun === 'speedwalk') try { swMaybeLine(z); } catch (e) {} return sr0.apply(this, arguments); }; }
 // captions, in the big white style of the videos
-(function () { const st = document.createElement('style'); st.textContent = '#swCap{position:fixed;left:50%;top:27%;transform:translate(-50%,-6px);z-index:40;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;font:900 clamp(22px,5.6vw,42px)/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 0 3px #000,0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000,0 4px 10px rgba(0,0,0,.45)}#swCap.show{opacity:1;transform:translate(-50%,0)}#swCap.dq{color:#ff3b3b;font-size:clamp(28px,8vw,60px)}'; document.head.appendChild(st);
-  const d = document.createElement('div'); d.id = 'swCap'; document.body.appendChild(d); })();
+(function () { const st = document.createElement('style'); st.textContent = '#swCap{position:fixed;left:50%;top:27%;transform:translate(-50%,-6px);z-index:40;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;font:900 clamp(22px,5.6vw,42px)/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 0 3px #000,0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000,0 4px 10px rgba(0,0,0,.45)}#swCap.show{opacity:1;transform:translate(-50%,0)}#swCap.dq{color:#ff3b3b;font-size:clamp(28px,8vw,60px)}'
+  + '#swPick{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(12,14,34,.62)}#swPick.show{display:flex}#swPick .swCard{position:relative;width:min(92vw,470px);max-height:92vh;overflow:auto;background:#fffdf3;border:4px solid #1b1f3b;border-radius:20px;padding:18px 18px 12px;color:#1b1f3b;box-shadow:0 8px 0 #1b1f3b}#swPick h2{margin:0 0 4px;font-size:26px}#swPick p{margin:0 0 10px;opacity:.8}#swPick .swX{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:3px solid #1b1f3b;background:#ef476f;color:#fff;font-weight:900;cursor:pointer}'
+  + '#swPick .swLv{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:12px;border:3px solid #1b1f3b;border-radius:14px;background:#fff3c4;cursor:pointer;font:inherit;color:inherit}#swPick .swLv.lock{background:#e9ecef;opacity:.7;cursor:default}#swPick .swLv .i{font-size:34px;width:44px;text-align:center}#swPick .swLv b{display:block;font-size:18px}#swPick .swLv small{display:block;opacity:.8}#swPick .swLv em{display:block;font-style:normal;font-size:13px;font-weight:700;color:#9d0191;margin-top:2px}';
+  document.head.appendChild(st);
+  const d = document.createElement('div'); d.id = 'swCap'; document.body.appendChild(d);
+  const p = document.createElement('div'); p.id = 'swPick'; p.innerHTML = '<div class="swCard"><button class="swX" type="button" aria-label="Close">✕</button><h2>🚶 Speedwalk Record</h2><p>Walking only. Bump anyone and the attempt is disqualified. Finish a level to unlock the next.</p><div id="swLvs"></div></div>'; document.body.appendChild(p);
+  p.querySelector('.swX').onclick = () => { sfx('click'); p.classList.remove('show'); }; p.onclick = e => { if (e.target === p) p.classList.remove('show'); }; })();
+function swOpenPick() {
+  const box = $('swLvs'); box.innerHTML = ''; const B = swBest();
+  SW_LEVELS.forEach((L, i) => { const ok = swOpen(i), b = document.createElement('button'); b.type = 'button'; b.className = 'swLv' + (ok ? '' : ' lock');
+    b.innerHTML = '<span class="i"></span><div><b></b><small></small><em></em></div>'; b.querySelector('.i').textContent = ok ? L.icon : '🔒'; b.querySelector('b').textContent = (i + 1) + '. ' + L.name + ' · ' + L.len + 'm';
+    b.querySelector('small').textContent = L.desc; b.querySelector('em').textContent = ok ? (B[L.id] ? 'Record: ' + B[L.id].toFixed(2) + 's' : 'No record yet') : 'Finish ' + SW_LEVELS[i - 1].name + ' to unlock';
+    b.onclick = () => { if (!ok) { sfx('deny'); return; } sfx('click'); $('swPick').classList.remove('show'); save.swLast = i; persist(); G.swLevelNext = i; swOpenPick.go = true; try { startFun('speedwalk'); } finally { swOpenPick.go = false; } };
+    box.appendChild(b); });
+  $('swPick').classList.add('show');
+}
+{ const sf0 = startFun; startFun = function (id) { if (id === 'speedwalk' && !swOpenPick.go) { swOpenPick(); return; } return sf0.apply(this, arguments); }; }
 function swCap(txt, dq, ms) { const el = $('swCap'); if (!el) return; el.textContent = txt; el.classList.toggle('dq', !!dq); el.classList.add('show'); clearTimeout(swCap.t); swCap.t = setTimeout(() => el.classList.remove('show'), ms || 2300); }
 function swCapHide() { const el = $('swCap'); if (el) el.classList.remove('show'); clearTimeout(swCap.t); }
-{ const st0 = startRun; startRun = function () { swCapHide(); const r = st0.apply(this, arguments);
-  if (G.fun === 'speedwalk') { G.cfg = Object.assign({}, INF_CFG, { density: (INF_CFG.density || 0.5) + 0.12 }); Object.assign(G, { swT: 0, swPassed: 0, swLine: null, swLines: 0, swClean: 0, swLastLine: 0, swCapCd: 3, swPace: false, swScan: 0, swRes: null });
+{ const st0 = startRun; startRun = function () { swCapHide(); if ($('swPick')) $('swPick').classList.remove('show'); const r = st0.apply(this, arguments);
+  if (G.fun === 'speedwalk') { const lv = swL(); G.cfg = Object.assign({}, INF_CFG, { density: (INF_CFG.density || 0.5) + lv.dens }); Object.assign(G, { swT: 0, swPassed: 0, swLine: null, swLines: 0, swClean: 0, swLastLine: 0, swCapCd: 3, swPace: false, swScan: 0, swRes: null });
     $('heelyBtn').classList.remove('show'); // skates would be rolling, not walking
-    save.swSeen = 1; persist(); setTimeout(() => { if (G.scene === 'play' && G.fun === 'speedwalk') swCap(G.themeKey === 'terminal' ? 'airport speedwalk record attempt ✈️' : 'speedwalk record attempt', false, 2600); }, 600); }
+    if (lv.theme !== 'high') clearChase(); // no school hall monitor in the airport or the station
+    save.swSeen = 1; persist(); setTimeout(() => { if (G.scene === 'play' && G.fun === 'speedwalk') swCap(lv.cap, false, 2600); }, 600); }
   return r; }; }
 function swTick(dt) {
   if (G.dying) return false;
-  G.swT += dt; G.swCapCd = Math.max(0, G.swCapCd - dt);
+  const lv = swL(); G.swT += dt; G.swCapCd = Math.max(0, G.swCapCd - dt);
   for (const o of G.objs) { if (o.K.cat !== 'obs' || o.swP || o.knocked || o.flying || !(o.same || (o.vz === undefined && o.K.vz > 0))) continue;
     if (o.z < PZ - 0.8) { o.swP = 1; if (o.ignore) continue; G.swPassed++; if (G.swPassed % 10 === 0) popup(G.swPassed + ' SLOW WALKERS PASSED', '#ffffff'); } }
   const L = G.swLine;
@@ -11806,36 +11946,40 @@ function swTick(dt) {
   if (G.swScan <= 0) { G.swScan = 0.25; const lanes = new Set();
     for (const o of G.objs) if (o.K.cat === 'obs' && (o.same || o.K.vz > 0) && !o.knocked && o.z > PZ + 4 && o.z < PZ + 16) lanes.add(Math.round(o.x / laneW));
     if (lanes.size >= 2 && !G.swCapCd && G.swT > 4) { swCap('slow walkers 👎'); G.swCapCd = 9; }
-    const fb = (save.funBest || {}).speedwalk; if (fb && !G.swPace && G.dist > SW_LEN * 0.55 && G.swT / G.dist * SW_LEN < fb) { G.swPace = true; swCap('record pace 👀'); G.swCapCd = 6; } }
-  if (G.dist >= SW_LEN) { sfx('bell'); endRun(true, 'speedwalk'); return true; }
+    const fb = swBest()[lv.id]; if (fb && !G.swPace && G.dist > lv.len * 0.55 && G.swT / G.dist * lv.len < fb) { G.swPace = true; swCap('record pace 👀'); G.swCapCd = 6; } }
+  if (G.dist >= lv.len) { sfx('bell'); endRun(true, 'speedwalk'); return true; }
   return false;
 }
-function swHud() { setText('hBell', '⏱ ' + (G.swT || 0).toFixed(1) + 's'); setText('hDest', Math.min(SW_LEN, Math.floor(G.dist)) + ' / ' + SW_LEN + 'm · 🚶 ' + (G.swPassed || 0)); $('hProg').firstElementChild.style.width = clamp(G.dist / SW_LEN * 100, 0, 100) + '%'; }
+function swHud() { const n = swL().len; setText('hBell', '⏱ ' + (G.swT || 0).toFixed(1) + 's'); setText('hDest', Math.min(n, Math.floor(G.dist)) + ' / ' + n + 'm · 🚶 ' + (G.swPassed || 0)); $('hProg').firstElementChild.style.width = clamp(G.dist / n * 100, 0, 100) + '%'; }
+const swWalkers = n => n + ' slow walker' + (n === 1 ? '' : 's');
 function swEndLine(win) {
-  save.funBest = save.funBest || {}; const fb = save.funBest.speedwalk || 0, tt = Math.round(G.swT * 100) / 100, n = G.swPassed || 0, air = G.themeKey === 'terminal';
+  const lv = swL(), B = swBest(), fb = B[lv.id] || 0, tt = Math.round(G.swT * 100) / 100, n = G.swPassed || 0;
   const line = G.swLines ? ' · yellow line ' + G.swClean + '/' + G.swLines : '';
-  if (!win) { G.swRes = { dq: true, d: Math.floor(G.dist), n, air }; return 'Disqualified attempt at ' + Math.floor(G.dist) + 'm (passed ' + n + ' slow walker' + (n === 1 ? '' : 's') + ' first)'; }
-  const rec = !fb || tt < fb; if (rec) save.funBest.speedwalk = tt;
-  G.swRes = { t: tt, n, rec, air, lines: G.swLines, clean: G.swClean };
-  try { Analytics.log('speedwalk_finish', { time: Math.round(tt), passed: n, airport: air ? 1 : 0 }); } catch (e) {}
-  return (rec ? 'NEW SPEEDWALK RECORD: ' : 'Speedwalk analysis: ') + SW_LEN + 'm in ' + tt.toFixed(2) + 's · passed ' + n + ' slow walkers' + line + (rec ? '' : ' · record ' + fb.toFixed(2) + 's');
+  if (!win) { G.swRes = { dq: true, d: Math.floor(G.dist), n, lv }; return lv.name + ': disqualified at ' + Math.floor(G.dist) + 'm (passed ' + swWalkers(n) + ' first)'; }
+  const rec = !fb || tt < fb, first = !fb; if (rec) B[lv.id] = tt;
+  const nxt = SW_LEVELS[SW_LEVELS.indexOf(lv) + 1], unlocked = first && nxt;
+  if (unlocked) setTimeout(() => toast('UNLOCKED: ' + nxt.icon + ' ' + nxt.name.toUpperCase(), 'New Speedwalk level', 2400), 1400);
+  G.swRes = { t: tt, n, rec, lv, lines: G.swLines, clean: G.swClean };
+  try { Analytics.log('speedwalk_finish', { level: lv.id, time: Math.round(tt), passed: n }); } catch (e) {}
+  return lv.name + (rec ? ' · NEW RECORD: ' : ' · ') + lv.len + 'm in ' + tt.toFixed(2) + 's · passed ' + swWalkers(n) + line + (rec ? '' : ' · record ' + fb.toFixed(2) + 's') + (unlocked ? ' · unlocked ' + nxt.name + '!' : '');
 }
 { const cr0 = crash; crash = function () { const r = cr0.apply(this, arguments); if (G.fun === 'speedwalk' && G.dying) swCap('DISQUALIFIED ❌', true, 1800); return r; }; }
 { const uh0 = useHeelys; useHeelys = function () { if (G.fun === 'speedwalk') { sfx('deny'); toast('No skates in a speedwalk', 'Walking feet only!', 1200); return; } return uh0.apply(this, arguments); }; }
 { const or0 = offerRevive; offerRevive = function () { if (G.fun === 'speedwalk') return false; return or0.apply(this, arguments); }; }
 { const er0 = endRun; endRun = function () { if (G.fun === 'speedwalk' && arguments[0]) swCapHide(); return er0.apply(this, arguments); }; }
 { const sl0 = shareLine; shareLine = function () { const R = G.fun === 'speedwalk' ? G.swRes : null; if (!R) return sl0.apply(this, arguments);
-  return R.dq ? 'Hallway Dash 🚶 Speedwalk attempt DISQUALIFIED at ' + R.d + ' m after passing ' + R.n + ' slow walkers 💀'
-    : 'Hallway Dash 🚶 ' + (R.air ? 'Airport speedwalk' : 'Speedwalk') + (R.rec ? ' RECORD' : '') + ': ' + SW_LEN + ' m in ' + R.t.toFixed(2) + 's, passed ' + R.n + ' slow walkers 👎'; }; }
+  return R.dq ? 'Hallway Dash 🚶 ' + R.lv.name + ' speedwalk DISQUALIFIED at ' + R.d + ' m after passing ' + swWalkers(R.n) + ' 💀'
+    : 'Hallway Dash 🚶 ' + R.lv.name + ' speedwalk' + (R.rec ? ' RECORD' : '') + ': ' + R.lv.len + ' m in ' + R.t.toFixed(2) + 's, passed ' + swWalkers(R.n) + ' 👎'; }; }
 // on the Modes screen it sits at the top, and it has a tile on More (NEW until you try it)
-{ const bm0 = buildModes; buildModes = function () { const r = bm0.apply(this, arguments); try { const box = $('modeList');
-  for (const c of box.children) if (c.querySelector('b') && c.querySelector('b').textContent === FUN.speedwalk.name) { c.classList.add('daily'); if (!save.swSeen) c.querySelector('b').textContent += ' · NEW'; box.insertBefore(c, box.firstChild); break; } } catch (e) {} return r; }; }
+{ const bm0 = buildModes; buildModes = function () { const r = bm0.apply(this, arguments); try { const box = $('modeList'), B = swBest();
+  for (const c of box.children) if (c.querySelector('b') && c.querySelector('b').textContent === FUN.speedwalk.name) { c.classList.add('daily'); if (!save.swSeen) c.querySelector('b').textContent += ' · NEW';
+    c.querySelector('em').textContent = SW_LEVELS.map((L, i) => (swOpen(i) ? L.icon : '🔒') + ' ' + (B[L.id] ? B[L.id].toFixed(2) + 's' : '-')).join('  ·  '); box.insertBefore(c, box.firstChild); break; } } catch (e) {} return r; }; }
 { const b = document.createElement('button'); b.id = 'bSpeedwalk'; b.type = 'button'; b.textContent = 'Speedwalk Record'; const st = $('mStash'); if (st) st.appendChild(b); b.onclick = () => { sfx('click'); startFun('speedwalk'); }; }
 MORE_TILES.splice(1, 0, ['🚶', 'Speedwalk Record', 'bSpeedwalk', null, null, () => !save.swSeen]);
 HOME_QUICK.splice(1, 0, 'bSpeedwalk'); if ($('mQuick')) { $('mQuick').innerHTML = ''; placeHomeCards(); }
-// share link straight into it: /play/?sw (waits for the home screen like the other links)
+// share link straight into it: /play/?sw (waits for the home screen like the other links, then shows the level list)
 try { if (/[?&]sw(=|&|$)/.test(location.search)) { const q = new URLSearchParams(location.search); q.delete('sw'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); runDeepLink({ kind: 'sw' }); } } catch (e) {}
-{ const od0 = openDeepLink; openDeepLink = function (dl) { if (dl && dl.kind === 'sw') { startFun('speedwalk'); return; } return od0.apply(this, arguments); }; }
+{ const od0 = openDeepLink; openDeepLink = function (dl) { if (dl && dl.kind === 'sw') { swOpenPick(); return; } return od0.apply(this, arguments); }; }
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->
