@@ -2171,6 +2171,8 @@ const shoeDef = () => SHOP.shoe.find(p => p.id === save.shoe) || SHOP.shoe[0];
 const baseWeight = () => clamp(1 - (save.up.straps ? 0.2 : 0) + packDef().w - (charDef().perk === 'weight' ? 0.15 : 0), 0.2, 1);
 
 /* ---------------- THEMES ---------------- */
+  // round 52: Speedwalk Record's second course (shiny tiles, grey gate walls, blue signage)
+  terminal: { name: 'Airport Terminal', floorA: '#ece8e0', floorB: '#d9d4ca', wall: '#9fb3c8', wallUp: '#eef2f6', lockers: ['#7d8ea3', '#7d8ea3', '#1f5fa8', '#7d8ea3'], ceil: '#f9fbfd', light: '#ffffff', fog: '#e3eaf2', trim: '#1f5fa8', door: '#1f5fa8', doors: ['#1f5fa8', '#ffb703', '#7d8ea3', '#1f5fa8'], accent: '#ffb703', line: '#ffffff' },
 function hex(c) { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 const THEMES = {
   elem: { name: 'Elementary School', floorA: '#ffb04a', floorB: '#ff9a3a', wall: '#7bdff2', wallUp: '#d4f8ff', doors: ['#ff6b6b', '#4d96ff', '#6bcb77', '#ffd93d'], accent: '#ff6b6b', lockers: ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff'], ceil: '#fff6e0', light: '#fffde8', fog: '#ffe7b8', trim: '#ff9f1c', door: '#c47f3d', line: '#ffffff' },
@@ -4487,7 +4489,7 @@ function syncPlayer() {
   pp.root.rotation.y = Math.PI;
   pp.baseSc = lerp(pp.baseSc || runnerScale(), runnerScale(), 0.1); pp.wrap.scale.setScalar(pp.baseSc); pp.wrap.rotation.set(0, 0, 0);
   const ik = G.scene === 'play' && G.intro > 0 ? 1 - G.intro / INTRO : 1;
-  if (ik < 1) { const e = ik * ik * (3 - 2 * ik), turn = Math.min(1, ik * 3); pp.root.rotation.y = lerp(-0.55 + Math.PI * 2, Math.PI, turn * turn * (3 - 2 * turn)); pp.wrap.position.set(lerp(MENU_POS.x, P.x, e), 0, lerp(MENU_POS.z, 0, e)); a.pose('run', clamp(G.speed / 11.5, 1.0, 2.2), 0.12); a.update(FRAME_DT); followChest(pp); pp.shadow.position.y = 0.003; pp.aura.visible = false; pp.wheels.forEach(w => w.visible = false); return; } // you're the same size as the other students at your school
+  if (ik < 1) { const e = ik * ik * (3 - 2 * ik), turn = Math.min(1, ik * 3); pp.root.rotation.y = lerp(-0.55 + Math.PI * 2, Math.PI, turn * turn * (3 - 2 * turn)); pp.wrap.position.set(lerp(MENU_POS.x, P.x, e), 0, lerp(MENU_POS.z, 0, e)); if (G.fun === 'speedwalk') a.pose('walk', clamp(G.speed / 5.2, 1.5, 2.6), 0.12); else a.pose('run', clamp(G.speed / 11.5, 1.0, 2.2), 0.12); a.update(FRAME_DT); followChest(pp); pp.shadow.position.y = 0.003; pp.aura.visible = false; pp.wheels.forEach(w => w.visible = false); return; } // you're the same size as the other students at your school
   pp.wrap.position.set(inMenu ? 0 : P.x + (P.slam || 0), P.y, 0);
   const sliding = P.slide > 0 && !inMenu;
   const flying = G.scene === 'play' && G.pw.cheat > 0 && !G.dying, sledding = G.scene === 'play' && G.fun === 'sled' && !G.dying && !flying;
@@ -4503,6 +4505,7 @@ function syncPlayer() {
   else if (G.heely > 0 && G.scene === 'play') a.pose('idle', 0.6, 0.1); // rolling on the heel wheels
   else if (G.scene === 'play' && G.countdown > 0) a.pose('idle');
   else if (G.scene === 'over') a.pose(G.wonRun ? 'dance' : 'die');
+  else if (G.fun === 'speedwalk' && G.scene === 'play') a.pose('walk', clamp(G.speed / 5.2, 1.5, 2.6), 0.2); // round 52: a power walk, not a sprint
   else a.pose('run', clamp(G.speed / 11.5, 1.0, 2.2), 0.2);
   if (!pp.sled) { pp.sled = grp(null); box(pp.sled, 0.62, 0.06, 1.35, MS('#e63946', 0.4, 0.1), 0, 0.12, 0); const tip = cyl(pp.sled, 0.31, 0.06, MS('#e63946', 0.4, 0.1), 0, 0.2, -0.68); tip.rotation.z = Math.PI / 2; tip.scale.set(0.12, 0.6, 0.12); for (const x of [-0.27, 0.27]) box(pp.sled, 0.04, 0.04, 1.5, MS('#c0c4cc', 0.3, 0.9), x, 0.04, 0); scene.add(pp.sled); }
   pp.sled.visible = sledding; if (sledding) { pp.sled.position.set(P.x, P.y, 0.1); pp.sled.rotation.set(0, 0, clamp((P.x - P.lane * laneW) / laneW, -1, 1) * 0.35); if (Math.random() < 0.5) emit(P.x + rand(-0.3, 0.3), 0.1, 0.6, 1, '#ffffff', 1.6, 0.4, 0.14, 0, false, true); }
@@ -7032,6 +7035,7 @@ function spawnRowInner(z) {
   // the same empty lane, this row moves it over one lane and blocks the old one, so you have to switch.
   const idleWas = G.idleSafe || 0, forceMove = idleWas >= 2 && G.mode !== 'tutorial' && !G.easyRun;
   if (forceMove && safe === G.prevSafe) safe = G.prevSafe === 0 ? pick([-1, 1]) : 0;
+  if (G.swLine && G.dist + z > G.swLine.from - 3 && G.dist + z < G.swLine.to + 3) safe = G.swLine.lane; // round 52: the yellow line's lane always has a way through
   // shortcut through a classroom: an optional side lane with no obstacles and a stream of coins
   const sc = G.shortcut && G.objs.includes(G.shortcut) ? G.shortcut : null; if (!sc) G.shortcut = null;
   const scLane = sc && z > sc.z - 4 && z < sc.z + sc.len + 4 ? sc.lane : null;
@@ -7106,7 +7110,7 @@ function spawnRowInner(z) {
   if (G.scPlane && G.dist + z - PZ > G.scPlane) { G.scPlane = 0; G.lastPower = G.rowCount; addObj('cheat', safe, z - g * 0.5, { y: 1.0 }); }
   else if (G.rowCount - G.lastPower > 26 && Math.random() < 0.25) {
     G.lastPower = G.rowCount;
-    addObj(pick(['pass', 'cheat', 'energy', 'pass', 'cheat', 'energy', 'heelyPick', 'spring', 'gloves']), pick([-1, 0, 1]), z - g * 0.5, { y: 1.0 });
+    addObj(pick(G.fun === 'speedwalk' ? ['pass', 'cheat', 'spring', 'gloves', 'pass'] : ['pass', 'cheat', 'energy', 'pass', 'cheat', 'energy', 'heelyPick', 'spring', 'gloves']), pick([-1, 0, 1]), z - g * 0.5, { y: 1.0 });
   }
   // extras between rows: gold stars (rare), daily-word letters, event tokens
   const free = [-1, 0, 1].filter(l => !occ[l]);
@@ -7143,7 +7147,7 @@ function startRun(mode, idx) {
   G.hotd = mode === 'infinite' && !!G.hotdNext && !!G.seedRun; G.hotdNext = false;
   G.daily = mode === 'infinite' && !!G.dailyNext; G.dailyNext = false; G.trip = mode === 'infinite' && !G.daily ? (G.tripNext || null) : null; G.tripNext = null; G.lockTheme = null;
   if (mode === 'campaign') { const L = LEVELS[G.levelIdx]; G.cfg = L; G.themeKey = L.theme; laneW = L.laneW * LANE_SCALE; const sk = diff().camp * speedMode().mul * 1.12; G.timeLeft = Math.round(L.time / Math.min(1, sk) * (sk < 1 ? 1.12 : 1)); }
-  else { G.cfg = INF_CFG; G.themeKey = G.fun === 'sled' ? 'snowquad' : G.fixed ? 'high' : hallPick('locations').theme; laneW = INF_CFG.laneW * LANE_SCALE; G.infStage = 0; if (G.daily) G.lockTheme = dailyChallenge().theme; if (G.trip) G.lockTheme = 'trip_' + G.trip; if (G.lockTheme) G.themeKey = G.lockTheme; if (G.fun === 'ow') owStart(); }
+  else { G.cfg = INF_CFG; G.themeKey = G.fun === 'sled' ? 'snowquad' : G.fun === 'speedwalk' ? swTheme() : G.fixed ? 'high' : hallPick('locations').theme; laneW = INF_CFG.laneW * LANE_SCALE; G.infStage = 0; if (G.daily) G.lockTheme = dailyChallenge().theme; if (G.trip) G.lockTheme = 'trip_' + G.trip; if (G.lockTheme) G.themeKey = G.lockTheme; if (G.fun === 'speedwalk') G.lockTheme = G.themeKey; if (G.fun === 'ow') owStart(); }
   if (G.fun !== 'ow') G.ow = null;
   G.tut = null; G.tutHold = false; G.tutSlow = 1; $('tutPrompt').classList.remove('show', 'frozen');
   // first ever run: a real Infinite Run, a little slower, with swipe hints (and slow motion) the first time each kind of obstacle comes at you
@@ -7159,21 +7163,21 @@ G.lastQuiz = 0; G.lastShortcut = 0; G.lastLetter = -999; G.tpStart = undefined; 
   G.runT = 0; if (save.ghost) { delete save.ghost; }
   G.pushCd = 0; G.pushAnim = 0; G.padsT = 0; G.burstT = 0; G.burstCd = 0; G.lastJumpT = -9; G.shortcut = null;
   Object.assign(G, { revives: 0, adRevived: false, reviving: false, heely: 0, run: { jumps: 0, slides: 0, power: 0, dodges: 0, escapes: 0 }, pendingBoxes: 0, speedStage: 0, coinFrac: 0, boxTaken: false, score2: false, coins2: false, headTo: 0, trick: null, combo: 0, tricksLanded: 0 });
-  showBoostBar(mode);
+  showBoostBar(G.fun === 'speedwalk' ? 'tutorial' : mode); // round 52: no head starts in a record attempt
   if (charDef().perk === 'pass') G.pw.pass = 3;
   G.weight = baseWeight();
   Object.assign(P, { lane: 0, fromLane: 0, x: 0, y: 0, vy: 0, slide: 0, slideAge: 0, slideQ: false, rollQ: false, rollT: 0, fall: 0, fl: 0, ltx: 0, lx0: 0, lt: 9, ldur: 1, ldir: 0 }); G.highAir = false; G.onPlat = false; G.plat = null;
   G.speed = baseSpeed(); G.sbLast = 1; G.spMul = undefined; G.camFovB = 0; G.shakeT = 0;
   if (G.adOpen || Ads.cb) { $('adModal').classList.remove('show'); if (Ads.cb) Ads.finish(false); G.adOpen = false; } // safety: a new run always clears an ad that got stuck, so it can never freeze the runner
   { const nt = $('notice'); if (nt) nt.classList.remove('show'); }
-  G.scene = 'play'; G.countdown = 0; G.lastCount = 0; G.intro = fromMenu && mode !== 'campaign' ? INTRO : 0; G.caught = false; clearChase(); startChase(null, { role: 'monitor', t: 3.2, warmup: true, line: 'HEY! NO RUNNING!' }); try { schoolIntroToast(); } catch (e) {}
+  G.scene = 'play'; G.countdown = 0; G.lastCount = 0; G.intro = fromMenu && mode !== 'campaign' ? INTRO : 0; G.caught = false; clearChase(); startChase(null, { role: 'monitor', t: 3.2, warmup: true, line: G.fun === 'speedwalk' ? 'WALKING FEET ONLY!' : 'HEY! NO RUNNING!' }); try { schoolIntroToast(); } catch (e) {}
   if (mode !== 'tutorial') { if (cheatOn('flyer')) G.pw.cheat = pwTime('cheat') + 3; if (cheatOn('juiced')) G.pw.energy = pwTime('energy') + 3; }
   G.adminRun37 = adminOn() || ADM.used; G.cheated = unfairCheats() || G.adminRun37; G.shield = mode !== 'tutorial' && charDef().ab === 'shield' ? 1 : 0; P.dj = false;
   dayBest(); setText('hTop', (save.best || 0).toLocaleString()); setText('hToday', (save.dayBest.s || 0).toLocaleString()); $('hBadges').style.display = G.mode === 'infinite' && !G.fun ? '' : 'none';
   showScreen(null); $('popCol').innerHTML = ''; $('tutSkip').classList.toggle('show', mode === 'tutorial' || G.firstRun); $('hud').classList.add('show'); $('heelyBtn').classList.toggle('show', mode !== 'maker'); $('pushBtn').classList.toggle('show', mode !== 'tutorial' && pushUnlocked());
   if (mode !== 'tutorial' && pushUnlocked() && !save.pushIntro) { save.pushIntro = 1; persist(); setTimeout(() => { if (G.scene === 'play') toast('NEW: ✋ PUSH', 'Tap it to shove people out of your lane', 2200); }, 2600); }
   if (G.fun === 'coinrush') G.timeLeft = 60;
-  $('hCamp').style.visibility = mode === 'campaign' || G.fun === 'coinrush' || G.fun === 'trial' ? 'visible' : 'hidden';
+  $('hCamp').style.visibility = mode === 'campaign' || G.fun === 'coinrush' || G.fun === 'trial' || G.fun === 'speedwalk' ? 'visible' : 'hidden';
   setDark(G.fun === 'dark' || (mode === 'campaign' && !!LEVELS[G.levelIdx].night));
   G.rain = (mode === 'campaign' && !!LEVELS[G.levelIdx].rain) || (mode === 'infinite' && G.themeKey === 'college' && Math.random() < 0.35);
   if (G.rival) { scene.remove(G.rival.act.root); G.rival = null; }
@@ -7359,6 +7363,7 @@ function endRun(win, reason) {
     const fb = save.funBest[G.fun] || 0;
     if (G.fun === 'coinrush') { if (G.coins > fb) { save.funBest.coinrush = G.coins; funLine = 'New Coin Rush record: $' + G.coins + '!'; } else funLine = 'Coins grabbed: $' + G.coins + ' (best $' + fb + ')'; }
     else if (G.fun === 'race') { if (win) { save.funBest.race = (fb || 0) + 1; grant({ cash: 300, gs: 1 }); funLine = 'You beat ' + G.rival.name + ' to class! +$300 +1★ (wins: ' + save.funBest.race + ')'; } else funLine = 'So close! Wins so far: ' + (fb || 0); }
+    else if (G.fun === 'speedwalk') funLine = swEndLine(win);
     else if (G.fun === 'trial') { const tt = Math.round(G.trialT * 100) / 100; if (win && (!fb || tt < fb)) { save.funBest.trial = tt; funLine = 'New record: 1000m in ' + tt.toFixed(2) + 's!'; } else funLine = win ? '1000m in ' + tt.toFixed(2) + 's (best ' + (fb ? fb.toFixed(2) + 's' : '-') + ')' : 'Crashed before the finish line.'; }
     else { if (sc > fb) { save.funBest[G.fun] = sc; funLine = 'New ' + FUN[G.fun].name + ' record!'; } else funLine = FUN[G.fun].name + ' best: ' + fb.toLocaleString(); }
     persist();
@@ -7374,7 +7379,7 @@ function endRun(win, reason) {
   $('oCombo').textContent = G.comboBonus > 50 ? 'Combo bonus +' + Math.round(G.comboBonus).toLocaleString() + ' · best combo ' + (G.bestChain || 0) : ''; 
   G.earned = earned; $('bDouble').style.display = earned >= 20 && G.mode !== 'tutorial' ? 'block' : 'none'; $('bDouble').disabled = false; $('bDouble').textContent = '▶ Watch ad: double cash (+$' + earned + ')';
   if (G.mode !== 'tutorial' && !save.starterBought && !save.starterAd && stats().runs >= 3 && (save.starterSeen || 0) < 1 + Math.floor(stats().runs / 15)) setTimeout(() => { if (G.scene === 'over') openStarter(); }, 1200);
-  $('oTitle').textContent = G.fun === 'race' ? (win ? 'YOU WON!' : 'TOO SLOW!') : G.fun === 'coinrush' ? "TIME'S UP!" : G.fun === 'trial' && win ? 'FINISHED!' : win ? 'MADE IT!' : (reason === 'late' ? 'LATE!' : G.caught ? 'CAUGHT!' : 'OUCH!');
+  $('oTitle').textContent = G.fun === 'speedwalk' ? (win ? (G.swRes && G.swRes.rec ? 'NEW RECORD!' : 'FINISHED!') : 'DISQUALIFIED!') : G.fun === 'race' ? (win ? 'YOU WON!' : 'TOO SLOW!') : G.fun === 'coinrush' ? "TIME'S UP!" : G.fun === 'trial' && win ? 'FINISHED!' : win ? 'MADE IT!' : (reason === 'late' ? 'LATE!' : G.caught ? 'CAUGHT!' : 'OUCH!');
   $('oTitle').classList.toggle('win', !!win);
   const tokLine = G.runTok ? ' · +' + G.runTok + ' ' + currentEvent().token : '';
   $('oReason').textContent = (tokLine && !G.fun && !G.trip && !dcLine) ? (win ? 'You made it!' : G.deathMsg) + tokLine : dcLine ? dcLine + (win ? '' : ' · ' + G.deathMsg) : G.trip ? currentTrip().item + ' this run: ' + (G.run.souv || 0) + ' · total ' + tripSave().got + (win ? '' : ' · ' + G.deathMsg) : G.fun ? funLine + (win ? '' : ' · ' + G.deathMsg) : win && G.mode === 'campaign' ? 'You reached ' + L.dest + ' with ' + Math.ceil(G.timeLeft) + 's to spare! (+$' + bonus + ')' + (L.goal && L.goal.t !== 'boss' ? (G.goalOk ? ' · Goal done ★' : ' · Goal missed: ' + goalText(L)) : '') : win ? 'You made it!' : (reason === 'late' ? 'The bell rang before you reached ' + L.dest + '. Tardy slip!' : G.deathMsg);
@@ -7687,7 +7692,8 @@ function update(dt) {
   // round 44: power-ups, Burst, skates, head start and stumbles used to switch the speed in a single frame (x1.4 on, x1.4 off),
   // so the whole hallway lurched and it read as lag. The extra speed now eases in (~0.2 s) and out (~0.35 s).
   // Jumps are timed in seconds, so jump height (2.4 m) and head-hop chaining don't depend on this.
-  const spT = (G.headTo ? 4 : 1) * (G.pw.energy > 0 ? 1.35 : 1) * (G.heely > 0 ? 1.08 : 1) * (G.burstT > 0 ? 1.4 : 1) * (G.fun === 'sled' ? 1.15 : 1) * stumbleMul;
+  const swk = G.fun === 'speedwalk'; // round 52: speedwalking is walking pace, and nothing in it can make you run
+  const spT = swk ? SW_PACE * stumbleMul : (G.headTo ? 4 : 1) * (G.pw.energy > 0 ? 1.35 : 1) * (G.heely > 0 ? 1.08 : 1) * (G.burstT > 0 ? 1.4 : 1) * (G.fun === 'sled' ? 1.15 : 1) * stumbleMul;
   G.spMul = G.spMul === undefined ? spT : G.spMul + (spT - G.spMul) * (1 - Math.exp(-dt * (spT > G.spMul ? 5 : 3)));
   if (Math.abs(spT - G.spMul) < 0.002) G.spMul = spT;
   G.speed = baseSpeed() * G.spMul; // full running speed from the very first frame (the intro is only a camera move)
@@ -7705,6 +7711,7 @@ function update(dt) {
 
   if (G.fun === 'coinrush') { G.timeLeft -= wdt; if (G.timeLeft <= 0) { G.timeLeft = 0; sfx('bell'); endRun(true, 'coinrush'); return; } }
   if (G.fun === 'trial') { G.trialT += dt; if (G.dist >= 1000) { sfx('bell'); endRun(true, 'trial'); return; } }
+  if (G.fun === 'speedwalk' && swTick(dt)) return;
   if (G.ghost) updGhost(dt); if (G.heat) updHeat(dt); if (G.chOn) chalUpd(dt);
   waveTick(); patternTick(); comboFx(dt); milestoneTick(); if (G.ow) owTick(dt);
   if (G.fun === 'race') { if (!G.rival) startRival(); updRival(dt); if (G.dist >= 1000) { sfx('bell'); endRun(true, 'race'); return; } if (G.rival.d >= 1000) { G.deathMsg = G.rival.name + ' got to class first!'; sfx('deny'); endRun(false, 'race'); return; } }
@@ -7980,7 +7987,7 @@ function updateHUD() {
   { const sc = Math.floor(G.score); if (hudCache.scN !== sc) { hudCache.scN = sc; setText('hScore', sc.toLocaleString()); } } // toLocaleString only when the number changes
   { const cb = $('hCombo'), on = (G.chain || 0) > 0; setStyle('hCombo', 'display', on ? 'block' : 'none'); if (on) { setText('hComboT', 'COMBO x' + comboMul() + ' · ' + G.chain); setStyle('hComboBar', 'width', Math.round(clamp(G.chainT / COMBO_TIME * 100, 0, 100) * 2) / 2 + '%'); cb.classList.toggle('hot', comboMul() >= 3); } }
   { const d = Math.floor(G.dist); if (hudCache.dN !== d) { hudCache.dN = d; setText('hDist', d + ' m'); } } setText('hMult', 'x' + scoreMult());
-  setText('heelyCount', String(save.heelys || 0)); $('heelyBtn').classList.toggle('on', G.heely > 0); $('heelyBtn').classList.toggle('show', G.scene === 'play' && G.mode !== 'maker'); // round 40: always there in a run (like Push), even at 0: a tap says where to get more
+  setText('heelyCount', String(save.heelys || 0)); $('heelyBtn').classList.toggle('on', G.heely > 0); $('heelyBtn').classList.toggle('show', G.scene === 'play' && G.mode !== 'maker' && G.fun !== 'speedwalk'); // round 40: always there in a run (like Push), even at 0: a tap says where to get more
   { const on = G.scene === 'play' && G.stumble > 0 && !G.dying; $('chaseMeter').classList.toggle('show', on); if (on) setStyle('chaseFill', 'width', Math.round(clamp(G.stumble / chaseTime() * 100, 0, 100) * 2) / 2 + '%'); }
   { const m = scoreMult(); if (hudCache.mult !== m) { if (hudCache.mult !== undefined && G.scene === 'play') bumpEl('hMult', 1.5); hudCache.mult = m; } }
   setText('hCoins', '$' + G.coins); if (hudCache.coins !== G.coins) { if (G.coins > (hudCache.coins || 0) && G.scene === 'play') bumpEl('hCoins', 1.22); hudCache.coins = G.coins; }
@@ -7990,6 +7997,7 @@ function updateHUD() {
   const wp = agilityPts(G.weight);
   if (hudCache.w !== wp) { hudCache.w = wp; $('hW').style.width = (wp / 0.8) + '%'; $('hWt').textContent = '+' + wp; }
   if (G.fun === 'coinrush') { const tl = Math.max(0, Math.ceil(G.timeLeft)); setText('hBell', '⏱ 0:' + String(tl).padStart(2, '0')); setText('hDest', 'Coin Rush'); $('hBell').classList.toggle('warn', G.timeLeft < 10); $('hProg').firstElementChild.style.width = (G.timeLeft / 60 * 100) + '%'; }
+  if (G.fun === 'speedwalk') swHud();
   if (G.fun === 'trial') { setText('hBell', '⏱ ' + G.trialT.toFixed(1) + 's'); setText('hDest', Math.floor(G.dist) + ' / 1000m'); $('hProg').firstElementChild.style.width = clamp(G.dist / 10, 0, 100) + '%'; }
   if (G.mode === 'maker' && MK.play) mkHud();
   if (G.mode === 'campaign') {
@@ -8110,7 +8118,7 @@ function buildModes() {
     const d = document.createElement('button'); d.className = 'modeCard';
     d.innerHTML = '<span class="mi"></span><div><b></b><small></small><em></em></div>';
     d.querySelector('.mi').textContent = m.icon; d.querySelector('b').textContent = m.name; d.querySelector('small').textContent = m.desc;
-    const v = fb[id]; d.querySelector('em').textContent = m.best + ': ' + (v ? (id === 'trial' ? v.toFixed(2) + 's' : id === 'coinrush' ? '$' + v : v.toLocaleString()) : '-');
+    const v = fb[id]; d.querySelector('em').textContent = m.best + ': ' + (v ? (id === 'trial' || id === 'speedwalk' ? v.toFixed(2) + 's' : id === 'coinrush' ? '$' + v : v.toLocaleString()) : '-');
     d.onclick = () => { sfx('click'); startFun(id); }; box.appendChild(d);
   }
   document.querySelectorAll('#diffSeg button').forEach(b => b.classList.toggle('on', (save.difficulty || 'normal') === b.dataset.d)); syncSpeedSeg();
@@ -11734,6 +11742,100 @@ $('bMooreHidden').onclick = () => openMoore(0);
 MORE_TILES.splice(1, 0, ['🖥️', "Ms. Moore's Room", 'bMooreHidden', null, null, () => !save.mooreSeen]);
 HOME_QUICK.splice(1, 0, 'bMooreHidden'); if ($('mQuick')) { $('mQuick').innerHTML = ''; placeHomeCards(); }
 syncMooreDoor();
+
+/* ===================== ROUND 52: SPEEDWALK RECORD =====================
+   A walking-only mode in the style of POV "speedwalk record attempt" videos: you power-walk a 600 m course through a crowd
+   of slow walkers going the same way as you, weaving past them. Bump anyone and the attempt is DISQUALIFIED (no revives,
+   no head starts, no energy drinks or skates: that would be running). Fastest time is your record. Every other attempt
+   is in an airport terminal with travellers rolling suitcases. Now and then a yellow tactile line runs down one lane:
+   stay on it to the end for a bonus. Big white captions call out the moments ("slow walkers 👎", "record pace 👀").
+   Collision is untouched: the new traveller uses the same block hitbox fields as every other person. */
+const SW_LEN = 600, SW_PACE = 0.72;
+const SW_POOL = [['student', 6], ['walkers', 6], ['traveler', 5], ['group', 2], ['kidline', 1], ['backpack', 2], ['cone', 1], ['trash', 1], ['banner', 1], ['carry', 1]];
+const SW_POOL_AIR = [['traveler', 9], ['walkers', 5], ['student', 4], ['group', 2], ['backpack', 2], ['cone', 1], ['trash', 1], ['banner', 1]];
+function swTheme() { const n = save.swN || 0; save.swN = n + 1; return n % 2 ? 'terminal' : 'high'; }
+// slow walkers: in this mode every walking student heads the same way you do, at an easy stroll
+for (const k of ['student', 'walkers']) { const K = KINDS[k], f = K.init; K.init = function (o) { if (f) f.call(this, o); if (G.fun === 'speedwalk' && !o.queue && !o.fast) { o.same = true; o.vz = rand(0.9, 1.7); } }; }
+const SW_BAGS = ['#1d3557', '#e63946', '#2a9d8f', '#6c757d', '#ffb703', '#7b2cbf'];
+KINDS.traveler = { cat: 'obs', type: 'block', h: 1.75, hw: 0.45, d: 0.9, label: 'a traveler rolling a suitcase', who: 'student', chaseLine: 'Watch my BAG!',
+  init(o) { o.same = true; o.vz = rand(0.8, 1.5); o.col = pick(SW_BAGS); o.say = Math.random() < 0.3 ? pick(['Gate 12... gate 12...', 'Where\'s baggage claim?', '*on the phone*', 'We\'re gonna miss it!', 'Boarding in 5!']) : ''; },
+  build(o) { const g = new THREE.Group(); actorAt(o, g, 'student', -0.08, -0.18, Math.PI);
+    const s = grp(g, 0.24, 0, 0.3); s.rotation.x = -0.28; // trailing behind them, handle tipped up to their hand
+    box(s, 0.38, 0.52, 0.24, o.col, 0, 0.34, 0); box(s, 0.4, 0.04, 0.26, '#1b1f3b', 0, 0.6, 0); box(s, 0.03, 0.4, 0.2, '#1b1f3b', 0, 0.34, 0.125);
+    for (const x of [-0.1, 0.1]) cyl(s, 0.012, 0.42, '#adb5bd', x, 0.8, -0.06); box(s, 0.24, 0.035, 0.04, '#1b1f3b', 0, 1.01, -0.06);
+    for (const x of [-0.15, 0.15]) { const w = cyl(s, 0.045, 0.04, '#222', x, 0.05, 0.08); w.rotation.z = Math.PI / 2; }
+    blob(g, 0.6); return g; },
+  anim(o) { o.acts[0].pose('walk', 0.9); } };
+const swLineTex = () => canvasTex('swLine', 64, 64, (x, w, h) => { x.fillStyle = '#f2c200'; x.fillRect(0, 0, w, h); x.fillStyle = '#d9a400';
+  for (const cx of [14, 32, 50]) { x.beginPath(); x.roundRect ? x.roundRect(cx - 5, 8, 10, 48, 5) : x.rect(cx - 5, 8, 10, 48); x.fill(); } x.fillStyle = 'rgba(255,255,255,.35)'; for (const cx of [12, 30, 48]) x.fillRect(cx - 2, 10, 2, 44); });
+KINDS.yline = { cat: 'deco', label: 'a yellow tactile line',
+  build(o) { const g = new THREE.Group(), t = swLineTex().clone(); t.needsUpdate = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, Math.max(1, Math.round(o.len / 0.9)));
+    const f = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: t }), g, 0, 0.014, -o.len / 2, 0.7, o.len, 1); f.rotation.x = -Math.PI / 2; return g; } };
+FUN.speedwalk = { name: 'Speedwalk Record', desc: 'No running in the halls? Fine. Power-walk ' + SW_LEN + 'm past the slow walkers. Bump anyone and you\'re DISQUALIFIED.', best: 'Record', icon: '🚶' };
+{ const cp0 = currentPool; currentPool = function (zone) { if (G.fun === 'speedwalk' && zone !== 'cafe' && zone !== 'yard') return G.themeKey === 'terminal' ? SW_POOL_AIR : SW_POOL; return cp0.apply(this, arguments); }; }
+// the yellow line: laid down at the start of a row, before that row is filled, so the row logic keeps a way through in its lane
+function swMaybeLine(z) {
+  const L = G.swLine, at = G.dist + z; if (L && !L.done) return;
+  if (at < 90 || at + 45 > SW_LEN || at - (G.swLastLine || 0) < 140 || G.patQ || Math.random() > 0.3) return;
+  const len = Math.round(rand(32, 44)), lane = G.prevSafe || 0, o = addObj('yline', lane, z - 1, { len }); if (!o) return;
+  G.swLine = { lane, from: at - 1, to: at - 1 + len, o, on: 0, tot: 0 }; G.swLastLine = at; G.lastPat = G.dist + len; // no hand-made combo across the line
+}
+{ const sr0 = spawnRow; spawnRow = function (z) { if (G.fun === 'speedwalk') try { swMaybeLine(z); } catch (e) {} return sr0.apply(this, arguments); }; }
+// captions, in the big white style of the videos
+(function () { const st = document.createElement('style'); st.textContent = '#swCap{position:fixed;left:50%;top:27%;transform:translate(-50%,-6px);z-index:40;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s;font:900 clamp(22px,5.6vw,42px)/1.1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff;text-align:center;white-space:nowrap;text-shadow:0 0 3px #000,0 2px 0 #000,2px 0 0 #000,-2px 0 0 #000,0 -2px 0 #000,0 4px 10px rgba(0,0,0,.45)}#swCap.show{opacity:1;transform:translate(-50%,0)}#swCap.dq{color:#ff3b3b;font-size:clamp(28px,8vw,60px)}'; document.head.appendChild(st);
+  const d = document.createElement('div'); d.id = 'swCap'; document.body.appendChild(d); })();
+function swCap(txt, dq, ms) { const el = $('swCap'); if (!el) return; el.textContent = txt; el.classList.toggle('dq', !!dq); el.classList.add('show'); clearTimeout(swCap.t); swCap.t = setTimeout(() => el.classList.remove('show'), ms || 2300); }
+function swCapHide() { const el = $('swCap'); if (el) el.classList.remove('show'); clearTimeout(swCap.t); }
+{ const st0 = startRun; startRun = function () { swCapHide(); const r = st0.apply(this, arguments);
+  if (G.fun === 'speedwalk') { G.cfg = Object.assign({}, INF_CFG, { density: (INF_CFG.density || 0.5) + 0.12 }); Object.assign(G, { swT: 0, swPassed: 0, swLine: null, swLines: 0, swClean: 0, swLastLine: 0, swCapCd: 3, swPace: false, swScan: 0, swRes: null });
+    $('heelyBtn').classList.remove('show'); // skates would be rolling, not walking
+    save.swSeen = 1; persist(); setTimeout(() => { if (G.scene === 'play' && G.fun === 'speedwalk') swCap(G.themeKey === 'terminal' ? 'airport speedwalk record attempt ✈️' : 'speedwalk record attempt', false, 2600); }, 600); }
+  return r; }; }
+function swTick(dt) {
+  if (G.dying) return false;
+  G.swT += dt; G.swCapCd = Math.max(0, G.swCapCd - dt);
+  for (const o of G.objs) { if (o.K.cat !== 'obs' || o.swP || o.knocked || o.flying || !(o.same || (o.vz === undefined && o.K.vz > 0))) continue;
+    if (o.z < PZ - 0.8) { o.swP = 1; if (o.ignore) continue; G.swPassed++; if (G.swPassed % 10 === 0) popup(G.swPassed + ' SLOW WALKERS PASSED', '#ffffff'); } }
+  const L = G.swLine;
+  if (L && !L.done) { const o = L.o;
+    if (!G.objs.includes(o)) L.done = true;
+    else if (o.z < PZ && o.z + o.len > PZ) { if (!L.started) { L.started = true; swCap('stay on the yellow line 🟨'); G.swCapCd = 4; } L.tot += dt; if (Math.abs(P.x - o.x) < laneW * 0.42) { L.on += dt; G.score += dt * 40; } }
+    else if (L.started && o.z + o.len <= PZ) { L.done = true; G.swLines++; const k = L.on / Math.max(0.01, L.tot);
+      if (k >= 0.9) { G.swClean++; G.coins += 20; popup('STAYED ON THE LINE! +$20', '#ffd60a'); sfx('power'); } else popup('YELLOW LINE ' + Math.round(k * 100) + '%', '#ffd60a'); } }
+  G.swScan -= dt;
+  if (G.swScan <= 0) { G.swScan = 0.25; const lanes = new Set();
+    for (const o of G.objs) if (o.K.cat === 'obs' && (o.same || o.K.vz > 0) && !o.knocked && o.z > PZ + 4 && o.z < PZ + 16) lanes.add(Math.round(o.x / laneW));
+    if (lanes.size >= 2 && !G.swCapCd && G.swT > 4) { swCap('slow walkers 👎'); G.swCapCd = 9; }
+    const fb = (save.funBest || {}).speedwalk; if (fb && !G.swPace && G.dist > SW_LEN * 0.55 && G.swT / G.dist * SW_LEN < fb) { G.swPace = true; swCap('record pace 👀'); G.swCapCd = 6; } }
+  if (G.dist >= SW_LEN) { sfx('bell'); endRun(true, 'speedwalk'); return true; }
+  return false;
+}
+function swHud() { setText('hBell', '⏱ ' + (G.swT || 0).toFixed(1) + 's'); setText('hDest', Math.min(SW_LEN, Math.floor(G.dist)) + ' / ' + SW_LEN + 'm · 🚶 ' + (G.swPassed || 0)); $('hProg').firstElementChild.style.width = clamp(G.dist / SW_LEN * 100, 0, 100) + '%'; }
+function swEndLine(win) {
+  save.funBest = save.funBest || {}; const fb = save.funBest.speedwalk || 0, tt = Math.round(G.swT * 100) / 100, n = G.swPassed || 0, air = G.themeKey === 'terminal';
+  const line = G.swLines ? ' · yellow line ' + G.swClean + '/' + G.swLines : '';
+  if (!win) { G.swRes = { dq: true, d: Math.floor(G.dist), n, air }; return 'Disqualified attempt at ' + Math.floor(G.dist) + 'm (passed ' + n + ' slow walker' + (n === 1 ? '' : 's') + ' first)'; }
+  const rec = !fb || tt < fb; if (rec) save.funBest.speedwalk = tt;
+  G.swRes = { t: tt, n, rec, air, lines: G.swLines, clean: G.swClean };
+  try { Analytics.log('speedwalk_finish', { time: Math.round(tt), passed: n, airport: air ? 1 : 0 }); } catch (e) {}
+  return (rec ? 'NEW SPEEDWALK RECORD: ' : 'Speedwalk analysis: ') + SW_LEN + 'm in ' + tt.toFixed(2) + 's · passed ' + n + ' slow walkers' + line + (rec ? '' : ' · record ' + fb.toFixed(2) + 's');
+}
+{ const cr0 = crash; crash = function () { const r = cr0.apply(this, arguments); if (G.fun === 'speedwalk' && G.dying) swCap('DISQUALIFIED ❌', true, 1800); return r; }; }
+{ const uh0 = useHeelys; useHeelys = function () { if (G.fun === 'speedwalk') { sfx('deny'); toast('No skates in a speedwalk', 'Walking feet only!', 1200); return; } return uh0.apply(this, arguments); }; }
+{ const or0 = offerRevive; offerRevive = function () { if (G.fun === 'speedwalk') return false; return or0.apply(this, arguments); }; }
+{ const er0 = endRun; endRun = function () { if (G.fun === 'speedwalk' && arguments[0]) swCapHide(); return er0.apply(this, arguments); }; }
+{ const sl0 = shareLine; shareLine = function () { const R = G.fun === 'speedwalk' ? G.swRes : null; if (!R) return sl0.apply(this, arguments);
+  return R.dq ? 'Hallway Dash 🚶 Speedwalk attempt DISQUALIFIED at ' + R.d + ' m after passing ' + R.n + ' slow walkers 💀'
+    : 'Hallway Dash 🚶 ' + (R.air ? 'Airport speedwalk' : 'Speedwalk') + (R.rec ? ' RECORD' : '') + ': ' + SW_LEN + ' m in ' + R.t.toFixed(2) + 's, passed ' + R.n + ' slow walkers 👎'; }; }
+// on the Modes screen it sits at the top, and it has a tile on More (NEW until you try it)
+{ const bm0 = buildModes; buildModes = function () { const r = bm0.apply(this, arguments); try { const box = $('modeList');
+  for (const c of box.children) if (c.querySelector('b') && c.querySelector('b').textContent === FUN.speedwalk.name) { c.classList.add('daily'); if (!save.swSeen) c.querySelector('b').textContent += ' · NEW'; box.insertBefore(c, box.firstChild); break; } } catch (e) {} return r; }; }
+{ const b = document.createElement('button'); b.id = 'bSpeedwalk'; b.type = 'button'; b.textContent = 'Speedwalk Record'; const st = $('mStash'); if (st) st.appendChild(b); b.onclick = () => { sfx('click'); startFun('speedwalk'); }; }
+MORE_TILES.splice(1, 0, ['🚶', 'Speedwalk Record', 'bSpeedwalk', null, null, () => !save.swSeen]);
+HOME_QUICK.splice(1, 0, 'bSpeedwalk'); if ($('mQuick')) { $('mQuick').innerHTML = ''; placeHomeCards(); }
+// share link straight into it: /play/?sw (waits for the home screen like the other links)
+try { if (/[?&]sw(=|&|$)/.test(location.search)) { const q = new URLSearchParams(location.search); q.delete('sw'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); runDeepLink({ kind: 'sw' }); } } catch (e) {}
+{ const od0 = openDeepLink; openDeepLink = function (dl) { if (dl && dl.kind === 'sw') { startFun('speedwalk'); return; } return od0.apply(this, arguments); }; }
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->
