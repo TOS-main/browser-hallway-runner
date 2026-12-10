@@ -6820,6 +6820,7 @@ function gap() { const g0 = clamp(G.speed / speedMode().mul * 0.95, 11, 26) * (G
 // through. Spacing comes from the real jump (jumpAirT), which itself is unchanged.
 function jGap() { return Math.max(6, G.speed || 10) * (jumpAirT() + 0.3); }
 function jSoon(lane, z, safe) { const h = G.dist + z, jz = G.jz || {}; return h - (jz[lane] ?? -1e9) < jGap() || (safe && h - (jz.safe ?? -1e9) < jGap()); }
+  const keepParts = !!o.hbParts, parts = keepParts ? null : [], subs = [o.handle, o.spin, o.sw, o.hinge].filter(Boolean); // round 51: pieces are measured once, before the model is merged
 function jMark(k, lane, z, safe) { const t = KINDS[k] && KINDS[k].type; if (t !== 'low' && t !== 'high') return; const jz = G.jz || (G.jz = {}), h = G.dist + z; jz[lane] = Math.max(jz[lane] ?? -1e9, h); if (safe) jz.safe = Math.max(jz.safe ?? -1e9, h); }
 
 /* ---------------- SPAWNING ---------------- */
@@ -6827,6 +6828,7 @@ function jMark(k, lane, z, safe) { const t = KINDS[k] && KINDS[k].type; if (t !=
 const smallObs = K => K.cat === 'obs' && K.type === 'low';
 function hidesSomething(lane, z, y) { if (G.mode === 'tutorial' || G.mode === 'maker' || y > 1.9) return false; for (const o of G.objs) if (smallObs(o.K) && !o.ignore && Math.abs(o.x - lane * laneW) < 0.9 && o.z > z - 0.5 && o.z - z < 11 && y < (o.K.h || 0.8) + 0.9) return true; return false; }
 /* HIT BOXES THAT MATCH WHAT YOU SEE
+    if (parts) { let sub = null; for (let q = m.parent; q && q !== o.mesh; q = q.parent) if (subs.includes(q)) { sub = q; break; } hbPieces51(parts, m, sub || o.mesh, sub); }
    Every obstacle's hit box is measured from its own 3D model when it appears (and again while a door swings open),
    instead of using hand-typed sizes. Before this, some boxes were much wider than the object (a WET FLOOR sign hit you
    0.4 m past its edge, a trash can 0.2 m, an open locker door covered the whole lane while only reaching halfway): those
@@ -6844,12 +6846,54 @@ function fitHitbox(o) {
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     _hbTmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld).applyMatrix4(_hbInv); _hbBox.union(_hbTmp);
   });
-  for (const a of o.acts || []) { if (!a.root.visible) continue; a.root.updateMatrixWorld(true); a.root.getWorldPosition(_hbV).applyMatrix4(_hbInv); const sc = a.spec.scale || 1;
-    _hbBox.expandByPoint(_hbTmp.min.set(_hbV.x - 0.25 * sc, 0, _hbV.z - 0.2 * sc)); _hbBox.expandByPoint(_hbTmp.max.set(_hbV.x + 0.25 * sc, 1.78 * sc, _hbV.z + 0.2 * sc)); }
+  for (const a of o.acts || []) { if (!a.root.visible) continue; a.root.updateMatrixWorld(true); a.root.getWorldPosition(_hbV).applyMatrix4(_hbInv); const sc = a.spec.scale || 1, y0 = Math.max(0, _hbV.y); // stacked cheerleaders stand on each other
+    _hbTmp.min.set(_hbV.x - 0.25 * sc, y0, _hbV.z - 0.2 * sc); _hbTmp.max.set(_hbV.x + 0.25 * sc, y0 + 1.78 * sc, _hbV.z + 0.2 * sc); _hbBox.union(_hbTmp); if (parts) parts.push(hbPart51(_hbTmp)); }
   if (_hbBox.isEmpty()) return;
+  if (parts) { o.hbParts = parts.length && parts.length <= 160 ? parts : null; o.hbPad = parts.some(q => q.sub) ? 0.35 : 0; } // moving pieces (a swinging mop) can reach a little past where they were measured
   const top = _hbBox.max.y;
   o.hb = { cx: (_hbBox.min.x + _hbBox.max.x) / 2, cz: (_hbBox.min.z + _hbBox.max.z) / 2, hw: Math.max(0.12, (_hbBox.max.x - _hbBox.min.x) / 2), hd: Math.max(0.08, (_hbBox.max.z - _hbBox.min.z) / 2),
     h: K.type === 'block' ? top : Math.min(K.h || top, top) };
+}
+/* ROUND 51: HIT BOXES ARE THE PIECES YOU SEE
+   One box around the whole object still had empty air in it: the WET PAINT plank counted from the floor to the top of the
+   ladders, so jumping it always crashed even when you were clearly above the paint cans; the space under a plank, between
+   a table's legs or above a cart's handle counted too. Now each piece of the model (plank, can, ladder leg, table top,
+   each person's body) keeps its own box, measured before the model is merged for drawing, and you only hit something if
+   your body (feet to head, about 0.44 m wide) actually overlaps one of those pieces. The whole-object box is only the
+   first, cheap check. Kept as before: sliding always gets under high things, head hops (and their chaining), jump height.
+   Flat things on the floor (puddles, spilled trays) count up to ankle height, so you still have to jump them. */
+const RUN_H51 = 1.7, SLIDE_H51 = 0.85, RUN_FOOT51 = 0.12, RUN_HW51 = 0.22, RUN_HD51 = 0.15;
+// One piece of a model, as boxes in the object's frame (or in its moving sub-group's frame). A long thin piece that is
+// tilted (a mop handle, a ladder leg) is cut into short lengths first, so its boxes hug the stick instead of filling the
+// whole square around it.
+const _pM51 = new THREE.Matrix4(), _pB51 = new THREE.Box3(), _pI51 = new THREE.Matrix4();
+function hbPieces51(parts, m, frame, sub) {
+  _pI51.copy(frame.matrixWorld).invert(); _pM51.multiplyMatrices(_pI51, m.matrixWorld);
+  const bb = m.geometry.boundingBox, sz = [bb.max.x - bb.min.x, bb.max.y - bb.min.y, bb.max.z - bb.min.z], sc = new THREE.Vector3().setFromMatrixScale(_pM51);
+  const len = [sz[0] * sc.x, sz[1] * sc.y, sz[2] * sc.z], ax = len.indexOf(Math.max(...len)), other = Math.max(...len.filter((_, i) => i !== ax));
+  const n = len[ax] > 0.4 && len[ax] > other * 2.5 ? Math.min(14, Math.ceil(len[ax] / 0.18)) : 1, key = ['x', 'y', 'z'][ax];
+  for (let k = 0; k < n; k++) { _pB51.copy(bb); _pB51.min[key] = bb.min[key] + sz[ax] * k / n; _pB51.max[key] = bb.min[key] + sz[ax] * (k + 1) / n;
+    if (sub) { const q = { sub, lb: _pB51.clone().applyMatrix4(_pM51) }; parts.push(q); } else parts.push(hbPart51(_pB51.applyMatrix4(_pM51))); }
+}
+function hbPart51(b) { const y0 = Math.max(0, b.min.y); let y1 = b.max.y; if (y0 < 0.05 && y1 < 0.26) y1 = 0.26; // flat on the floor: ankle high
+  return { cx: (b.min.x + b.max.x) / 2, cz: (b.min.z + b.max.z) / 2, hw: (b.max.x - b.min.x) / 2, hd: (b.max.z - b.min.z) / 2, y0, y1 }; }
+function touchParts51(o, sliding, ahead) {
+  const ps = o.hbParts; if (!ps) return true; // no pieces measured: the whole box (already touching) decides
+  const f = P.y + RUN_FOOT51, hd = P.y + (sliding ? SLIDE_H51 : RUN_H51);
+  let subM = null;
+  for (let p of ps) {
+    if (p.sub) { // a moving piece: put its box where the piece is right now
+      if (!subM) { o.mesh.updateMatrixWorld(true); subM = new Map(); _hbInv.copy(o.mesh.matrixWorld).invert(); }
+      let M = subM.get(p.sub); if (!M) { M = new THREE.Matrix4().multiplyMatrices(_hbInv, p.sub.matrixWorld); subM.set(p.sub, M); }
+      p = hbPart51(_pB51.copy(p.lb).applyMatrix4(M));
+    }
+    if (p.y1 <= f || p.y0 >= hd) continue;
+    if (Math.abs(o.x + p.cx - P.x) >= p.hw + RUN_HW51) continue;
+    const pz = o.z - p.cz, dz = Math.abs(pz - PZ);
+    if (dz >= p.hd + RUN_HD51 + (pz >= PZ ? ahead : 0)) continue;
+    return true;
+  }
+  return false;
 }
 const hbW = o => o.hb ? o.hb.hw : (o.K.hw || 0.5), hbD = o => o.hb ? o.hb.hd : (o.K.d || 0.5) / 2, hbH = o => o.hb ? o.hb.h : (o.K.h || 1.8);
 const hbX = o => o.x + (o.hb ? o.hb.cx : 0), hbZ = o => o.z - (o.hb ? o.hb.cz : 0); // the object's local +z faces the runner
@@ -6864,7 +6908,7 @@ function addObj(kind, lane, z, extra) {
   const seeded = Math.random; if (G.fixed) Math.random = REAL_RANDOM; // looks are random for everyone; only the layout follows the weekly seed
   const pooled = OBJ_POOL[kind] && OBJ_POOL[kind].pop();
   if (pooled) { o.mesh = pooled; o.spin = pooled.userData.spin; o.glow = pooled.userData.glow; pooled.visible = true; pooled.rotation.set(0, 0, 0); pooled.scale.setScalar(1); if (o.spin) { o.spin.rotation.set(0, 0, 0); o.spin.position.set(0, 0, 0); } objLayer.add(pooled); }
-  else try { if (K.build) { o.mesh = K.build(o); if (K.power && o.spin) { const ring = mesh(GEO.torusP || (GEO.torusP = new THREE.TorusGeometry(0.62, 0.045, 6, 28)), MGlow('#ffffff', 0.85), o.mesh, 0, 0, 0, 1, 1, 1); o.ring = ring; } bake(o.mesh, !!K.deep, o.bell ? new Set([o.bell]) : null); for (const sub of [o.spin, o.sw, o.handle]) if (sub) bake(sub, true); if (K.cat === 'pick') addPickGlow(o); if (K.cat === 'obs') { setShadow(o.mesh, true, false); fitHitbox(o); if ((K.type === 'low' || K.type === 'high') && !K.cross) floorMark(o); } objLayer.add(o.mesh); if (OBJ_POOL[kind]) { o.mesh.userData.pool = kind; o.mesh.userData.spin = o.spin; o.mesh.userData.glow = o.glow; } } } finally { Math.random = seeded; }
+  else try { if (K.build) { o.mesh = K.build(o); if (K.cat === 'obs') fitHitbox(o); if (K.power && o.spin) { const ring = mesh(GEO.torusP || (GEO.torusP = new THREE.TorusGeometry(0.62, 0.045, 6, 28)), MGlow('#ffffff', 0.85), o.mesh, 0, 0, 0, 1, 1, 1); o.ring = ring; } bake(o.mesh, !!K.deep, o.bell ? new Set([o.bell]) : null); for (const sub of [o.spin, o.sw, o.handle]) if (sub) bake(sub, true); if (K.cat === 'pick') addPickGlow(o); if (K.cat === 'obs') { setShadow(o.mesh, true, false); if ((K.type === 'low' || K.type === 'high') && !K.cross) floorMark(o); } objLayer.add(o.mesh); if (OBJ_POOL[kind]) { o.mesh.userData.pool = kind; o.mesh.userData.spin = o.spin; o.mesh.userData.glow = o.glow; } } } finally { Math.random = seeded; }
   G.objs.push(o); return o;
 }
 // Things dropped in on the fly (cafeteria trays, the bully's balls) used to land wherever the runner was, even right where
@@ -7808,11 +7852,12 @@ function update(dt) {
       // The runner's body is about 0.44 m wide and 0.3 m deep. Ahead, the box also reaches as far as the object moved this
       // frame, so a fast frame can't skip through it, but no further: no more 0.3 m of empty air counting as a hit.
       const zIn = hbZ(o) >= PZ ? dz < ohd + 0.15 + Math.min(0.6, G.speed * dt) : dz < ohd + 0.15;
-      if ((zIn && dx < ohw + 0.22) || hopZone) {
+      const pad = o.hbPad || 0, zIn51 = pad ? (hbZ(o) >= PZ ? dz < ohd + pad + 0.15 + Math.min(0.6, G.speed * dt) : dz < ohd + pad + 0.15) : zIn;
+      if ((zIn51 && dx < ohw + pad + 0.22) || hopZone) {
         let hit = false;
-        if (K.type === 'low') hit = P.y < oh - 0.12;
-        else if (K.type === 'high') hit = !sliding || P.y > 0.2;
-        else hit = !(G.highAir && P.y > oh - 0.1) && !(P.y > oh + 0.3); // high enough (spring shoes, a table, a big jump) = you sail right over
+        if (K.type === 'high' && sliding && P.y <= 0.2) hit = false; // a slide always gets under high things
+        else if (K.type === 'block' && G.highAir && P.y > oh - 0.1) hit = false; // spring shoes / a hop: sail right over
+        else hit = touchParts51(o, sliding, Math.min(0.6, G.speed * dt)); // round 51: only the pieces you can see
         if (hopZone) { // HEAD HOP: land on their head and bounce off
           o.hopped = true; o.ignore = true; P.vy = hopBounceV(hh); // the same jump as from the floor, measured from the top of their head
           P.dj = false; G.highAir = true; o.shout = 1.4; o.say = pick(['MY HEAD!', 'Hey!!', 'OW!', 'Watch it!']);
