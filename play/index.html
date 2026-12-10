@@ -848,22 +848,22 @@ body.homeWide .mSide .worldCard .cTxt{text-align:left}
 /* ---- round 27: open, scrollable screens on phones (like the big mobile runners): menus fill the whole screen edge to edge,
    the title bar and tabs stay pinned while everything under them scrolls at full size. Nothing is shrunk to fit. ---- */
 @media (max-width:640px){
-  .screen:not(#sMenu):not(#sOver){padding:0!important;justify-content:flex-start}
-  .screen:not(#sMenu):not(#sOver)>.panel{width:100%!important;max-width:none!important;height:100%;max-height:none;border-radius:0;border:none;box-shadow:none;
+  .screen:not(#sMenu):not(#sOver):not(#sMoore){padding:0!important;justify-content:flex-start}
+  .screen:not(#sMenu):not(#sOver):not(#sMoore)>.panel{width:100%!important;max-width:none!important;height:100%;max-height:none;border-radius:0;border:none;box-shadow:none;
     padding:0 14px max(24px,env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch;scroll-padding-top:120px}
-  .screen:not(#sMenu):not(#sOver)>.panel>.topbar{position:sticky;top:0;z-index:5;margin:0 -14px 8px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;background:var(--paper);border-bottom:3px solid var(--ink);box-shadow:0 6px 12px -8px rgba(0,0,0,.35)}
-  .screen:not(#sMenu):not(#sOver)>.panel>.topbar h2{font-size:26px;white-space:nowrap}
-  .screen:not(#sMenu):not(#sOver)>.panel>h2:first-of-type{position:sticky;top:0;z-index:5;margin:0 -14px 10px;padding:max(14px,env(safe-area-inset-top)) 64px 12px 14px;background:var(--paper);border-bottom:3px solid var(--ink);box-shadow:0 6px 12px -8px rgba(0,0,0,.35);font-size:26px}
+  .screen:not(#sMenu):not(#sOver):not(#sMoore)>.panel>.topbar{position:sticky;top:0;z-index:5;margin:0 -14px 8px;padding:max(12px,env(safe-area-inset-top)) 14px 10px;background:var(--paper);border-bottom:3px solid var(--ink);box-shadow:0 6px 12px -8px rgba(0,0,0,.35)}
+  .screen:not(#sMenu):not(#sOver):not(#sMoore)>.panel>.topbar h2{font-size:26px;white-space:nowrap}
+  .screen:not(#sMenu):not(#sOver):not(#sMoore)>.panel>h2:first-of-type{position:sticky;top:0;z-index:5;margin:0 -14px 10px;padding:max(14px,env(safe-area-inset-top)) 64px 12px 14px;background:var(--paper);border-bottom:3px solid var(--ink);box-shadow:0 6px 12px -8px rgba(0,0,0,.35);font-size:26px}
   #sShop .panel>.tabs{position:sticky;top:calc(var(--hdr,62px) - 1px);z-index:4;margin:8px -14px;border-radius:0;border-left:none;border-right:none;padding:6px 10px;
     scroll-snap-type:x proximity;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
   #sShop .panel>.tabs .tab{flex:0 0 auto;padding:10px 14px;font-size:15px;scroll-snap-align:start}
   #sShop #preview{width:190px;height:190px}
   #sShop .items{gap:12px}
   #sShop .item{min-height:0}
-  .screen:not(#sMenu):not(#sOver)>.panel>.btn[data-back]{margin-top:18px}
+  .screen:not(#sMenu):not(#sOver):not(#sMoore)>.panel>.btn[data-back]{margin-top:18px}
   .moreGrid{gap:12px!important}
-  .screen:not(#sMenu):not(#sOver)>.panel>.screenX{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;margin:0;z-index:8}
-  .screen:not(#sMenu):not(#sOver)>.panel>.topbar{padding-right:64px}
+  .screen:not(#sMenu):not(#sOver):not(#sMoore)>.panel>.screenX{position:fixed;top:max(10px,env(safe-area-inset-top));right:12px;margin:0;z-index:8}
+  .screen:not(#sMenu):not(#sOver):not(#sMoore)>.panel>.topbar{padding-right:64px}
 }
 
 /* round 28: Compete tab + live races */
@@ -911,6 +911,37 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 .chResRows{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
 .chResRows div{display:flex;justify-content:space-between;align-items:center;border:3px solid var(--ink);border-radius:12px;padding:7px 10px;font-weight:900;background:#fff;color:#1d2340}
 .chResRows div.win{background:#c9ffd9}.chResRows div small{font-weight:700;opacity:.75}
+/* round 50: Ms. Moore's Room */
+.mooreDoor{position:absolute;z-index:3;transform:translate(-50%,-100%);display:none;flex-direction:column;align-items:center;gap:1px;font-family:'Luckiest Guy',sans-serif;font-size:16px;letter-spacing:.5px;color:#fff;background:linear-gradient(180deg,#a66bff,#6a2fd6);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:6px 12px 5px;cursor:pointer;white-space:nowrap;-webkit-text-stroke:.6px var(--ink);animation:mrBob 2.4s ease-in-out infinite}
+.mooreDoor small{font-family:inherit;font-size:11px;color:#ffe066;-webkit-text-stroke:0;letter-spacing:.3px}
+.mooreDoor.show{display:flex}
+.mooreDoor.new::after{content:'NEW';position:absolute;top:-10px;right:-12px;background:#ef476f;color:#fff;font-size:11px;padding:2px 6px;border-radius:8px;border:2px solid var(--ink);-webkit-text-stroke:0}
+@keyframes mrBob{0%,100%{margin-top:0}50%{margin-top:-5px}}
+.screen.mooreScreen{background:none;display:none;padding:0;justify-content:flex-start;align-items:stretch;overflow:hidden}
+.screen.mooreScreen.show{display:block}
+.mrTop{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:10px;z-index:2}
+.mrTop .mrBack{width:auto;margin:0;padding:9px 14px}
+.mrTitle{flex:1;font-family:'Luckiest Guy',sans-serif;font-size:26px;color:#fff;-webkit-text-stroke:1.2px var(--ink);text-shadow:0 3px 0 var(--ink);line-height:1.05}
+.mrTitle small{display:block;font-size:13px;color:#ffe066;-webkit-text-stroke:.5px var(--ink);text-shadow:0 2px 0 var(--ink)}
+.mrTop .pills{display:flex;gap:6px}
+.mrBubble{position:absolute;z-index:2;transform:translate(-50%,-100%);max-width:min(300px,70vw);background:#fff;color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:8px 12px;font-weight:800;font-size:14px;line-height:1.25;box-shadow:0 4px 0 var(--ink);display:none;pointer-events:none}
+.mrBubble::after{content:'';position:absolute;left:50%;bottom:-12px;margin-left:-9px;border:9px solid transparent;border-top-color:var(--ink);border-bottom:0}
+.mrBubble.show{display:block}
+.mrPanel{position:absolute;right:16px;top:78px;bottom:16px;width:min(430px,44vw);display:flex;flex-direction:column;gap:8px;padding:12px;max-height:none}
+.mrTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mrTab{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 8px 6px 34px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
+.mrTab i{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:22px;height:22px;border-radius:50%;background:var(--c);color:#fff;font-style:normal;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;border:2px solid var(--ink)}
+.mrTab b{font-size:13px;line-height:1.1}.mrTab small{font-size:11px;opacity:.75}
+.mrTab.on{background:var(--c);color:#fff}.mrTab.on b{color:#fff}.mrTab.on i{background:#fff;color:var(--ink)}
+.mrHead{font-family:'Luckiest Guy',sans-serif;font-size:19px;color:var(--c);-webkit-text-stroke:.8px var(--ink);letter-spacing:.5px}
+.mrItems{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:2px}
+.mrItem{flex:none;flex-direction:row!important;align-items:center;gap:10px!important;padding:8px!important}
+.mrItem .mrIco{font-size:30px;width:42px;text-align:center;flex:none}
+.mrItem .mrTxt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mrItem .mrTxt b{font-size:15px}.mrItem .mrTxt small{font-size:12px;line-height:1.25}
+.mrItem .btn{width:auto;min-width:92px;margin:0;flex:none}
+.mrItem .btn:disabled{opacity:.7;cursor:default}
+@media (max-aspect-ratio:1/1){.mrPanel{left:10px;right:10px;width:auto;top:auto;height:52%;bottom:max(10px,env(safe-area-inset-bottom))}.mrTitle{font-size:20px}.mrTop .pills{display:none}}
 </style>
 <!-- SITE-CONTENT:HEAD:START -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Hallway Dash", "url": "https://hallwaydash.org/play/", "description": "A free 3D endless runner set in school hallways: dodge crowds, teachers and bosses on the way to class, in any modern browser.", "genre": ["Endless runner", "Arcade"], "gamePlatform": ["Web browser", "Android"], "applicationCategory": "Game", "operatingSystem": "Any (web browser)", "playMode": "SinglePlayer", "inLanguage": "en", "image": "https://hallwaydash.org/img/og-image.jpg", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Hallway Dash", "url": "https://hallwaydash.org/"}}</script>
@@ -986,7 +1017,9 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
   </div>
   <div class="playSoon" id="bGetApp" style="display:none">▶ Coming soon to Google Play</div>
   <!-- kept for the game code, never shown on the simple home (their actions are on the More screen) -->
+  <button class="mooreDoor" id="mooreDoor" type="button" aria-label="Enter Ms. Moore's Room (upgrades)">🖥️ Ms. Moore's Room<small>Upgrades · tap to enter</small></button>
   <div id="mStash" hidden>
+    <button id="bMooreHidden" type="button">Ms. Moore's Room</button>
     <button class="pill" id="mRankPill"><svg class="ic sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><span id="mRankTxt">–</span></button>
     <div class="card"><canvas id="avatar" width="128" height="128"></canvas></div>
     <div class="chipRow"><span class="miniChip" id="mMult">x1</span><span class="miniChip" id="mWord">BELL</span><button class="miniChip" id="bHow">?</button></div>
@@ -1011,6 +1044,17 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 </div>
 
 <!-- MORE: every extra in one simple grid of big tiles -->
+<!-- ROUND 50: Ms. Moore's Room, the computer lab where every upgrade sits on its own numbered station -->
+<div class="screen mooreScreen" id="sMoore">
+  <div class="mrTop"><button class="btn gray small mrBack" data-back>‹ Hallway</button><div class="mrTitle">🖥️ Ms. Moore's Room<small>Computer Lab · Upgrades</small></div><span class="pills"><span class="bankPill" id="mrBank">$0</span><span class="bankPill starPill" id="mrStars">★ 0</span></span></div>
+  <div class="mrBubble" id="mrBubble"></div>
+  <div class="panel mrPanel">
+    <div class="mrTabs" id="mrTabs"></div>
+    <div class="mrHead" id="mrHead"></div>
+    <div class="mrItems" id="mrItems"></div>
+  </div>
+</div>
+
 <div class="screen" id="sMore">
   <div class="panel morePanel">
     <h2>More</h2>
@@ -4572,6 +4616,7 @@ function render() {
   if (G.shake > 0) { const a = Math.min(G.shake, 0.5), t = G.shakeT; G.shakeX = (Math.sin(t * 37) + Math.sin(t * 23 + 1.3) * 0.6) * a * 0.3; G.shakeY = (Math.sin(t * 31 + 2.1) + Math.sin(t * 19) * 0.5) * a * 0.22; } else { G.shakeX = 0; G.shakeY = 0; }
   const menuView = G.scene === 'menu' && curScreen !== 'sLevels';
   if (!menuSet) menuSet = buildMenuSet();
+  if (typeof mrOpen === 'function' && mrOpen()) { renderMooreRoom(rdt); return; } // round 50: Ms. Moore's Room (the upgrade computer lab)
   menuSet.visible = menuView || (G.scene === 'play' && G.intro > 0); objLayer.visible = !menuView;
   if (menuView) for (const a of menuSet.userData.acts) { a.pose(a.menuPose, a.menuSpeed || 1); a.update(rdt); }
   syncWorld(); syncObjs(); syncPlayer(); syncChase(rdt); syncPet(rdt);
@@ -11450,6 +11495,200 @@ $('bChDone').onclick = () => { sfx('click'); $('chalRes').classList.remove('show
 { const bm = buildModes; buildModes = function () { const r = bm.apply(this, arguments); try { const box = $('modeList'); for (const c of box.querySelectorAll('.modeCard.duel')) { c.querySelector('.mi').textContent = '⚔️'; c.querySelector('b').textContent = 'Challenge a Friend · LIVE'; c.querySelector('small').textContent = 'Run at the same time as a friend on the same hallway and watch them run next to you. Pick a time limit or a score to reach.'; const st = save.chStats; c.querySelector('em').textContent = st ? 'Your record: ' + st.w + 'W ' + st.l + 'L' : 'Make a challenge or join with a code'; c.onclick = () => { sfx('click'); openChal(); }; box.prepend(c); } } catch (e) {} return r; }; }
 { const bc = buildCompete; buildCompete = function () { const r = bc.apply(this, arguments); try { const box = $('competeList'), first = [...box.querySelectorAll('.modeCard')].find(c => /Live Race/.test(c.textContent)); if (first) { box.prepend(first); first.querySelector('.mi').textContent = '⚔️'; first.querySelector('b').textContent = 'Challenge a Friend · LIVE'; first.querySelector('small').textContent = 'You and a friend run the same hallway at the same time and see each other. Time limit or first to a score.'; first.querySelector('em').textContent = Online.ready() ? 'Make or join a challenge' : 'Needs the online board (13+)'; first.onclick = e => { e.stopPropagation(); sfx('click'); openChal(); }; } } catch (e) {} return r; }; }
 $('chalLive').textContent = '⚔️ Live challenge'; $('chalLive').onclick = e => { if (e) e.stopPropagation(); openChal(); };
+
+/* ===================== ROUND 50: MS. MOORE'S ROOM (the computer lab, now the upgrade room) =====================
+   A door on the home hallway (with a glowing "MS. MOORE'S ROOM · COMPUTER LAB" sign you can tap) leads into a 3D computer
+   lab. Every upgrade is sorted onto one of four numbered computer stations, and Ms. Moore stands at the whiteboard and
+   talks you through them. It sells the same upgrades as the Locker (same prices, same save fields), just laid out neatly.
+   The room is built once, far below the hallway, and drawn only while its screen is open (the hallway is hidden then). */
+const MR_POS = new THREE.Vector3(0, -150, 0);
+const MR_STATIONS = [
+  { id: 'power', n: 1, name: 'Power-Up Lab', ico: '⚡', col: '#3a8dff', x: -2.4, z: -1.6, items: () => SHOP.up.filter(i => ['pass', 'cheat', 'energy', 'heely', 'push'].includes(i.lv)),
+    line: 'Station 1 makes your power-ups last longer. Upgrade the one you grab the most first!' },
+  { id: 'bonus', n: 2, name: 'Score & Cash', ico: '📈', col: '#3ccf6e', x: 2.4, z: -1.6, items: () => SHOP.up.filter(i => i.lv === 'score' || i.lv === 'luck'),
+    line: 'Station 2 is where the smart money goes: more score and more cash from every single run.' },
+  { id: 'gear', n: 3, name: 'Gear', ico: '🎒', col: '#9b5cff', x: -2.4, z: 1.6, items: () => SHOP.up.filter(i => !i.lv),
+    line: 'Station 3: gear you buy once and keep forever.' },
+  { id: 'boost', n: 4, name: 'Run Boosts', ico: '🚀', col: '#ff8a00', x: 2.4, z: 1.6, items: () => SHOP.boost, boost: true,
+    line: 'Station 4 has one-run boosts. Stock up before you go for a big score!' }
+];
+const MR_HI = ["Welcome to my room! Every upgrade has its own computer. Pick a station.", "Computers on, phones away! Which station are we upgrading today?", "Good to see you! Your upgrades are all sorted, station by station."];
+const MR_BUY = ['Great choice!', 'Now THAT is how you level up.', 'A+ upgrade!', 'Saved to your file. Nice!', 'You are going to fly down that hallway.'];
+const MR_MAXED = ['Maxed out! Gold star for you.', 'That one is fully upgraded. Top of the class!'];
+const MR_BROKE = ['Not quite enough cash yet. Go grab some coins in the hallway!', 'Almost! A couple more runs and you can afford it.'];
+let mooreRoom = null, mrSel = 0, mrSay = { t: '', until: 0 }, mrDance = 0, mrCam = null;
+const mrOpen = () => curScreen === 'sMoore' && G.scene === 'menu';
+function mrMonitorTex(s, on) {
+  return canvasTex('mrMon' + s.id + (on ? 1 : 0), 256, 160, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, on ? s.col : '#1d2b4f'); g.addColorStop(1, on ? '#1b1f3b' : '#0d1530'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 0; y < h; y += 6) x.fillRect(0, y, w, 2); // scan lines
+    x.font = '64px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s.ico, w / 2, 62);
+    fitText(x, s.n + '. ' + s.name.toUpperCase(), w / 2, 128, w * 0.9, 30, '#fff', '#1b1f3b'); });
+}
+function mrSignTex(s) {
+  return canvasTex('mrSign' + s.id, 512, 160, (x, w, h) => { x.fillStyle = s.col; x.fillRect(0, 0, w, h); x.strokeStyle = '#1b1f3b'; x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14);
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(80, h / 2, 50, 0, 7); x.fill(); fitText(x, String(s.n), 80, h / 2 + 4, 80, 76, '#1b1f3b');
+    fitText(x, s.name.toUpperCase(), 310, h / 2 + 4, 330, 60, '#fff', '#1b1f3b'); });
+}
+function mrBoardTex() {
+  return canvasTex('mrBoard', 1024, 400, (x, w, h) => { x.fillStyle = '#f7f9fb'; x.fillRect(0, 0, w, h);
+    fitText(x, "MS. MOORE'S ROOM", w / 2, 70, w * 0.86, 84, '#7b2cbf');
+    fitText(x, 'COMPUTER LAB · UPGRADES', w / 2, 140, w * 0.7, 40, '#1b1f3b');
+    x.strokeStyle = '#ef476f'; x.lineWidth = 5; x.beginPath(); x.moveTo(170, 172); x.lineTo(w - 170, 172); x.stroke();
+    MR_STATIONS.forEach((s, i) => { const cx = i % 2 ? w * 0.72 : w * 0.28, cy = 230 + Math.floor(i / 2) * 80; fitText(x, s.n + '  ' + s.name, cx, cy, w * 0.4, 42, s.col); });
+    fitText(x, 'Upgrade a little every day!', w / 2, 375, w * 0.6, 30, '#3a8dff'); });
+}
+function mrPosterTex(key, bg, t1, t2) { return canvasTex('mrP' + key, 256, 340, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(14, 14, w - 28, h - 28); fitText(x, t1, w / 2, 120, w * 0.8, 70, bg); fitText(x, t2, w / 2, 230, w * 0.82, 30, '#1b1f3b'); }); }
+function mrFloorTex() { return canvasTex('mrFloor', 256, 256, (x, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#d9dee8' : '#eef1f6'; x.fillRect(i * 64, j * 64, 64, 64); } x.fillStyle = 'rgba(0,0,0,.05)'; for (let k = 0; k < 40; k++) x.fillRect((k * 53) % w, (k * 97) % w, 3, 3); }); }
+function buildMooreRoom() {
+  const R = grp(scene, MR_POS.x, MR_POS.y, MR_POS.z), st = grp(R), WD = 11, DP = 12, HT = 3.4;
+  // shell: floor, walls, ceiling with light panels, a window wall and a door back to the hallway
+  const ft = mrFloorTex(); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(5, 5);
+  const fl = mesh(GEO.plane, MT(ft, 'mrFloor', 0.55), R, 0, 0, 0, WD, DP, 1); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = !!Q.shadows;
+  box(st, WD, 0.1, DP, '#f4f1e8', 0, HT + 0.05, 0);
+  box(st, WD, HT, 0.1, '#e9e2cf', 0, HT / 2, -DP / 2 - 0.05); box(st, WD, HT, 0.1, '#e9e2cf', 0, HT / 2, DP / 2 + 0.05);
+  box(st, 0.1, HT, DP, '#dcd3bb', -WD / 2 - 0.05, HT / 2, 0); box(st, 0.1, HT, DP, '#dcd3bb', WD / 2 + 0.05, HT / 2, 0);
+  for (const z of [-DP / 2 + 0.01, DP / 2 - 0.01]) box(st, WD, 0.16, 0.04, '#7b2cbf', 0, 0.08, z); // purple baseboards (her colour)
+  for (const x of [-WD / 2 + 0.01, WD / 2 - 0.01]) box(st, 0.04, 0.16, DP, '#7b2cbf', x, 0.08, 0);
+  for (const x of [-3, 0, 3]) for (const z of [-2.6, 0.4, 3.2]) { const p = mesh(GEO.plane, MB('#fffbe8'), R, x, HT - 0.005, z, 1.4, 0.7, 1); p.rotation.x = Math.PI / 2; }
+  for (const z of [-3, 0, 3]) { const wn = mesh(GEO.plane, MB('#9fd3ff'), R, WD / 2 - 0.005, 1.9, z, 1.8, 1.3, 1); wn.rotation.y = -Math.PI / 2; box(st, 0.06, 0.08, 1.9, '#ffffff', WD / 2 - 0.03, 1.9, z); box(st, 0.06, 1.4, 0.08, '#ffffff', WD / 2 - 0.03, 1.9, z); }
+  box(st, 0.08, 2.2, 1.1, '#2f4f86', -WD / 2 + 0.04, 1.1, 3.2); box(st, 0.1, 0.1, 0.1, '#ffd60a', -WD / 2 + 0.1, 1.05, 2.8); // the door you came in by
+  // front of the room: the whiteboard with the station list, her desk, an apple and a clock
+  box(st, 5.2, 2.0, 0.08, '#c0c4cc', 0, 1.75, -DP / 2 + 0.05); mesh(GEO.plane, MB('#ffffff'), R, 0, 1.75, -DP / 2 + 0.1, 5.0, 1.85, 1);
+  const bd = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrBoardTex() }), R, 0, 1.78, -DP / 2 + 0.11, 4.8, 1.875, 1);
+  box(st, 5.0, 0.05, 0.14, '#8d99ae', 0, 0.72, -DP / 2 + 0.14);
+  const clock = grp(R, 3.6, 2.9, -DP / 2 + 0.08); const cf = mesh(GEO.cyl, M('#ffffff'), clock, 0, 0, 0, 0.26, 0.05, 0.26); cf.rotation.x = Math.PI / 2; box(clock, 0.02, 0.17, 0.02, '#1b1f3b', 0, 0.07, 0.05); box(clock, 0.13, 0.02, 0.02, '#1b1f3b', 0.05, 0, 0.05);
+  const td = grp(st, -3.0, 0, -4.6); box(td, 1.9, 0.08, 0.9, '#8b5e34', 0, 0.76, 0); box(td, 1.8, 0.7, 0.05, '#6f4a28', 0, 0.38, 0.4); for (const sx of [-0.88, 0.88]) box(td, 0.06, 0.74, 0.8, '#6f4a28', sx, 0.37, 0);
+  ball(td, 0.07, '#d62828', 0.55, 0.86, 0.1); box(td, 0.01, 0.05, 0.01, '#5a3a22', 0.55, 0.94, 0.1); box(td, 0.5, 0.06, 0.36, '#ffd166', -0.4, 0.83, 0.1); box(td, 0.46, 0.05, 0.34, '#118ab2', -0.4, 0.88, 0.08);
+  // posters on the side walls
+  const posters = [['up', '#ef476f', 'LEVEL UP', 'One upgrade a day keeps the bell away'], ['save', '#3a8dff', 'CTRL + S', 'Your progress saves by itself'], ['kind', '#06a77d', 'BE KIND', 'Help a classmate today']];
+  posters.forEach(([k, c, a, b], i) => { const p = mesh(GEO.plane, MT(mrPosterTex(k, c, a, b), 'mrP' + k), R, -WD / 2 + 0.02, 1.9, -3 + i * 2.6 - (i === 2 ? 1.1 : 0), 0.8, 1.06, 1); p.rotation.y = Math.PI / 2; });
+  // the four computer stations, each with a numbered sign hanging over it and a coloured mat
+  R.userData.st = MR_STATIONS.map(s => {
+    const g = grp(R, s.x, 0, s.z), d = grp(g);
+    const mat = mesh(GEO.plane, new THREE.MeshBasicMaterial({ color: s.col, transparent: true, opacity: 0.2, depthWrite: false }), g, 0, 0.012, 0.35, 3.0, 2.0, 1); mat.rotation.x = -Math.PI / 2;
+    const num = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrSignTex(s), transparent: true, opacity: 0.95, depthWrite: false }), g, 0, 0.016, 1.45, 1.5, 0.47, 1); num.rotation.x = -Math.PI / 2; // the station's number + name painted on the floor
+    box(d, 2.6, 0.07, 0.9, '#f8f9fa', 0, 0.76, 0); for (const sx of [-1.2, 1.2]) box(d, 0.07, 0.74, 0.8, '#8d99ae', sx, 0.37, 0);
+    const mons = [];
+    for (const mx of [-0.62, 0.62]) {
+      box(d, 0.08, 0.26, 0.08, '#2b2d42', mx, 0.92, -0.2); box(d, 0.34, 0.03, 0.22, '#2b2d42', mx, 0.8, -0.2);
+      box(d, 0.86, 0.56, 0.05, '#1b1f3b', mx, 1.28, -0.22);
+      const sc = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrMonitorTex(s, false) }), g, mx, 1.28, -0.19, 0.78, 0.48, 1); mons.push(sc);
+      box(d, 0.6, 0.025, 0.2, '#dee2e6', mx, 0.8, 0.14); box(d, 0.08, 0.025, 0.12, '#dee2e6', mx + 0.42, 0.8, 0.16);
+      const ch = grp(d, mx, 0, 0.75); box(ch, 0.5, 0.06, 0.48, s.col, 0, 0.48, 0); box(ch, 0.5, 0.5, 0.06, s.col, 0, 0.76, 0.24); cyl(ch, 0.03, 0.44, '#495057', 0, 0.24, 0); box(ch, 0.5, 0.03, 0.06, '#495057', 0, 0.03, 0); box(ch, 0.06, 0.03, 0.5, '#495057', 0, 0.03, 0);
+    }
+    return { s, g, d, mons, mat };
+  });
+  bake(st, true); for (const x of R.userData.st) bake(x.d, true);
+  // Ms. Moore herself, by the whiteboard
+  const o = { acts: [] }; R.userData.moore = actorAt(o, R, 'teacher', 1.0, -4.9, 0.15, { key: 'W_Suit', scale: 0.8, colors: { skin: '#5a3825', hair: '#141414', suit: '#7b2cbf', top: '#f8f9fa', pants: '#2b2d42' } });
+  R.visible = false; return R;
+}
+// camera spots: the whole room, then each station seen from behind its chairs
+function mrCamFor(i, portrait) { // the whole room stays in view (Ms. Moore included); picking a station leans the camera toward it
+  const p = new THREE.Vector3(0, portrait ? 3.5 : 2.7, 5.7), t = new THREE.Vector3(0, portrait ? 0.95 : 0.9, portrait ? -2.6 : -2.0);
+  if (i >= 0) { const s = MR_STATIONS[i]; p.x += s.x * 0.22; p.z += s.z * 0.12; t.x += s.x * 0.3; t.z += s.z * 0.25; }
+  return { p, t };
+}
+const _mrV = new THREE.Vector3();
+function renderMooreRoom(dt) {
+  const R = mooreRoom || (mooreRoom = buildMooreRoom());
+  const hide = [segLayer, objLayer, farLayer, menuSet, chaseLayer, player && player.wrap, player && player.plane, petObj && petObj.root].filter(Boolean), was = hide.map(o => o.visible);
+  for (const o of hide) o.visible = false; R.visible = true;
+  const aspect = W / Math.max(1, H), portrait = aspect < 1, want = mrCamFor(mrSel, portrait);
+  if (!mrCam) mrCam = { p: want.p.clone().add(new THREE.Vector3(0, 0.3, 2.5)), t: want.t.clone() };
+  const k = 1 - Math.exp(-dt * 3.2); mrCam.p.lerp(want.p, k); mrCam.t.lerp(want.t, k);
+  camera.fov = portrait ? 74 : 52;
+  // the upgrade list covers the right side (computer) or the bottom (phone): shift the picture so the room is centred in what's left
+  const pn = document.querySelector('#sMoore .mrPanel'), pr = pn && pn.getBoundingClientRect();
+  if (pr && pr.width) { if (portrait) camera.setViewOffset(W, H, 0, Math.max(0, H - pr.top) / 2, W, H); else camera.setViewOffset(W, H, Math.max(0, W - pr.left) / 2, 0, W, H); } else camera.clearViewOffset();
+  camera.updateProjectionMatrix();
+  camera.position.copy(mrCam.p).add(MR_POS); camera.position.x += Math.sin(G.t * 0.25) * 0.05;
+  _mrV.copy(mrCam.t).add(MR_POS); camera.lookAt(_mrV);
+  sun.target.position.copy(MR_POS).add(new THREE.Vector3(0, 0, -1)); sun.position.copy(MR_POS).add(new THREE.Vector3(-3, 12, 4));
+  const m = R.userData.moore, talking = mrSay.until > performance.now();
+  if (mrDance > 0) { mrDance -= dt; m.pose('dance', 1); } else m.pose(talking ? 'talk' : 'idle', 1);
+  // she turns toward the station you picked
+  const tgtRy = mrSel < 0 ? 0.15 : Math.atan2(MR_STATIONS[mrSel].x - 1.0, MR_STATIONS[mrSel].z + 4.9) * 0.6; m.root.rotation.y += (tgtRy - m.root.rotation.y) * k;
+  m.update(dt);
+  R.userData.st.forEach((x, i) => { const on = i === mrSel; x.mat.material.opacity = on ? 0.32 + 0.12 * Math.sin(G.t * 4) : 0.14; const want = on ? 1 : 0; if (x.on !== want) { x.on = want; for (const sc of x.mons) sc.material.map = mrMonitorTex(x.s, on); } });
+  renderer.render(scene, camera);
+  for (let i = 0; i < hide.length; i++) hide[i].visible = was[i]; R.visible = false;
+  octx.clearRect(0, 0, W, H);
+  // her speech bubble follows her head
+  const bub = $('mrBubble'); if (bub) { const hd = m.bone && m.bone('Head'); if (hd) _mrV.setFromMatrixPosition(hd.matrixWorld); else _mrV.set(1, 1.5, -4.9).add(MR_POS);
+    _mrV.y += 0.35; const [sx, sy, , vz] = projWorld(_mrV); const show = talking && vz < 1;
+    bub.classList.toggle('show', show); if (show) { bub.style.left = clamp(sx, 120, W - 120) + 'px'; bub.style.top = clamp(sy, portrait ? 150 : 120, H - 60) + 'px'; } }
+  camera.clearViewOffset(); camera.updateProjectionMatrix();
+}
+function mooreSays(t, ms) { mrSay = { t, until: performance.now() + (ms || 4200) }; const b = $('mrBubble'); if (b) b.textContent = t; }
+function mrUpDesc(it) {
+  if (!it.lv) return it.desc; const L = upLv(it.lv), [b0, st] = UP_BASE[it.lv], pc = it.lv === 'score' || it.lv === 'luck', u = pc ? '%' : 's', sg = pc ? '+' : '';
+  return L >= MAXLV ? 'MAXED: ' + sg + +(b0 + st * MAXLV).toFixed(1) + u : it.desc.replace('{now}', +(b0 + st * L).toFixed(1)).replace('{next}', +(b0 + st * (L + 1)).toFixed(1));
+}
+function mrStationDone(s) { return s.boost ? 0 : s.items().filter(it => it.lv ? upLv(it.lv) >= MAXLV : !!save.up[it.id]).length; }
+function mrRender() {
+  $('mrBank').textContent = '$' + (save.bank || 0).toLocaleString(); $('mrStars').textContent = '★ ' + (save.gs || 0);
+  const tabs = $('mrTabs'); tabs.innerHTML = '';
+  MR_STATIONS.forEach((s, i) => { const b = document.createElement('button'); b.className = 'mrTab' + (i === mrSel ? ' on' : ''); b.style.setProperty('--c', s.col);
+    b.innerHTML = '<i></i><b></b><small></small>'; b.querySelector('i').textContent = s.n; b.querySelector('b').textContent = s.ico + ' ' + s.name;
+    b.querySelector('small').textContent = s.boost ? 'One run each' : mrStationDone(s) + '/' + s.items().length + ' maxed';
+    b.onclick = () => { sfx('click'); mrSel = i; mooreSays(s.line); mrRender(); }; tabs.appendChild(b); });
+  const s = MR_STATIONS[Math.max(0, mrSel)], box = $('mrItems'); box.innerHTML = '';
+  $('mrHead').textContent = 'Station ' + s.n + ' · ' + s.name; $('mrHead').style.setProperty('--c', s.col);
+  for (const it of s.items()) {
+    const d = document.createElement('div'); d.className = 'item mrItem';
+    const L = it.lv ? upLv(it.lv) : 0, owned = it.lv ? L >= MAXLV : !s.boost && !!save.up[it.id], cost = it.lv ? UP_PRICES[Math.min(L, MAXLV - 1)] : it.price;
+    d.innerHTML = '<div class="mrIco"></div><div class="mrTxt"><b></b><small></small></div>'; d.querySelector('.mrIco').textContent = it.icon || '⭐'; d.querySelector('b').textContent = it.name;
+    d.querySelector('small').textContent = mrUpDesc(it) + (s.boost ? ' · You have ' + boostCount(it.id) : '');
+    if (it.lv) { const bar = document.createElement('div'); bar.className = 'lvbar'; bar.innerHTML = '<i></i>'.repeat(MAXLV); [...bar.children].forEach((x, q) => q < L && x.classList.add('on')); d.querySelector('.mrTxt').insertBefore(bar, d.querySelector('small')); }
+    const b = document.createElement('button'); b.className = 'btn small ' + (owned ? 'gray' : save.bank >= cost ? 'gold' : 'blue');
+    b.textContent = owned ? (it.lv ? 'MAX' : 'Owned ✓') : '$' + cost.toLocaleString(); b.disabled = owned;
+    b.onclick = e => { e.stopPropagation(); mrBuy(it, s); }; d.appendChild(b); box.appendChild(d);
+  }
+}
+function mrBuy(it, s) {
+  initAudio(); const L = it.lv ? upLv(it.lv) : 0;
+  if (it.lv && L >= MAXLV) { mooreSays(pick(MR_MAXED)); return; }
+  if (!it.lv && !s.boost && save.up[it.id]) return;
+  const cost = it.lv ? UP_PRICES[L] : it.price;
+  if ((save.bank || 0) < cost) { sfx('deny'); mooreSays(pick(MR_BROKE)); toast('Not enough cash', 'Need $' + (cost - save.bank).toLocaleString() + ' more', 1200); return; }
+  save.bank -= cost; sfx('buy');
+  if (it.lv) { save.lv = save.lv || {}; save.lv[it.lv] = L + 1; }
+  else if (s.boost) { if (it.id === 'heelys') save.heelys = (save.heelys || 0) + 1; else { save.boosts = save.boosts || {}; save.boosts[it.id] = boostCount(it.id) + 1; } }
+  else { save.up[it.id] = 1; if (it.id === 'helium') rebuildPlayer(); }
+  persist(); try { Analytics.log('moore_buy', { item: it.id, station: s.id }); } catch (e) {}
+  const maxed = it.lv && L + 1 >= MAXLV; mooreSays(maxed ? pick(MR_MAXED) : pick(MR_BUY), 2600); if (maxed || Math.random() < 0.35) mrDance = 1.6;
+  mrRender(); refreshMenuSoft();
+}
+function openMoore(sel) { initAudio(); sfx('click'); mrCam = null; mrSel = sel === undefined ? 0 : sel; showScreen('sMoore'); mrRender(); mooreSays(pick(MR_HI), 4800); save.mooreSeen = 1; persist(true); syncMooreDoor(); }
+// ---- the way in: a classroom door on the home hallway with a glowing sign, plus a tile on More / the wide home ----
+function mrDoorSignTex() { return canvasTex('mrDoorSign', 512, 200, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#9b5cff'); g.addColorStop(1, '#5a189a'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+  x.strokeStyle = '#ffd60a'; x.lineWidth = 10; x.strokeRect(5, 5, w - 10, h - 10); x.font = '60px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🖥️', 70, h / 2);
+  fitText(x, "MS. MOORE'S ROOM", 290, 78, 380, 50, '#fff', '#1b1f3b'); fitText(x, 'COMPUTER LAB · UPGRADES', 290, 140, 380, 30, '#ffd60a'); }); }
+function addMooreDoor(g) {
+  const d = grp(g, 0, 0, -9.5); d.rotation.y = -Math.PI / 2; g.userData.mrDoor = d; // faces into the hallway from the right-hand wall
+  box(d, 1.5, 2.45, 0.12, '#1b1f3b', 0, 1.22, 0); box(d, 1.3, 2.3, 0.08, '#7b2cbf', 0, 1.15, 0.05); box(d, 0.42, 0.55, 0.02, '#bde0fe', 0.18, 1.65, 0.1); ball(d, 0.05, '#ffd60a', -0.45, 1.1, 0.12);
+  const sg = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrDoorSignTex() }), d, 0, 3.05, 0.14, 1.7, 0.66, 1); d.userData.sign = sg;
+  const glow = mesh(GEO.plane, MGlow('#c77dff', 0.25), d, 0, 0.02, 0.9, 1.6, 1.6, 1); glow.rotation.x = -Math.PI / 2;
+  return d;
+}
+{ const bms = buildMenuSet; buildMenuSet = function () { const g = bms.apply(this, arguments); try { addMooreDoor(g); } catch (e) {} return g; }; }
+function syncMooreDoor() { const b = $('mooreDoor'); if (b) b.classList.toggle('new', !save.mooreSeen); }
+// the tappable label floats over the door's sign wherever the camera puts it
+function placeMooreDoor() {
+  const b = $('mooreDoor'), d = menuSet && menuSet.userData.mrDoor; if (!b || !d) return;
+  d.position.x = HW - 0.47; // in front of the lockers (their doors stand 0.4 m off the wall) d.updateMatrixWorld(true);
+  _mrV.set(0, 3.4, 0.2).applyMatrix4(d.matrixWorld); const [sx, sy, , vz] = projWorld(_mrV);
+  const ok = curScreen === 'sMenu' && !document.querySelector('.modal.show') && vz < 1 && sx > 40 && sx < W - 40 && sy > 60 && sy < H - 140;
+  b.classList.toggle('show', ok); if (ok) { b.style.left = sx + 'px'; b.style.top = sy + 'px'; }
+}
+{ const rmc = renderMenuCamera; renderMenuCamera = function () { rmc.apply(this, arguments); try { if (G.scene === 'menu' && !mrOpen()) placeMooreDoor(); } catch (e) {} }; }
+$('mooreDoor').onclick = e => { e.stopPropagation(); openMoore(0); };
+$('bMooreHidden').onclick = () => openMoore(0);
+MORE_TILES.splice(1, 0, ['🖥️', "Ms. Moore's Room", 'bMooreHidden', null, null, () => !save.mooreSeen]);
+HOME_QUICK.splice(1, 0, 'bMooreHidden'); if ($('mQuick')) { $('mQuick').innerHTML = ''; placeHomeCards(); }
+syncMooreDoor();
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->
