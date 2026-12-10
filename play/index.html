@@ -6820,7 +6820,6 @@ function gap() { const g0 = clamp(G.speed / speedMode().mul * 0.95, 11, 26) * (G
 // through. Spacing comes from the real jump (jumpAirT), which itself is unchanged.
 function jGap() { return Math.max(6, G.speed || 10) * (jumpAirT() + 0.3); }
 function jSoon(lane, z, safe) { const h = G.dist + z, jz = G.jz || {}; return h - (jz[lane] ?? -1e9) < jGap() || (safe && h - (jz.safe ?? -1e9) < jGap()); }
-  const keepParts = !!o.hbParts, parts = keepParts ? null : [], subs = [o.handle, o.spin, o.sw, o.hinge].filter(Boolean); // round 51: pieces are measured once, before the model is merged
 function jMark(k, lane, z, safe) { const t = KINDS[k] && KINDS[k].type; if (t !== 'low' && t !== 'high') return; const jz = G.jz || (G.jz = {}), h = G.dist + z; jz[lane] = Math.max(jz[lane] ?? -1e9, h); if (safe) jz.safe = Math.max(jz.safe ?? -1e9, h); }
 
 /* ---------------- SPAWNING ---------------- */
@@ -6828,7 +6827,6 @@ function jMark(k, lane, z, safe) { const t = KINDS[k] && KINDS[k].type; if (t !=
 const smallObs = K => K.cat === 'obs' && K.type === 'low';
 function hidesSomething(lane, z, y) { if (G.mode === 'tutorial' || G.mode === 'maker' || y > 1.9) return false; for (const o of G.objs) if (smallObs(o.K) && !o.ignore && Math.abs(o.x - lane * laneW) < 0.9 && o.z > z - 0.5 && o.z - z < 11 && y < (o.K.h || 0.8) + 0.9) return true; return false; }
 /* HIT BOXES THAT MATCH WHAT YOU SEE
-    if (parts) { let sub = null; for (let q = m.parent; q && q !== o.mesh; q = q.parent) if (subs.includes(q)) { sub = q; break; } hbPieces51(parts, m, sub || o.mesh, sub); }
    Every obstacle's hit box is measured from its own 3D model when it appears (and again while a door swings open),
    instead of using hand-typed sizes. Before this, some boxes were much wider than the object (a WET FLOOR sign hit you
    0.4 m past its edge, a trash can 0.2 m, an open locker door covered the whole lane while only reaching halfway): those
@@ -6838,6 +6836,7 @@ const _hbBox = new THREE.Box3(), _hbTmp = new THREE.Box3(), _hbInv = new THREE.M
 function fitHitbox(o) {
   const K = o.K; if (!o.mesh || K.cat !== 'obs') return;
   o.mesh.updateMatrixWorld(true); _hbInv.copy(o.mesh.matrixWorld).invert(); _hbBox.makeEmpty();
+  const keepParts = !!o.hbParts, parts = keepParts ? null : [], subs = [o.handle, o.spin, o.sw, o.hinge].filter(Boolean); // round 51: pieces are measured once, before the model is merged
   const actRoots = new Set((o.acts || []).map(a => a.root));
   o.mesh.traverse(m => {
     if (!m.isMesh || !m.visible || m.userData.noHit) return;
@@ -6845,6 +6844,7 @@ function fitHitbox(o) {
     const mt = m.material; if (mt === shadowMat || (mt && mt.transparent && mt.depthWrite === false)) return; // shadows, glows, floor arrows
     if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
     _hbTmp.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld).applyMatrix4(_hbInv); _hbBox.union(_hbTmp);
+    if (parts) { let sub = null; for (let q = m.parent; q && q !== o.mesh; q = q.parent) if (subs.includes(q)) { sub = q; break; } hbPieces51(parts, m, sub || o.mesh, sub); }
   });
   for (const a of o.acts || []) { if (!a.root.visible) continue; a.root.updateMatrixWorld(true); a.root.getWorldPosition(_hbV).applyMatrix4(_hbInv); const sc = a.spec.scale || 1, y0 = Math.max(0, _hbV.y); // stacked cheerleaders stand on each other
     _hbTmp.min.set(_hbV.x - 0.25 * sc, y0, _hbV.z - 0.2 * sc); _hbTmp.max.set(_hbV.x + 0.25 * sc, y0 + 1.78 * sc, _hbV.z + 0.2 * sc); _hbBox.union(_hbTmp); if (parts) parts.push(hbPart51(_hbTmp)); }
