@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>/* ?debug=1: show script errors on screen (for testing on phones, where there is no console) */
+(function(){if(!/[?&]debug=1\b/.test(location.search))return;var box,log=function(m){try{if(!box){box=document.createElement('pre');box.id='dbgErr';box.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;margin:0;padding:6px;background:rgba(0,0,0,.85);color:#ff8;font:11px/1.3 monospace;z-index:99999;white-space:pre-wrap';(document.body||document.documentElement).appendChild(box);}box.textContent+=m+'\n';}catch(e){}};
+addEventListener('error',function(e){log('ERR '+(e.message||e)+' @'+(e.filename||'').slice(-30)+':'+e.lineno);});addEventListener('unhandledrejection',function(e){var r=e.reason;log('REJ '+(r&&(r.stack||r.message)||r));});
+var t0=Date.now();setTimeout(function(){var l=document.getElementById('loading');if(l&&!l.classList.contains('done'))log('still loading after '+Math.round((Date.now()-t0)/1000)+'s; webgl='+(function(){try{return !!document.createElement('canvas').getContext('webgl')}catch(e){return 'x'}})());},20000);})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#1b1f3b">
 <meta name="mobile-web-app-capable" content="yes">
@@ -36,9 +40,6 @@
   window.GA_LOADED = true;
 })(window.GA_MEASUREMENT_ID);</script>
 <title>Play Hallway Dash: Free 3D School Hallway Runner</title>
-<meta name="description" content="Play Hallway Dash free in your browser: dodge crowds, teachers and bosses in a 3D school hallway. No download needed.">
-<link rel="canonical" href="https://hallwaydash.org/play/">
-<link rel="icon" type="image/png" href="/favicon.png">
 <style>
 :root{--ink:#1b1f3b;--gold:#ffd60a;--red:#ef476f;--blue:#118ab2;--green:#06a77d;--purple:#7b2cbf;--paper:#fffdf6}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -943,6 +944,9 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 .mrItem .btn:disabled{opacity:.7;cursor:default}
 @media (max-aspect-ratio:1/1){.mrPanel{left:10px;right:10px;width:auto;top:auto;height:52%;bottom:max(10px,env(safe-area-inset-bottom))}.mrTitle{font-size:20px}.mrTop .pills{display:none}}
 </style>
+<meta name="description" content="Play Hallway Dash free in your browser: dodge crowds, teachers and bosses in a 3D school hallway. No download needed.">
+<link rel="canonical" href="https://hallwaydash.org/play/">
+<link rel="icon" type="image/png" href="/favicon.png">
 <!-- SITE-CONTENT:HEAD:START -->
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Hallway Dash", "url": "https://hallwaydash.org/play/", "description": "A free 3D endless runner set in school hallways: dodge crowds, teachers and bosses on the way to class, in any modern browser.", "genre": ["Endless runner", "Arcade"], "gamePlatform": ["Web browser", "Android"], "applicationCategory": "Game", "operatingSystem": "Any (web browser)", "playMode": "SinglePlayer", "inLanguage": "en", "image": "https://hallwaydash.org/img/og-image.jpg", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "publisher": {"@type": "Organization", "name": "Hallway Dash", "url": "https://hallwaydash.org/"}}</script>
 <!-- SITE-CONTENT:HEAD:END -->
