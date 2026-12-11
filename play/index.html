@@ -11780,6 +11780,7 @@ function renderMooreRoom(dt) {
   const R = mooreRoom || (mooreRoom = buildMooreRoom());
   const hide = [segLayer, objLayer, farLayer, menuSet, chaseLayer, player && player.wrap, player && player.plane, petObj && petObj.root].filter(Boolean), was = hide.map(o => o.visible);
   for (const o of hide) o.visible = false; R.visible = true;
+  const fog = scene.fog, fogNF = fog ? [fog.near, fog.far] : null; if (fog) { fog.near = 500; fog.far = 900; } // round 55: the whole-room view sits ~25 m back, past the hallway fog
   const aspect = W / Math.max(1, H), portrait = aspect < 1, k = 1 - Math.exp(-dt * 3.2);
   camera.fov = portrait ? 60 : 50; mrViewOffset(camera); camera.updateProjectionMatrix();
   mrOrbitStep(dt); mrOrbitPos(camera.position).add(MR_POS);
@@ -11793,13 +11794,13 @@ function renderMooreRoom(dt) {
   const tgtRy = mrSel < 0 ? 0.15 : Math.atan2(MR_STATIONS[mrSel].x - 1.0, MR_STATIONS[mrSel].z + 4.9) * 0.6; m.root.rotation.y += (tgtRy - m.root.rotation.y) * k;
   m.update(dt);
   R.userData.st.forEach((x, i) => { const on = i === mrSel; x.mat.material.opacity = on ? 0.32 + 0.12 * Math.sin(G.t * 4) : 0.14; for (const sc of x.mons) mrScreenSync(sc, x.s, on || mrSel < 0); });
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); if (fog) { fog.near = fogNF[0]; fog.far = fogNF[1]; }
   for (let i = 0; i < hide.length; i++) hide[i].visible = was[i]; R.visible = false;
   octx.clearRect(0, 0, W, H);
   // her speech bubble follows her head
   const bub = $('mrBubble'); if (bub) { const hd = m.bone && m.bone('Head'); if (hd) _mrV.setFromMatrixPosition(hd.matrixWorld); else _mrV.set(1, 1.5, -4.9).add(MR_POS);
     _mrV.y += 0.35; const [sx, sy, , vz] = projWorld(_mrV); const show = talking && vz < 1;
-    bub.classList.toggle('show', show); if (show) { bub.style.left = clamp(sx, 120, W - 120) + 'px'; bub.style.top = clamp(sy, portrait ? 150 : 120, H - 60) + 'px'; } }
+    bub.classList.toggle('show', show); if (show) { bub.style.left = clamp(sx, 120, W - 120) + 'px'; { const tb = document.querySelector('#sMoore .mrTop'), minY = (tb ? tb.getBoundingClientRect().bottom : 56) + 16 + (bub.offsetHeight || 60); bub.style.top = clamp(sy, minY, H - 60) + 'px'; } /* never over the title bar */ } }
   camera.clearViewOffset(); camera.updateProjectionMatrix();
 }
 function mooreSays(t, ms) { mrSay = { t, until: performance.now() + (ms || 4200) }; const b = $('mrBubble'); if (b) b.textContent = t; }
@@ -12476,7 +12477,7 @@ const MR_DESK_PTS = []; for (const x of [-1.35, 1.35]) for (const y of [0.25, 2.
 function mrOrbitPos(out, o) { o = o || MRO.cur; const cp = Math.cos(o.pitch); return out.set(Math.sin(o.yaw) * cp, Math.sin(o.pitch), Math.cos(o.yaw) * cp).multiplyScalar(o.dist).add(o.t); }
 // the closest distance at which every point fits inside the free part of the screen (binary search with a copy of the camera)
 function mrFit(t, yaw, pitch, pts, off, lo, hi) {
-  _mrFC.copy(camera); _mrFC.updateProjectionMatrix(); const rc = mrViewRect(), o = { t, yaw, pitch, dist: 0 };
+  _mrFC.copy(camera, false); _mrFC.updateProjectionMatrix(); const rc = mrViewRect(), o = { t, yaw, pitch, dist: 0 };
   const ok = d => { o.dist = d; mrOrbitPos(_mrFC.position, o); _mrFC.lookAt(t); _mrFC.updateMatrixWorld();
     for (const q of pts) { _mrP.copy(q).add(off).project(_mrFC); if (_mrP.z > 1) return false; const sx = (_mrP.x + 1) / 2 * W, sy = (1 - _mrP.y) / 2 * H; if (sx < rc.l || sx > rc.r || sy < rc.t || sy > rc.b) return false; } return true; };
   if (ok(lo)) return lo; if (!ok(hi)) return hi;
