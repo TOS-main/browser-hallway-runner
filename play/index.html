@@ -10412,7 +10412,7 @@ function r24Menu() {
   { const h = hotdSave(), md = hotdMedal(h.best), c = $('mHotd'); c.style.display = save.tutDone || stats().runs > 0 ? '' : 'none';
     $('mHotdSub').textContent = 'Hallway of the Day #' + hotdNo(); $('mHotdTxt').textContent = h.best ? (md ? MEDALS[md - 1].i + ' ' : '') + h.best.toLocaleString() + ' m · next medal at ' + hotdTargets()[Math.min(2, md)].toLocaleString() + ' m' : 'Same hallway for everyone today'; }
   { const hh = hallwayHour(), p = $('mHot'); let t = '';
-    if (hh.on) t = '⏰ HALLWAY HOUR NOW: double cash + league points!'; else if (hotN() > 0) t = '🔥 Hot Streak ' + hotN() + ' · bonus start ready';
+    if (hh.on) t = '⏰ HALLWAY HOUR NOW: double cash + league points!'; else if (hotN() > 0) t = '🔥 Hot Streak ' + hotN() + ' · next run: ' + HOT_TXT[Math.min(3, hotN())];
     p.textContent = t; p.style.display = t ? '' : 'none';
     if (!hh.on && ftueOpen() && hh.inMs < 7 * 86400000 && save.hhNote !== todayKey()) { save.hhNote = todayKey(); setTimeout(() => notice('⏰', 'Hallway Hour ' + hh.start.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + hh.start.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 'Double cash and league points for one hour'), 1500); } }
   unlockCheck(false);
