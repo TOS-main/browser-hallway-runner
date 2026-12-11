@@ -1228,7 +1228,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
 <div class="screen" id="sRanks">
   <div class="panel">
     <div class="topbar"><h2>🏆 Leaderboard</h2><span class="bankPill" id="rBest">0</span></div>
-    <div class="tabs boardTabs"><button class="tab" data-board="school">🏫 My school</button><button class="tab" data-board="region" style="display:none">📍 State</button><button class="tab" data-board="world">🌍 World</button><button class="tab" data-board="schools">🏆 Schools</button><button class="tab" data-board="rivals" style="display:none">⚔️ Campus Rivals</button><button class="tab" data-board="friends">👥 Friends</button><button class="tab" data-board="groups">🧑‍🤝‍🧑 Groups</button><button class="tab" data-board="local">🎒 Classmates</button></div>
+    <div class="tabs boardTabs"><button class="tab" data-board="school">🏫 My school</button><button class="tab" data-board="region" style="display:none">📍 State</button><button class="tab" data-board="world">🌍 World</button><button class="tab" data-board="schools">🏆 Schools</button><button class="tab" data-board="rivals" style="display:none">⚔️ Campus Rivals</button><button class="tab" data-board="friends">👥 Friends</button><button class="tab" data-board="groups">🧑‍🤝‍🧑 Groups</button><button class="tab" data-board="improved">📈 Improved</button><button class="tab" data-board="local">🎒 Classmates</button></div>
     <div class="friendBox schoolBox" id="schoolBox"></div>
     <div class="friendBox schoolBox geoBox" id="geoBox" style="display:none"></div>
     <div class="friendBox schoolBox" id="groupBox" style="display:none"></div>
@@ -1379,7 +1379,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
     <div class="setRow"><b>Speed</b>
       <div class="seg spdSeg"><button data-sp="chill">Chill</button><button data-sp="normal">Normal</button><button data-sp="fast">Fast</button><button data-sp="turbo">Turbo</button></div>
       <small>Faster runs score more: Fast x1.25, Turbo x1.6 (Chill x0.8). Works in every mode.</small></div>
-    <button class="modeCard tourney" id="bTourney"><span class="mi">🏆</span><div><b>Weekly Tournament</b><small>Same hallway for everyone this week. Top 3 win Gold Stars.</small><em>Tap to see the board</em></div></button>
+    <button class="modeCard tourney" id="bTourney"><span class="mi">🏆</span><div><b>Weekly Challenge</b><small>Same hallway for everyone this week. Reach the goal for 3 Heel Wheels.</small><em>Tap to see the board</em></div></button>
     <div id="modeList"></div>
     <button class="btn gray" data-back>Back</button>
   </div>
@@ -1591,10 +1591,10 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
 <!-- TOURNAMENT -->
 <div class="screen" id="sTourney">
   <div class="panel">
-    <div class="topbar"><h2>Weekly Tournament</h2></div>
+    <div class="topbar"><h2>Weekly Challenge</h2></div>
     <div class="sub" id="trnSub"></div>
     <ol class="board league" id="trnList"></ol>
-    <button class="btn gold" id="bTrnPlay">Play the tournament</button>
+    <button class="btn gold" id="bTrnPlay">Play this week's hallway</button>
     <button class="btn gray" data-back>Back</button>
   </div>
 </div>
@@ -2068,14 +2068,14 @@ let save = loadSave();
 // day the player first opened the game (players from before round 18 count as long-time players)
 if (!save.born) { save.born = (save.runsTotal || 0) > 0 || save.tutDone ? 1 : Date.now(); } // saved with the next persist()
 const playDays = () => Math.floor((Date.now() - (save.born || 1)) / 86400000);
-// Round 31: FIRST-TIME PLAYERS. Clubs, League, Weekly Tournament, Level Maker, Pop Quizzes and the PUSH / Finisher / Heel Wheels
+// Round 31: FIRST-TIME PLAYERS. Clubs, League, Weekly Challenge, Level Maker, Pop Quizzes and the PUSH / Finisher / Heel Wheels
 // buttons stay out of the way until the first milestone: 500 m in one run, or Stage 3 of the campaign cleared (or 12 runs, so
 // nobody is stuck). Saves from before round 31 that already have any progress count as past it, so nobody loses anything.
 const FTUE_M = 500, FTUE_STAGE = 3, FTUE_RUNS = 12;
 const ftueHadProgress = sv => (sv.runsTotal || 0) > 0 || (sv.best || 0) > 0 || (sv.bestDist || 0) > 0 || (sv.unlocked || 1) > 1 || !!sv.tutDone || (sv.bank || 0) > 0;
 if (save.ftue === undefined) save.ftue = ftueHadProgress(save) ? 1 : 0; // saved with the next persist()
 function ftueOpen() { return save.ftue === 1 || (save.ftue === undefined && ftueHadProgress(save)) || !!save.ftueFar || (save.bestDist || 0) >= FTUE_M || (save.unlocked || 1) > FTUE_STAGE || (save.runsTotal || 0) >= FTUE_RUNS || adminOn(); }
-const FTUE_GATED = { bLeague: 'League', bTourney: 'Weekly Tournament', bClubs: 'Clubs', bMakerHidden: 'Level Maker' };
+const FTUE_GATED = { bLeague: 'League', bTourney: 'Weekly Challenge', bClubs: 'Clubs', bMakerHidden: 'Level Maker' };
 function ftueDeny(what) { try { sfx('deny'); } catch (e) {} toast('🔒 ' + what, 'Unlocks when you run ' + FTUE_M + ' m in one run or clear Stage ' + FTUE_STAGE, 1800); }
 const pushUnlocked = () => true; // round 39: the ✋ PUSH button is back on screen from the very first run (it's never needed, but it shows you can). It used to wait for your 4th run + the first milestone (round 31)
 // little bounce on a HUD number (coins, multiplier) when it goes up
@@ -5193,7 +5193,7 @@ window.onAdUnavailable = () => { toast('No ad right now', 'Check your internet a
 const HOUSE_ADS = [
   ['🛷', 'Snow Day sledding!', 'Fun Modes → Sled Run', 'linear-gradient(135deg,#4cc9f0,#4361ee)'],
   ['👩🏾‍🏫', 'Watch out for Ms. Moore!', '"STOP! It\'s the little teacher!"', 'linear-gradient(135deg,#ff6b6b,#c9184a)'],
-  ['🏆', 'Weekly Tournament', 'Same hallway for everyone. Top the board!', 'linear-gradient(135deg,#ffd60a,#ff8800)'],
+  ['🏆', 'Weekly Challenge', 'Same hallway for everyone. Top the board!', 'linear-gradient(135deg,#ffd60a,#ff8800)'],
   ['🤝', 'Challenge a friend', 'Share your code: works on phone and browser', 'linear-gradient(135deg,#06d6a0,#118ab2)'],
   ['✈️', '12 paper planes', 'Collect them all in Ms. Moore\'s Room', 'linear-gradient(135deg,#9b5de5,#f15bb5)'],
   ['🐶', 'Sidekick pets help you run', 'Fetch coins, bark at crowds, guard you once', 'linear-gradient(135deg,#f77f00,#fcbf49)'],
@@ -7282,7 +7282,7 @@ function startRun(mode, idx) {
   const fromMenu = G.scene === 'menu' && curScreen === 'sMenu';
   G.mode = mode; G.levelIdx = idx || 0;
   G.fun = G.funNext || null; G.funNext = null; G.trialT = 0;
-  G.tourney = mode === 'infinite' && !!G.tourneyNext; G.tourneyNext = false; G.seedRun = mode === 'infinite' && !G.tourney && G.seedNext ? G.seedNext : 0; G.seedNext = 0; G.fixed = G.tourney || !!G.seedRun; if (G.seedRun) { G.trng = mulberry(G.seedRun * 7919 + 29); G.decorSeed = (G.seedRun % 900) + 1; for (const sg of segs) sg.userData.k = null; } if (G.tourney) { G.trng = mulberry(weekNum() * 7919 + 17); G.decorSeed = (weekNum() % 900) + 1; for (const sg of segs) sg.userData.k = null; }
+  G.tourney = mode === 'infinite' && !!G.tourneyNext; G.tourneyNext = false; G.seedRun = mode === 'infinite' && !G.tourney && G.seedNext ? G.seedNext : 0; G.seedNext = 0; G.fixed = G.tourney || !!G.seedRun; if (G.seedRun) { G.trng = mulberry(G.seedRun * 7919 + 29); G.decorSeed = (G.seedRun % 900) + 1; for (const sg of segs) sg.userData.k = null; } if (G.tourney) { G.trng = mulberry(gWeek() * 7919 + 17); G.decorSeed = (gWeek() % 900) + 1; for (const sg of segs) sg.userData.k = null; }
   G.eventRun = mode === 'infinite' && !!G.eventNext; G.eventNext = false; G.runTok = 0;
   G.hotd = mode === 'infinite' && !!G.hotdNext && !!G.seedRun; G.hotdNext = false;
   G.daily = mode === 'infinite' && !!G.dailyNext; G.dailyNext = false; G.trip = mode === 'infinite' && !G.daily ? (G.tripNext || null) : null; G.tripNext = null; G.lockTheme = null;
@@ -8655,7 +8655,7 @@ $('bAdBox').onclick = async e => { e && e.stopPropagation && e.stopPropagation()
   if (adBoxLeft() > 0) { toast('Ad Mystery Box', 'Next one in ' + fmtLeft(adBoxLeft()), 1300); return; }
   const ok = await Ads.show('adbox'); if (ok) { save.adBox = Date.now(); persist(); openBox('Mystery Box', () => { syncAdBox(); refreshMenuSoft(); }); } };
 setInterval(() => { if (curScreen === 'sMore' || curScreen === 'sMenu') syncAdBox(); }, 30000);
-$('bTourney').onclick = () => { initAudio(); sfx('click'); { const lk = moreLocked('bLeague'); if (lk) { sfx('deny'); toast('🔒 Weekly Tournament', 'Unlocks after ' + lk + ' more run' + (lk > 1 ? 's' : ''), 1600); return; } } buildTourney(); showScreen('sTourney'); };
+$('bTourney').onclick = () => { initAudio(); sfx('click'); { const lk = moreLocked('bLeague'); if (lk) { sfx('deny'); toast('🔒 Weekly Challenge', 'Unlocks after ' + lk + ' more run' + (lk > 1 ? 's' : ''), 1600); return; } } buildTourney(); showScreen('sTourney'); };
 $('bTrnPlay').onclick = () => { sfx('click'); G.tourneyNext = true; startRun('infinite'); };
 $('bClubs').onclick = () => { initAudio(); sfx('click'); { const lk = moreLocked('bLeague'); if (lk) { sfx('deny'); toast('🔒 Clubs', 'Unlocks after ' + lk + ' more run' + (lk > 1 ? 's' : ''), 1600); return; } } buildClubs(); showScreen('sClubs'); };
 $('bReplay').onclick = () => { sfx('click'); startReplay(); };
@@ -8982,7 +8982,7 @@ function buildSideModes() {
   add('', '🎓', 'Campaign', $('campTxt').textContent || '100 stages, 5 schools', openCampaign);
   try { const dc = dailyChallenge(); add('', '📅', 'Daily Challenge', dc.done ? 'Done today ✓' : 'Beat ' + dc.target.toLocaleString() + ' for 3★', startDaily); } catch (e) {}
   try { const tp = currentTrip(); add('', tp.icon, tp.name, 'Field trip · collect ' + tp.item, startTrip); } catch (e) {}
-  add('', '🏆', 'Weekly Tournament', 'Same hallway for everyone', () => { buildTourney(); showScreen('sTourney'); });
+  add('', '🏆', 'Weekly Challenge', 'Same hallway for everyone', () => { buildTourney(); showScreen('sTourney'); });
   for (const [id, m] of Object.entries(FUN)) if (!m.hide) add('', m.icon, m.name, m.desc, () => startFun(id));
   add('', '🥇', 'Leaderboard', 'Highest scores by difficulty', openRanks, 'L');
 }
@@ -9263,7 +9263,7 @@ const docPath = (c, id) => '/' + c + '/' + encodeURIComponent(id);
 const gDay = () => Math.floor(Date.now() / 86400000), gWeek = () => Math.floor((gDay() + 3) / 7); // shared docs use UTC days so everyone writes to the same one
 /* ---- WORLD GOAL: every runner's meters this week fill one shared bar (worldgoal/w{week} = { m }).
    Each tier it passes gives a prize to everyone who ran at least once that week. Nobody can lose anything. ---- */
-const WG_TIERS = [[250000, { cash: 1000 }, '$1,000'], [1000000, { gs: 2 }, '2 Gold Stars'], [3000000, { heelys: 5, cash: 2000 }, '5 Heel Wheels + $2,000'], [8000000, { gs: 5, cash: 5000 }, '5 Gold Stars + $5,000']];
+const WG_TIERS = [[250000, { cash: 1000 }, '1,000 coins'], [1000000, { gs: 2 }, '2 Gold Stars'], [3000000, { heelys: 5, cash: 2000 }, '5 Heel Wheels + 2,000 coins'], [8000000, { gs: 5, cash: 5000 }, '5 Gold Stars + 5,000 coins']]; // round 57: in-game prizes, named so nobody reads them as real money
 const WG_CAP = 20000; // most meters one run can add (the database rules check this too)
 const WG = { m: null, t: 0, wk: 0 };
 function wgSave() { const wk = gWeek(); if (!save.wg || save.wg.wk !== wk) save.wg = { wk, mine: 0, got: 0 }; return save.wg; }
@@ -9292,7 +9292,7 @@ function syncWorldGoal() {
   const el = $('mWG'); if (!el) return; if (!wgOn()) { el.style.display = 'none'; return; }
   wgFetch().then(m => { if (m === null) { el.style.display = 'none'; return; } el.style.display = ''; const L = wgLine(m);
     $('mWGt').textContent = L.nx ? kmTxt(m) + ' / ' + kmTxt(L.nx[0]) : kmTxt(m) + ' · ALL DONE!'; $('mWGf').style.width = (L.k * 100).toFixed(1) + '%';
-    $('mWGp').textContent = L.nx ? 'Prize for all: ' + L.nx[2] : 'Every prize unlocked this week!'; $('mWGm').textContent = L.mine ? 'You: ' + kmTxt(L.mine) : 'Run once to join'; });
+    $('mWGp').textContent = L.nx ? 'In-game prize: ' + L.nx[2] : 'Every prize unlocked this week!'; $('mWGm').textContent = L.mine ? 'You: ' + kmTxt(L.mine) : 'Run once to join'; });
 }
 function showWorldGoalOver(added) {
   const box = $('oWorld'); if (!wgOn() || !added) { box.style.display = 'none'; return; }
@@ -10547,14 +10547,14 @@ $('bClip').onclick = async () => {
 function r27Hdr() { const pn = document.querySelector('#sShop .panel'), tb = pn && pn.querySelector('.topbar'); if (tb && tb.offsetHeight) pn.style.setProperty('--hdr', tb.offsetHeight + 'px'); }
 { const _ss2 = showScreen; showScreen = function (id) { _ss2.apply(this, arguments); if (id === 'sShop') requestAnimationFrame(r27Hdr); }; window.addEventListener('resize', () => requestAnimationFrame(r27Hdr)); }
 
-/* ---- round 28: one Compete tab. Leaderboards, League, Weekly Tournament, the event, Hallway Heat, Hallway of the Day
+/* ---- round 28: one Compete tab. Leaderboards, League, Weekly Challenge, the event, Hallway Heat, Hallway of the Day
    and live friend races used to be spread over Ranks, Modes and More; now the Ranks button opens all of them together. ---- */
 function buildCompete() { const box = $('competeList'); if (!box) return; box.innerHTML = '';
   const card = (cls, icon, title, desc, em, go) => { const d = document.createElement('button'); d.className = 'modeCard ' + cls; d.innerHTML = '<span class="mi"></span><div><b></b><small></small><em></em></div>';
     d.querySelector('.mi').textContent = icon; d.querySelector('b').textContent = title; d.querySelector('small').textContent = desc; d.querySelector('em').textContent = em || ''; d.onclick = e => { e.stopPropagation(); sfx('click'); moreReturn = false; go(); }; box.appendChild(d); };
   const ev = currentEvent(), es = eventSave();
   card('daily', '🏁', 'Live Race', 'Race up to 3 friends at the same time on the same hallway. Make a room and send the code.', Online.ready() ? 'Make or join a room' : 'Needs the online board (13+)', openRace);
-  card('tourney', '🏆', 'Weekly Tournament', 'Same hallway for everyone this week. Top 3 win Gold Stars.', 'See the board', () => $('bTourney').click());
+  card('tourney', '🏆', 'Weekly Challenge', 'Same hallway for everyone this week. Reach the goal for 3 Heel Wheels.', 'See the board', () => $('bTourney').click());
   card('daily', '📅', 'Hallway of the Day #' + hotdNo(), 'One hallway for the whole world today. Medals for distance.', (() => { const h = hotdSave(), md = hotdMedal(h.best); return (md ? MEDALS[md - 1].i + ' ' : '') + (h.best ? 'Best ' + h.best.toLocaleString() + ' m' : 'Not run yet'); })(), openHotd);
   { const hs = save.heat || {}; card('heat', '🔥', 'Hallway Heat', 'A 6-runner race against ghosts at your level. Outlast them for the podium.', hs.runs ? 'Wins: ' + (hs.wins || 0) + ' · podiums: ' + (hs.pods || 0) : '1st place: +3★ +$800 + league points', startHeat); }
   card('trip', '🛡️', 'League', 'Climb from Bronze up through the divisions every week.', ($('lgBtnTxt') && $('lgBtnTxt').textContent) || '', () => $('bLeague').click());
@@ -10622,15 +10622,15 @@ $('bRaceLeave').onclick = () => { sfx('click'); raceLeave(); };
 
 /* ===================== ROUND 31: FIRST-TIME PLAYER EXPERIENCE =====================
    A brand-new player gets: Tap to Play -> straight into a run, four swipes and nothing else on screen. The extras arrive at the
-   first milestone (see ftueOpen near the top): Clubs, League, Weekly Tournament, Level Maker, Pop Quizzes, then PUSH, the
+   first milestone (see ftueOpen near the top): Clubs, League, Weekly Challenge, Level Maker, Pop Quizzes, then PUSH, the
    Finisher and the Heel Wheels button. Until then PUSH fires by itself when you're on a roll (see ftueAutoPush). */
 for (const id in FTUE_GATED) { const el = $(id); if (!el) continue; const f = el.onclick; el.onclick = function (e) { if (!ftueOpen()) { if (e && e.stopPropagation) e.stopPropagation(); ftueDeny(FTUE_GATED[id]); return; } return f && f.apply(this, arguments); }; }
-// Modes: no Weekly Tournament or Level Maker cards yet
+// Modes: no Weekly Challenge or Level Maker cards yet
 { const bm1 = buildModes; buildModes = function () { const r = bm1.apply(this, arguments); const open = ftueOpen(); $('bTourney').style.display = open ? '' : 'none'; if (!open) document.querySelectorAll('#modeList .mkMode').forEach(d => d.remove()); return r; }; }
-// Compete: the leaderboards, races and Hallway of the Day stay; League and the Weekly Tournament wait, with one card saying when
+// Compete: the leaderboards, races and Hallway of the Day stay; League and the Weekly Challenge wait, with one card saying when
 { const bc1 = buildCompete; buildCompete = function () { const r = bc1.apply(this, arguments); if (ftueOpen()) return r; const box = $('competeList'); if (!box) return r;
-    for (const d of [...box.children]) { const t = d.querySelector('b') && d.querySelector('b').textContent; if (t === 'League' || t === 'Weekly Tournament') d.remove(); }
-    const d = document.createElement('button'); d.className = 'modeCard locked'; d.innerHTML = '<span class="mi">🔒</span><div><b>League, Clubs & Weekly Tournament</b><small></small><em></em></div>';
+    for (const d of [...box.children]) { const t = d.querySelector('b') && d.querySelector('b').textContent; if (t === 'League' || t === 'Weekly Challenge') d.remove(); }
+    const d = document.createElement('button'); d.className = 'modeCard locked'; d.innerHTML = '<span class="mi">🔒</span><div><b>League, Clubs & Weekly Challenge</b><small></small><em></em></div>';
     d.querySelector('small').textContent = 'Run ' + FTUE_M + ' m in one run, or clear Stage ' + FTUE_STAGE + ' of the campaign, to unlock them (and the Level Maker).';
     d.querySelector('em').textContent = 'Your best: ' + Math.floor(Math.max(save.bestDist || 0, save.ftueBest || 0)).toLocaleString() + ' / ' + FTUE_M + ' m';
     d.onclick = e => { e.stopPropagation(); ftueDeny('League, Clubs & Tournament'); }; box.appendChild(d); return r; }; }
@@ -12929,6 +12929,128 @@ hotStart = function () {
   try { return ph0.apply(this, arguments); } finally { if (hold) G.juiced = false; }
 }; }
 { const sr0 = startRun; startRun = function () { G.mooreSlam = 0; G.run56 = performance.now(); G.pop56 = 0; G.toast56 = 0; return sr0.apply(this, arguments); }; }
+
+
+/* ===================== ROUND 57: WEEKLY CHALLENGE, % OF YOUR BEST, THE IMPROVED BOARD =====================
+   - Weekly Challenge (was the Weekly Tournament): one hallway for the whole world each UTC week (Normal, Normal speed),
+     so distances are a fair comparison. Online players (13+) get a real board, wkc/{uid}_{week} = your best distance
+     this week; rows are never deleted, each week just has its own. A weekly goal gives 3 Heel Wheels once. Under-13s
+     and offline players keep the practice board on this device.
+   - % of your best: the game-over screen shows how far this run went next to your best distance on that setting.
+   - Improved board (📈 on the leaderboard): your last 10 runs against your first 10, by average distance. Random
+     hallways even out over 10 runs, so it measures you getting better, not one lucky run. It never resets on its own;
+     only the owner can start it over (Owner panel > Switches), which bumps config/imp.s. 20 runs to get on it.
+   - The Computer vs App line only compares when both sides have 10+ runners. World Goal prizes are named as coins. */
+const WKC_GOALS57 = [600, 800, 1000, 1200], WKC_RW57 = { heelys: 3 };
+function wkcGoal57() { return WKC_GOALS57[Math.floor(hash(gWeek(), 21) * WKC_GOALS57.length) % WKC_GOALS57.length]; }
+function wkcSave57() { const w = gWeek(); if (!save.wkc57 || save.wkc57.w !== w) save.wkc57 = { w, best: 0, tries: 0, got: 0 }; return save.wkc57; }
+function wkcLeft57() { return (gWeek() + 1) * 7 * 86400000 - 3 * 86400000 - Date.now(); }
+const WKC57 = { rows: null, w: -1, loading: false, err: '' };
+const wkcWhere57 = w => ({ fieldFilter: { field: { fieldPath: 'w' }, op: 'EQUAL', value: { integerValue: String(w) } } });
+async function wkcLoad57() {
+  if (!Online.ready() || WKC57.loading) return; WKC57.loading = true; WKC57.err = ''; const w = gWeek();
+  try { WKC57.rows = (await fsQuery('wkc', wkcWhere57(w), null, 300)).filter(r => !r.hid && !isBlocked(r.uid)).sort((a, b) => (b.m || 0) - (a.m || 0)); WKC57.w = w; }
+  catch (e) { WKC57.err = e.status === 403 ? 'The world board for the Weekly Challenge opens once the new database rules are published.' : 'Couldn\'t load the board. Check your connection.'; }
+  WKC57.loading = false; if (curScreen === 'sTourney') buildTourney(); syncWkcHome57();
+}
+async function wkcSubmit57(m) {
+  if (!Online.ready() || G.cheated || boardLock37()) return;
+  try { const a = await Online.token(), name = await Online.claimName(), w = gWeek();
+    await fsReq('PATCH', docPath('wkc', a.uid + '_' + w), a.idToken, fsEnc({ uid: a.uid, name: safeName(name || save.name), school: mySchool(), w, m: Math.floor(m), ts: Date.now() }));
+    WKC57.rows = null; } catch (e) {}
+}
+{ const bt0 = buildTourney; buildTourney = function () {
+  if (!Online.ready()) { const r = bt0.apply(this, arguments); const W = wkcSave57(), g = wkcGoal57();
+    $('trnSub').textContent = 'Everyone gets the same hallway this week (Normal, Normal speed). This week\'s goal: ' + g.toLocaleString() + ' m for 3 Heel Wheels' + (W.got ? ' (done!)' : '') + '. Your best: ' + W.best.toLocaleString() + ' m. This practice board stays on this device. Ends in ' + fmtLeft(wkcLeft57()) + '.'; return r; }
+  const W = wkcSave57(), g = wkcGoal57(), box = $('trnList'); box.innerHTML = '';
+  $('trnSub').textContent = 'Same hallway for the whole world this week (Normal, Normal speed), so the farthest run really is the best one. Goal: ' + g.toLocaleString() + ' m for 3 Heel Wheels' + (W.got ? ' ✅' : '') + ' · your best ' + W.best.toLocaleString() + ' m · ends in ' + fmtLeft(wkcLeft57()) + '.';
+  const add = (rk, n, v, cls) => { const li = mk('li', cls || ''); li.appendChild(mk('span', 'rk', rk)); li.appendChild(mk('span', 'nm', n)); li.appendChild(mk('b', '', v)); box.appendChild(li); };
+  if (WKC57.err) { add('', WKC57.err, '', 'msg'); if (W.best) add('–', '⭐ ' + (save.name || 'You'), W.best.toLocaleString() + ' m', 'me'); return; }
+  if (!WKC57.rows || WKC57.w !== gWeek()) { add('', 'Loading this week\'s board…', '', 'msg'); wkcLoad57(); return; }
+  const myId = save.fbAuth && save.fbAuth.uid; let shown = false;
+  WKC57.rows.slice(0, 50).forEach((r, i) => { const me = r.uid === myId; if (me) shown = true; add(String(i + 1), (me ? '⭐ ' : '') + (r.name || 'Runner'), (r.m || 0).toLocaleString() + ' m', (me ? 'me ' : '') + (i < 3 ? 'up' : '')); });
+  if (!shown && W.best) add('–', '⭐ ' + (save.name || 'You'), W.best.toLocaleString() + ' m', 'me');
+  if (!WKC57.rows.length && !W.best) add('', 'Nobody has run this week\'s hallway yet. Be first!', '', 'msg');
+  requestAnimationFrame(() => { const me = box.querySelector('.me'); me && me.scrollIntoView({ block: 'center' }); });
+}; }
+// the home screen's Records column (wide screens only, so phones stay simple): this week's challenge in one line
+function syncWkcHome57() {
+  let el = $('mWkc'); const slot = $('mRecSlot'); if (!slot) return;
+  if (!el) { el = mk('button', 'card small worldCard sideCard'); el.id = 'mWkc'; el.innerHTML = '<div class="ico">🏆</div><div class="cTxt"><small>Weekly Challenge</small><b id="mWkcTxt">–</b></div>'; el.onclick = e => { e.stopPropagation(); $('bTourney').click(); }; slot.appendChild(el); }
+  if (el.parentNode !== slot) slot.appendChild(el);
+  const on = document.body.classList.contains('homeWide') && ftueOpen(); el.style.display = on ? '' : 'none'; if (!on) return;
+  const W = wkcSave57(), g = wkcGoal57(), top = WKC57.rows && WKC57.w === gWeek() && WKC57.rows[0];
+  $('mWkcTxt').textContent = top ? '#1 ' + (top.name || 'Runner') + ' ' + (top.m || 0).toLocaleString() + ' m · you ' + W.best.toLocaleString() + ' m' : 'Goal ' + g.toLocaleString() + ' m · you ' + W.best.toLocaleString() + ' m';
+  if (Online.ready() && !WKC57.rows && !WKC57.err && !WKC57.loading && !syncWkcHome57.tried) { syncWkcHome57.tried = 1; wkcLoad57(); }
+}
+{ const sh0 = syncHomeSide; syncHomeSide = function () { const r = sh0.apply(this, arguments); try { syncWkcHome57(); } catch (e) {} return r; }; }
+
+/* ---- % of your best + the Improved board ---- */
+const IMP57 = { rows: null, s: null, loading: false, err: '' };
+function impSave57() { if (!save.imp57) save.imp57 = { f: [], r: [], n: 0, s: 0 }; return save.imp57; }
+const avg57 = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+function impNow57() { const I = impSave57(); if (I.n < 20 || I.f.length < 10 || I.r.length < 10) return null; const a = Math.round(avg57(I.f)), b = Math.round(avg57(I.r)); if (a < 30) return null; return { a, b, imp: Math.round(b * 100 / a), n: I.n }; }
+const impTxt57 = imp => (imp >= 100 ? '+' : '−') + Math.abs(imp - 100) + '%';
+async function impSeason57() { if (IMP57.s !== null) return IMP57.s; try { const d = fsDoc(await fsReq('GET', '/config/imp')); IMP57.s = +d.s || 0; } catch (e) { if (e.status === 404) IMP57.s = 0; else return null; } const I = impSave57(); if (I.s !== IMP57.s) { save.imp57 = { f: [], r: [], n: 0, s: IMP57.s }; persist(); } return IMP57.s; }
+function impCount57(m) { const I = impSave57(); m = Math.floor(m); if (I.f.length < 10) I.f.push(m); else { I.r.push(m); if (I.r.length > 10) I.r.shift(); } I.n++; persist(); }
+async function impSubmit57() {
+  if (!Online.ready() || G.cheated || boardLock37()) return; const v = impNow57(); if (!v || v.imp > 2000) return;
+  try { const s = await impSeason57(); if (s === null) return; const v2 = impNow57(); if (!v2 || v2.imp > 2000) return; const a = await Online.token(), name = await Online.claimName();
+    await fsReq('PATCH', docPath('imp', a.uid), a.idToken, fsEnc({ name: safeName(name || save.name), school: mySchool(), a: v2.a, b: v2.b, imp: v2.imp, n: v2.n, s, ts: Date.now() })); IMP57.rows = null; } catch (e) {}
+}
+async function impLoad57() {
+  if (!Online.ready() || IMP57.loading) return; IMP57.loading = true; IMP57.err = '';
+  try { const s = await impSeason57(); IMP57.rows = (await fsQuery('imp', null, 'imp', 300)).filter(r => (r.s || 0) === (s || 0) && (r.n || 0) >= 20 && !r.hid && !isBlocked(r.id)).sort((x, y) => (y.imp || 0) - (x.imp || 0)); }
+  catch (e) { IMP57.err = e.status === 403 ? 'The Improved board opens once the new database rules are published.' : 'Couldn\'t load the board. Check your connection.'; }
+  IMP57.loading = false; if (boardMode === 'improved' && curScreen === 'sRanks') buildBoard();
+}
+function buildImpBoard57(ol) {
+  ol.innerHTML = ''; const I = impSave57(), v = impNow57(), myId = save.fbAuth && save.fbAuth.uid;
+  const mine = v ? 'You: ' + impTxt57(v.imp) + ' (' + v.a.toLocaleString() + ' m → ' + v.b.toLocaleString() + ' m average)' : 'You: ' + Math.min(I.n, 20) + ' of 20 runs counted';
+  $('boardSub').textContent = 'Most improved: your last 10 runs against your first 10 (average distance). One lucky hallway can\'t win it, and it never resets. ' + mine + '.';
+  const add = (rk, n, sub, val, cls) => { const li = mk('li', cls || ''); li.appendChild(mk('span', 'rk', rk)); const nm = mk('span', 'nm', n); if (sub) nm.appendChild(mk('small', '', sub)); li.appendChild(nm); li.appendChild(mk('b', '', val)); ol.appendChild(li); };
+  if (!Online.ready()) { add('', save.age === 'child' ? 'This board is for players 13 and up. Your own progress is above.' : 'The Improved board needs the online leaderboard.', '', '', 'msg'); return; }
+  if (IMP57.err) { add('', IMP57.err, '', '', 'msg'); return; }
+  if (!IMP57.rows) { add('', 'Loading…', '', '', 'msg'); impLoad57(); return; }
+  let shown = false; const rows = IMP57.rows.slice(0, 100);
+  rows.forEach((r, i) => { const me = r.id === myId; if (me) shown = true; add(String(i + 1), (me ? '⭐ ' : '') + (r.name || 'Runner'), (r.a || 0).toLocaleString() + ' m → ' + (r.b || 0).toLocaleString() + ' m', impTxt57(r.imp || 0), me ? 'me' : ''); });
+  if (!shown && v) add('–', '⭐ ' + (save.name || 'You'), v.a.toLocaleString() + ' m → ' + v.b.toLocaleString() + ' m', impTxt57(v.imp), 'me');
+  if (!rows.length && !v) add('', 'Nobody has 20 runs on this board yet. Keep running!', '', '', 'msg');
+  addReportBtns(ol, rows.map(r => ({ n: r.name, uid: r.id, me: r.id === myId })));
+}
+{ const bb0 = buildBoard; buildBoard = function () {
+  if (boardMode !== 'improved') return bb0.apply(this, arguments);
+  document.querySelectorAll('[data-board]').forEach(x => x.classList.toggle('on', x.dataset.board === 'improved'));
+  for (const id of ['schoolBox', 'friendBox', 'geoBox', 'platBox', 'boardSpd', 'boardDiff', 'boardPer', 'allBest', 'toBeat', 'groupBox', 'boardLvl', 'refRow']) if ($(id)) $(id).style.display = 'none';
+  buildImpBoard57($('boardList'));
+}; }
+{ const t = document.querySelector('[data-board="improved"]'); if (t) t.onclick = () => { boardMode = 'improved'; sfx('click'); buildBoard(); }; }
+// the Computer vs App line only when both sides have enough runners to compare (3 phone runners against 74 computer ones isn't a comparison)
+{ const pb0 = platBox; platBox = function (rows, redraw) { const out = pb0.apply(this, arguments); try { const n = { web: 0, app: 0 }; for (const r of rows || []) if (n[r.pl] !== undefined) n[r.pl]++; if (n.web < 10 || n.app < 10) { const v = document.querySelector('#platBox .pcVerdict'); if (v) v.remove(); } } catch (e) {} return out; }; }
+// a player the owner wipes also leaves the Improved and Weekly Challenge boards
+{ const mw0 = modWipe; modWipe = async function (uid, tok) { const r = await mw0.apply(this, arguments); try { await fsReq('DELETE', docPath('imp', uid), tok).catch(() => {}); const ws = await fsQuery('wkc', fsEq('uid', uid), null, 100, tok).catch(() => []); await Promise.all(ws.map(x => fsReq('DELETE', docPath('wkc', x.id), tok).catch(() => {}))); } catch (e) {} return r; }; }
+// Owner panel > Switches: start the Improved board over (the only way it ever resets)
+{ const or0 = ownRender; ownRender = async function () { const r = await or0.apply(this, arguments); try { if (ownTab !== 'switches') return r; IMP57.s = null; const s = await impSeason57(), L = $('ownList'); if (!L) return r;
+  L.appendChild(ownRow('📈 Improved board: round ' + ((s || 0) + 1), 'It never resets by itself. Starting it over clears everyone\'s place, and each player needs 20 new runs to get back on.', [chipBtn('Start over', () => { if (confirm('Start the Improved board over for everyone?')) ownDo('Improved board started over', t => fsReq('PATCH', '/config/imp', t, fsEnc({ s: (s || 0) + 1 })).then(() => { IMP57.s = null; IMP57.rows = null; })); })])); } catch (e) {} return r; }; }
+
+/* ---- after each run: the challenge, % of your best, the Improved count ---- */
+{ const er0 = endRun; endRun = function () {
+  let pre = null; try { if (G.mode === 'infinite' && !G.fun && !G.cheated) { const dk = runBK(); save.bd57 = save.bd57 || {}; pre = { dk, b: Math.max(save.bd57[dk] || 0, ((bestFor(dk) || {}).d) || 0), m: Math.floor(G.dist || 0), tour: !!G.tourney }; } } catch (e) {}
+  const r = er0.apply(this, arguments);
+  try { const el = $('oPct57') || (() => { const d = mk('div', 'rankNote pct57'); d.id = 'oPct57'; const os = document.querySelector('#sOver .overScore'); if (os) os.after(d); return d; })(); el.style.display = 'none';
+    if (pre && pre.m >= 5) {
+      const pct = pre.b > 0 ? Math.round(pre.m / pre.b * 100) : 0;
+      el.textContent = !pre.b ? '📏 ' + pre.m.toLocaleString() + ' m · your first run on this setting' : pre.m > pre.b ? '📏 New best distance! ' + pct + '% of your old best' : '📏 ' + pre.m.toLocaleString() + ' m · ' + pct + '% of your best distance';
+      el.style.display = ''; save.bd57[pre.dk] = Math.max(save.bd57[pre.dk] || 0, pre.m);
+      impCount57(pre.m); impSubmit57();
+      if (pre.tour) { const W = wkcSave57(); W.tries++; if (pre.m > W.best) { W.best = pre.m; wkcSubmit57(pre.m); }
+        if (!W.got && pre.m >= wkcGoal57()) { W.got = 1; grant(WKC_RW57); setTimeout(() => toast('🏆 WEEKLY CHALLENGE GOAL!', wkcGoal57().toLocaleString() + ' m · +' + rewardText(WKC_RW57), 2400), 1600); sfx('win'); } }
+      persist();
+    } } catch (e) {}
+  return r;
+}; }
+// "Delete all my data" also deletes your Improved row and your Weekly Challenge rows
+{ const rm57 = Online.remove; Online.remove = async function () { if (save.fbAuth && Online.ready()) { try { const a = await Online.token(), ws = await fsQuery('wkc', fsEq('uid', a.uid), null, 100).catch(() => []); await Promise.allSettled(ws.map(x => fsReq('DELETE', docPath('wkc', x.id), a.idToken)).concat([fsReq('DELETE', docPath('imp', a.uid), a.idToken)])); } catch (e) {} } return rm57.apply(this, arguments); }; }
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->
