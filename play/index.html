@@ -11702,7 +11702,7 @@ function mrMonitorTex(s, on) {
   return canvasTex('mrMon' + s.id + (on ? 1 : 0), 256, 160, (x, w, h) => {
     const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, on ? s.col : '#1d2b4f'); g.addColorStop(1, on ? '#1b1f3b' : '#0d1530'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     x.fillStyle = 'rgba(255,255,255,.08)'; for (let y = 0; y < h; y += 6) x.fillRect(0, y, w, 2); // scan lines
-    x.font = '64px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s.ico, w / 2, 62);
+    x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.arc(w / 2, 62, 44, 0, 7); x.fill(); x.fillStyle = '#000'; x.font = '64px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s.ico, w / 2, 64); /* solid fill: Chrome draws colour emoji with the fill's alpha */
     fitText(x, s.n + '. ' + s.name.toUpperCase(), w / 2, 128, w * 0.9, 30, '#fff', '#1b1f3b'); });
 }
 function mrSignTex(s) {
@@ -11800,7 +11800,7 @@ function renderMooreRoom(dt) {
   // her speech bubble follows her head
   const bub = $('mrBubble'); if (bub) { const hd = m.bone && m.bone('Head'); if (hd) _mrV.setFromMatrixPosition(hd.matrixWorld); else _mrV.set(1, 1.5, -4.9).add(MR_POS);
     _mrV.y += 0.35; const [sx, sy, , vz] = projWorld(_mrV); const show = talking && vz < 1;
-    bub.classList.toggle('show', show); if (show) { bub.style.left = clamp(sx, 120, W - 120) + 'px'; { const tb = document.querySelector('#sMoore .mrTop'), minY = (tb ? tb.getBoundingClientRect().bottom : 56) + 16 + (bub.offsetHeight || 60); bub.style.top = clamp(sy, minY, H - 60) + 'px'; } /* never over the title bar */ } }
+    bub.classList.toggle('show', show); if (show) { { const rc = mrViewRect(), hw = Math.min((bub.offsetWidth || 240) / 2 + 6, (rc.r - rc.l) / 2); bub.style.left = clamp(sx, rc.l + hw, rc.r - hw) + 'px'; } /* stays in the free part of the screen, off the panel */ { const tb = document.querySelector('#sMoore .mrTop'), minY = (tb ? tb.getBoundingClientRect().bottom : 56) + 16 + (bub.offsetHeight || 60); bub.style.top = clamp(sy, minY, H - 60) + 'px'; } /* never over the title bar */ } }
   camera.clearViewOffset(); camera.updateProjectionMatrix();
 }
 function mooreSays(t, ms) { mrSay = { t, until: performance.now() + (ms || 4200) }; const b = $('mrBubble'); if (b) b.textContent = t; }
@@ -12489,7 +12489,7 @@ function mrGoal() {
   if (!s) { const yaw = MRO.yawOff, pitch = clamp(0.95 + MRO.pitchOff, 0.2, 1.45), t = new THREE.Vector3(0, 0.8, 0);
     return { yaw, pitch, t, dist: clamp(mrFit(t, yaw, pitch, MR_ROOM_PTS, _mrZero, 4, 45) * MRO.zoom, 4, 45) }; }
   const n = s.items().length, t = new THREE.Vector3(s.x, n > 3 ? 1.4 : 1.15, s.z + 0.05), off = new THREE.Vector3(s.x, 0, s.z);
-  const yaw = clamp(MRO.yawOff, -1.3, 1.3), pitch = clamp(0.28 + MRO.pitchOff, 0.08, 1.3);
+  const yaw = clamp(MRO.yawOff, -1.3, 1.3), pitch = clamp(0.4 + MRO.pitchOff, 0.08, 1.3);
   return { yaw, pitch, t, dist: clamp(mrFit(t, yaw, pitch, MR_DESK_PTS, off, 1.6, 16) * MRO.zoom, 1.4, 18) };
 }
 function mrOrbitStep(dt) {
@@ -12511,11 +12511,13 @@ function mrItemTex(it, s, on, hot, key) {
     const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, on ? s.col : '#22305a'); g.addColorStop(1, on ? '#1b1f3b' : '#0d1530'); x.fillStyle = g; x.fillRect(0, 0, w, h);
     x.fillStyle = 'rgba(255,255,255,.07)'; for (let y = 0; y < h; y += 6) x.fillRect(0, y, w, 2);
     if (hot) { x.strokeStyle = '#ffd60a'; x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14); }
-    x.globalAlpha = on ? 1 : 0.7; x.font = '74px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(it.icon || '⭐', w / 2, 66); x.globalAlpha = 1;
-    fitText(x, String(it.name).toUpperCase(), w / 2, 130, w * 0.9, 32, '#fff', '#1b1f3b');
+    x.fillStyle = 'rgba(255,255,255,.92)'; x.beginPath(); x.arc(w / 2, 58, 46, 0, 7); x.fill();
+    x.globalAlpha = on ? 1 : 0.8; x.fillStyle = '#000'; x.font = '66px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(it.icon || '⭐', w / 2, 61); x.globalAlpha = 1; /* solid fill: Chrome draws colour emoji with the fill's alpha */
+    fitText(x, String(it.name).toUpperCase(), w / 2, 124, w * 0.9, 30, '#fff', '#1b1f3b');
     if (it.lv) {
-      if (st.max) fitText(x, '★ MAXED ★', w / 2, 172, w * 0.8, 28, '#ffd60a', '#1b1f3b');
-      else { const pw = 22, gap = 4, tot = MAXLV * (pw + gap) - gap; for (let q = 0; q < MAXLV; q++) { x.fillStyle = q < st.L ? '#ffd60a' : 'rgba(255,255,255,.28)'; x.fillRect((w - tot) / 2 + q * (pw + gap), 162, pw, 18); } }
+      if (st.max) fitText(x, '★ MAXED ★', w / 2, 170, w * 0.8, 28, '#ffd60a', '#1b1f3b');
+      else { const pw = 18, gap = 4, tot = MAXLV * (pw + gap) - gap; for (let q = 0; q < MAXLV; q++) { x.fillStyle = q < st.L ? '#ffd60a' : 'rgba(255,255,255,.28)'; x.fillRect((w - tot) / 2 + q * (pw + gap), 148, pw, 13); }
+        fitText(x, '$' + st.cost.toLocaleString(), w / 2, 180, w * 0.8, 24, afford ? '#7CFC9A' : '#ffe066', '#1b1f3b'); }
     } else if (s.boost) fitText(x, 'YOU HAVE ' + st.n + '  ·  $' + st.cost.toLocaleString(), w / 2, 172, w * 0.9, 24, afford ? '#7CFC9A' : '#ffe066', '#1b1f3b');
     else fitText(x, st.own ? 'OWNED ✓' : '$' + st.cost.toLocaleString(), w / 2, 172, w * 0.8, 28, st.own ? '#7CFC9A' : afford ? '#7CFC9A' : '#ffe066', '#1b1f3b');
   });
