@@ -195,6 +195,7 @@ h2{font-size:24px;font-weight:900;text-transform:uppercase}
 .modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(8,12,34,.6);padding:16px}.modal.show{display:flex}
 /* round 45 retention: greeting on the menu, tomorrow card */
 .hello45{font-size:14px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94vw}
+@media (orientation:landscape) and (max-height:520px){.simpleHome .hGoal>.worldCard,.simpleHome .hGoal>.hHot{display:none!important}} /* short phone screens turned sideways: only the best score stays, so the runner has room */
 .hGoal .hello45{margin:0;font-size:13px;background:rgba(29,35,64,.6);padding:2px 12px;border-radius:999px;text-shadow:none;max-width:min(86vw,360px)}
 body.homeWide .mSide .wgCard{display:block;text-align:left;padding:6px 10px!important}body.homeWide .mSide .wgCard .wgTop{display:flex;justify-content:space-between;gap:6px;font-size:12px}
 .tmrwList{display:flex;flex-direction:column;gap:8px;margin:12px 0}.tmrwRow{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--ink);border-radius:14px;padding:8px 10px;background:#fff;color:var(--ink)}.tmrwRow span{font-size:26px}.tmrwRow b{display:block;font-size:15px}.tmrwRow small{display:block;font-size:13px;opacity:.8}
@@ -747,7 +748,7 @@ body.a11yFlash #pwFlash{display:none}
 /* round 19: wide browser home. Records on the left, today's extras on the right, bigger buttons; phones keep the simple layout */
 .mSide{display:none}
 body.homeWide .simpleHome .mSide{display:flex;flex-direction:column;gap:8px;position:absolute;top:96px;width:clamp(240px,21vw,320px);z-index:2;padding:12px;border:3px solid var(--ink);border-radius:20px;background:rgba(255,253,243,.92);box-shadow:0 5px 0 var(--ink);max-height:calc(100% - 290px);overflow-y:auto}
-body.homeWide .simpleHome .mSideL{left:20px}body.homeWide .simpleHome .mSideR{right:20px}
+body.homeWide .simpleHome .mSideL{left:20px;max-height:calc(100% - 236px);gap:6px}body.homeWide .simpleHome .mSideL .worldCard{padding-top:4px!important;padding-bottom:4px!important}body.homeWide .simpleHome .mSideR{right:20px}
 .sideHead{font-family:'Luckiest Guy',sans-serif;font-size:18px;letter-spacing:.5px;color:var(--ink);margin:2px 2px 0}
 .sideCards{display:flex;flex-direction:column;gap:8px}
 .mSide .worldCard{width:100%!important;max-width:none!important;box-sizing:border-box;background:#fff!important;color:var(--ink);padding:6px 10px 6px 6px!important;gap:8px;margin:0}
