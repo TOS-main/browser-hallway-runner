@@ -950,6 +950,8 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 #sPause{background:rgba(8,12,30,.86)!important;overflow-y:auto!important;justify-content:safe center}
 .screen#sPause{padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))!important;justify-content:safe center!important}
 body:has(#sPause.show) #tutSkip{display:none!important}
+.howto kbd{background:#fff!important;color:#1d2340!important}
+@media (max-width:640px){.boardTabs{flex-wrap:wrap!important;gap:4px}.boardTabs .tab{flex:1 1 30%!important;font-size:12px!important;white-space:nowrap;overflow:visible!important;text-overflow:clip!important}}
 #sPause .menuBox{display:flex;flex-direction:column;align-items:stretch;gap:8px}
 #sPause .menuBox>.btn,#sPause .menuBox>.chip{margin:0}
 #sPause .logo{font-size:clamp(38px,12vw,56px)!important;margin-bottom:4px}
@@ -1232,7 +1234,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
 <!-- SHOP -->
 <div class="screen" id="sShop">
   <div class="panel">
-    <div class="topbar"><h2>Locker Room</h2><span class="pills"><span class="bankPill" id="sBank">$0</span><span class="bankPill starPill" id="sStars">★ 0</span></span></div>
+    <div class="topbar"><h2>My Locker</h2><span class="pills"><span class="bankPill" id="sBank">$0</span><span class="bankPill starPill" id="sStars">★ 0</span></span></div>
     <canvas id="preview" width="300" height="300"></canvas>
     <div class="statline"><span title="Lighter gear makes lane switches and slides quicker">⚡ Agility bonus: <span class="meter"><i id="pW"></i></span> <span id="pWt">+0</span></span></div>
     <div class="tabs"><button class="tab on" data-tab="char">Runners</button><button class="tab" data-tab="inv">My Locker</button><button class="tab" data-tab="up">Upgrades</button><button class="tab" data-tab="pet">Sidekicks</button><button class="tab" data-tab="boost">Boosts</button><button class="tab" data-tab="pack">Packs</button><button class="tab" data-tab="trail">Trails</button><button class="tab" data-tab="hat">Hats</button><button class="tab" data-tab="plane">Planes</button><button class="tab" data-tab="shoe">Shoes</button><button class="tab" data-tab="wheel">Wheels</button><button class="tab" data-tab="hall">Hallway</button></div>
@@ -5131,7 +5133,7 @@ const HOUSE_ADS = [
   ['👩🏾‍🏫', 'Watch out for Ms. Moore!', '"STOP! It\'s the little teacher!"', 'linear-gradient(135deg,#ff6b6b,#c9184a)'],
   ['🏆', 'Weekly Tournament', 'Same hallway for everyone. Top the board!', 'linear-gradient(135deg,#ffd60a,#ff8800)'],
   ['🤝', 'Challenge a friend', 'Share your code: works on phone and browser', 'linear-gradient(135deg,#06d6a0,#118ab2)'],
-  ['✈️', '12 paper planes', 'Collect them all in the Locker Room', 'linear-gradient(135deg,#9b5de5,#f15bb5)'],
+  ['✈️', '12 paper planes', 'Collect them all in Ms. Moore\'s Room', 'linear-gradient(135deg,#9b5de5,#f15bb5)'],
   ['🐶', 'Sidekick pets help you run', 'Fetch coins, bark at crowds, guard you once', 'linear-gradient(135deg,#f77f00,#fcbf49)'],
   ['🎓', '150 stages to graduate', 'Campaign map: Elementary → College', 'linear-gradient(135deg,#2a9d8f,#264653)'],
   ['💾', 'Keep your progress', 'Settings → Save code: copy it to any device', 'linear-gradient(135deg,#8338ec,#3a86ff)']
@@ -5871,7 +5873,7 @@ function doPush() {
 function useHeelys() {
   if (G.mode === 'maker' && G.scene === 'play') return;
   if (G.scene !== 'play' || G.dying || G.paused || G.heely > 0) return;
-  if ((save.heelys || 0) <= 0) { if (G.mode !== 'tutorial') toast('No Heel Wheels left', 'Get more in the Locker Room or mystery boxes', 1400); sfx('deny'); return; }
+  if ((save.heelys || 0) <= 0) { if (G.mode !== 'tutorial') toast('No Heel Wheels left', 'Get more in Ms. Moore\'s Room or mystery boxes', 1400); sfx('deny'); return; }
   save.heelys--; persist();
   G.heely = pwTime('heely') * (charDef().perk === 'heelys' ? 1.5 : 1); G.heelyMax = G.heely; sfx('power'); toast('SKATES ON!', 'Jump for tricks! They save you from one crash', 1500); mission('heelys', 1);
   emit(P.x, 0.2, 0.2, 20, '#ffd60a', 4, 0.5, 0.3, 2, true);
@@ -10492,7 +10494,7 @@ function buildCompete() { const box = $('competeList'); if (!box) return; box.in
   { const hs = save.heat || {}; card('heat', '🔥', 'Hallway Heat', 'A 6-runner race against ghosts at your level. Outlast them for the podium.', hs.runs ? 'Wins: ' + (hs.wins || 0) + ' · podiums: ' + (hs.pods || 0) : '1st place: +3★ +$800 + league points', startHeat); }
   card('trip', '🛡️', 'League', 'Climb from Bronze up through the divisions every week.', ($('lgBtnTxt') && $('lgBtnTxt').textContent) || '', () => $('bLeague').click());
   card('trip', EV_ICON[ev.id] || '🎉', ev.name, ev.blurb, (es.tokens || 0) + ' ' + ev.token + ' · ends in ' + fmtLeft(eventEndsIn()), () => $('bEvents').click());
-  card('camp', '📊', 'Leaderboards', 'World, school and friends boards: today, this week, this month and all time.', 'Open the boards', () => { openRanks.done = 1; openRanks(); });
+  card('camp', '📊', 'Leaderboards', 'World, state, school, friends and your own groups. Sort by college, high school or middle school.', 'Open the boards', () => { openRanks.done = 1; openRanks(); });
 }
 function openCompete() { initAudio(); sfx('click'); buildCompete(); showScreen('sCompete'); }
 $('bRanks').onclick = e => { if (e) e.stopPropagation(); openCompete(); };
@@ -12304,7 +12306,7 @@ if ($('bDblTap')) $('bDblTap').onclick = () => { save.dblTapOff = !save.dblTapOf
    Every area has its name on a sign standing just below it, sized to fit, and you can tap an area in the 3D room itself. */
 MR_STATIONS.push({ id: 'locker', n: 5, name: 'My Locker', ico: '🔐', col: '#ef476f', x: 4.15, z: -4.45, locker: true, items: () => [],
   line: 'Station 5 is your locker: runners, outfits, sidekicks and more. Looking sharp!' });
-const MR_LOCKER_LINKS = [['char', '🏃', 'Runners', 'Pick who runs'], ['inv', '👕', 'Outfits & My Locker', 'Your outfits and items'], ['pet', '🐾', 'Sidekicks', 'A buddy that runs with you'],
+const MR_LOCKER_LINKS = [['char', '🏃', 'Runners', 'Pick who runs'], ['inv', '👕', 'My items', 'Outfits and things you own'], ['pet', '🐾', 'Sidekicks', 'A buddy that runs with you'],
   ['hat', '🧢', 'Hats', ''], ['shoe', '👟', 'Shoes', ''], ['pack', '🎒', 'Backpacks', ''], ['trail', '✨', 'Trails', ''], ['wheel', '🛞', 'Skate wheels', ''], ['plane', '✈️', 'Paper planes', ''], ['hall', '🏫', 'Hallway style', 'Paint your school']];
 function mrLabelTex(s) {
   return canvasTex('mrLbl' + s.id, 512, 150, (x, w, h) => {
@@ -12458,7 +12460,7 @@ async function groupScores(uids, per) {
 }
 async function buildGroupBoard(ol) {
   const box = $('groupBox'); box.innerHTML = ''; box.style.display = 'block'; ol.innerHTML = ''; $('toBeat').style.display = 'none';
-  if (!Online.ready()) { $('boardSub').textContent = save.age === 'child' ? 'Groups are for players 13 and up. You can still race your classmates on this device in 🎒 Classmates.' : 'Groups need the online leaderboard.'; return; }
+  if (!Online.ready()) { box.style.display = 'none'; $('boardSub').textContent = save.age === 'child' ? 'Groups are for players 13 and up. You can still race your classmates on this device in 🎒 Classmates.' : 'Groups need the online leaderboard.'; return; }
   const gs = myGroups(); if (GRP.sel && !gs.find(g => g.code === GRP.sel)) GRP.sel = null; if (!GRP.sel && gs[0]) GRP.sel = gs[0].code;
   // pick a group, make one, or join with a code
   if (gs.length) { const r = mk('div', 'gRow'); for (const g of gs) r.appendChild(chipBtn(g.name, () => { GRP.sel = g.code; buildBoard(); }, g.code === GRP.sel ? 'on' : '')); box.appendChild(r); }
