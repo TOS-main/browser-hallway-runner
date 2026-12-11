@@ -195,7 +195,7 @@ h2{font-size:24px;font-weight:900;text-transform:uppercase}
 .modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(8,12,34,.6);padding:16px}.modal.show{display:flex}
 /* round 45 retention: greeting on the menu, tomorrow card */
 .hello45{font-size:14px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94vw}
-@media (orientation:landscape) and (max-height:520px){.simpleHome .hGoal>.worldCard,.simpleHome .hGoal>.hHot{display:none!important}} /* short phone screens turned sideways: only the best score stays, so the runner has room */
+@media (orientation:landscape) and (max-height:520px){.simpleHome .hGoal>.worldCard,.simpleHome .hGoal>.hHot{display:none!important}.simpleHome .wordmark{zoom:.62}.simpleHome .hGoal{flex-direction:row;justify-content:center;gap:8px}.simpleHome .tapPlay{font-size:40px!important}} /* short phone screens turned sideways: only the best score stays, so the runner has room */
 .hGoal .hello45{margin:0;font-size:13px;background:rgba(29,35,64,.6);padding:2px 12px;border-radius:999px;text-shadow:none;max-width:min(86vw,360px)}
 body.homeWide .mSide .wgCard{display:block;text-align:left;padding:6px 10px!important}body.homeWide .mSide .wgCard .wgTop{display:flex;justify-content:space-between;gap:6px;font-size:12px}
 .tmrwList{display:flex;flex-direction:column;gap:8px;margin:12px 0}.tmrwRow{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--ink);border-radius:14px;padding:8px 10px;background:#fff;color:var(--ink)}.tmrwRow span{font-size:26px}.tmrwRow b{display:block;font-size:15px}.tmrwRow small{display:block;font-size:13px;opacity:.8}
@@ -11956,7 +11956,7 @@ function placeMooreDoor() {
     const sm = $('sMenu'), blk = [];
     for (const el of [sm && sm.querySelector('.wordmark'), ...(sm ? sm.querySelectorAll('.hGoal > *, .mTop, .tapPlay, .mNav') : []), $('mSideL'), $('mSideR')]) { if (!el) continue; const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) blk.push(r); }
     { const [fx, fy] = projWorld(_mrV.set(P.x || 0, 0, 0)), [, hy] = projWorld(_mrV.set(P.x || 0, 1.86, 0)), hw = (fy - hy) * 0.3; blk.push({ left: fx - hw, right: fx + hw, top: hy, bottom: fy }); } // the runner
-    b.style.left = sx + 'px'; b.style.top = sy + 'px'; const r0 = b.getBoundingClientRect(), bw = r0.width, bh = r0.height, ax = sx - r0.left, ay = sy - r0.top;
+    const bw = b.offsetWidth, bh = b.offsetHeight, ax = bw / 2, ay = bh; // it is drawn centred above its point (translate -50%, -100%); measured from its size, since left/top glide
     const hit = (x, y) => { const L = x - ax, T = y - ay; if (L < 8 || T < 8 || L + bw > W - 8 || T + bh > H - 8) return true; for (const q of blk) if (L < q.right + 6 && L + bw > q.left - 6 && T < q.bottom + 6 && T + bh > q.top - 6) return true; return false; };
     let best = null; for (let dy = 0; dy <= H * 0.5 && !best; dy += 16) for (const dx of [0, 24, 48, 72, 96, 120, 150, 180, 220, -24, -48]) if (!hit(sx + dx, sy + dy)) { best = [dx, dy]; break; }
     placeMooreDoor.d = best || 'none'; }
