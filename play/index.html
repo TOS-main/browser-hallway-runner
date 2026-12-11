@@ -471,6 +471,15 @@ input,select{font-family:'Patrick Hand',sans-serif;font-size:18px;background:#ff
 .wheelWrap{position:relative;width:260px;height:260px;margin:6px auto 12px}#wheel{width:260px;height:260px;border-radius:50%;box-shadow:0 6px 0 var(--ink)}.wheelPtr{position:absolute;top:-14px;left:50%;transform:translateX(-50%);z-index:2;font-size:30px;color:#ff4d6d;-webkit-text-stroke:2px var(--ink)}
 .item .tag.pick{background:#3ccf6e;color:#fff;left:8px;right:auto}
 body.lefty #pushBtn{left:auto;right:12px}body.lefty #heelyBtn{right:auto;left:12px}
+/* round 55: the Slap button sits just above Push (same side, mirrored for left-handed play); power-up timers move up to make room */
+#slapBtn{position:fixed;left:15px;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 78px);z-index:6;display:none;flex-direction:column;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink);background:conic-gradient(#ff8fab var(--p,0deg),#8a8fa8 0);color:#1d2340;font-family:'Luckiest Guy',sans-serif;cursor:pointer;touch-action:manipulation;padding:0}
+#slapBtn.show{display:flex}#slapBtn .hw{font-size:22px;line-height:1}#slapBtn small{font-size:10px;letter-spacing:.3px}
+#slapBtn.cool .hw{opacity:.55}
+#slapBtn.ready{background:#ff4d6d;color:#fff;animation:tutPulse .55s ease-in-out infinite}
+body.lefty #slapBtn{left:auto;right:15px}
+body.slapOn #pwSide{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 150px)}
+body.lowA #slapBtn.ready{animation:none}
+body.inSlap #slapBtn{visibility:hidden}
 .evNextH{font-family:'Luckiest Guy',sans-serif;margin:10px 0 4px;color:#1d2340}.evNextRow{display:flex;gap:8px;align-items:center;background:#fff;border:3px solid var(--ink);border-radius:12px;padding:6px 10px;margin:4px 0}.evNextRow b{flex:1}.evNextRow small{color:#565d7e}
 .mRight .side,.mRight .free{min-height:50px!important}
 .sDay{display:flex;flex-direction:column;align-items:center;gap:2px}.sDay .si{font-size:22px}.sDay b{white-space:pre-line;font-size:11px;line-height:1.1}.sDay.big{grid-column:span 2;background:linear-gradient(160deg,#fff3a0,#ffc400)!important}.sDay.big .si{font-size:34px}.sDay.now{animation:tutPulse 1s ease-in-out infinite}
@@ -634,6 +643,7 @@ body.web .ctrlChip{font-size:16px!important;padding:6px 12px}
 body.web .btn{font-size:21px}body.web .btn.small{font-size:17px}
 body.web .tab,body.web .seg button{font-size:16px}
 body.web #pushBtn small,body.web #heelyBtn small,body.web #finBtn small{font-size:13px!important}
+body.web #slapBtn small{font-size:11px!important}
 body.web #finBtn{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 48px)}
 body.web .tapPlay{font-size:clamp(34px,5vw,64px)}
 @media (max-width:820px){body.web .mModes{display:none}}
@@ -989,6 +999,18 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
 .mrTabs{grid-template-columns:1fr 1fr 1fr}
 @media (max-aspect-ratio:1/1){.mrTabs{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;scroll-snap-type:x mandatory}.mrTab{flex:0 0 auto;min-width:128px;scroll-snap-align:start}.mrPanel{height:50%}.mrItem .btn{min-width:80px}}
 @media (max-width:380px){.mrTitle small{display:none}.mrTop .mrBack{padding:8px 10px}}
+/* round 55: turn-around room. Drag on the room to turn, pinch to zoom; the panel shrinks to the station tabs over the whole-room view */
+#sMoore{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#sMoore .mrPanel{cursor:auto}
+#sMoore .mrItems{touch-action:pan-y}#sMoore .mrTabs{touch-action:pan-x}
+.mrHint{display:none;font-weight:800;font-size:13px;line-height:1.25;text-align:center;color:var(--ink);opacity:.85}
+#sMoore.mrOverview .mrHint{display:block}
+.mrHeadRow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.mrHeadRow .mrHead{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mrHeadRow .mrAll{width:auto;flex:0 0 auto;margin:0;padding:6px 10px;font-size:13px}
+#sMoore.mrOverview .mrHeadRow,#sMoore.mrOverview .mrItems{display:none}
+#sMoore.mrOverview .mrPanel{height:auto!important;top:auto!important;bottom:max(12px,env(safe-area-inset-bottom))}
+.mrItem.hot{outline:3px solid #ffd60a;outline-offset:-1px;box-shadow:0 0 0 5px rgba(255,214,10,.35)}
 
 /* round 54: leaderboard sorting by school level, and groups */
 .seg.boardLvl{margin-top:4px}.seg.boardLvl button{font-size:12px}
@@ -1042,6 +1064,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
 <div id="photoBar"><button class="btn blue small" id="phPose">🔄 Pose</button><button class="btn gold small" id="phSnap">📷 Snap</button><button class="btn blue small" id="phObs">🧱 Obstacles shown</button><button class="btn gray small" id="phDone">Done</button><small>Drag to spin the camera</small></div>
 <button id="replayTag">🎬 REPLAY · tap to close</button>
 <button id="pushBtn" aria-label="Push people out of the way"><span class="hw">✋</span><small>Push</small></button>
+<button id="slapBtn" aria-label="Slap a teacher out of the way"><span class="hw">🖐</span><small>150m</small></button>
 <button id="heelyBtn" aria-label="Use Heel Wheels"><span class="hw">👟</span><b id="heelyCount">0</b><small>Wheels</small></button>
 <button id="tutSkip" onclick="skipTutorial()">Skip tutorial ⏭</button>
 <div id="tutPrompt"><div class="tutHand" id="tutHand"></div><b id="tutTitle"></b><small id="tutSub"></small></div>
@@ -1107,8 +1130,9 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
   <div class="mrTop"><button class="btn gray small mrBack" data-back>‹ Hallway</button><div class="mrTitle">🖥️ Ms. Moore's Room<small>Computer Lab · Upgrades</small></div><span class="pills"><span class="bankPill" id="mrBank">$0</span><span class="bankPill starPill" id="mrStars">★ 0</span></span></div>
   <div class="mrBubble" id="mrBubble"></div>
   <div class="panel mrPanel">
+    <div class="mrHint" id="mrHint">👆 Drag to turn the room · Tap a computer to upgrade it</div>
     <div class="mrTabs" id="mrTabs"></div>
-    <div class="mrHead" id="mrHead"></div>
+    <div class="mrHeadRow"><div class="mrHead" id="mrHead"></div><button class="btn small gray mrAll" id="mrAll">🏫 Whole room</button></div>
     <div class="mrItems" id="mrItems"></div>
   </div>
 </div>
@@ -1181,7 +1205,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
     <div class="setRow"><b>💾 Your save</b><small>Progress saves by itself in this browser / on this phone (device ID <b id="saveDev"></b>). On the website, sign in with Google (tap Saved at the top of the home screen) to carry it to other browsers, or use a save code.</small><div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-top:4px"><button class="chip" id="saveCopy">📋 Copy save code</button><button class="chip" id="saveFile">⬇️ Download save</button><button class="chip" id="saveLoad">⬆️ Load save code</button></div></div>
     <div class="setRow"><b>🔑 Secret codes</b><div class="frow"><input id="codeIn" maxlength="24" placeholder="Type a code" autocomplete="off" autocapitalize="characters"><button class="btn gold small" id="codeGo">Enter</button></div><small id="codeState"></small><button class="chip" id="bAdmin" style="display:none">🛠 Admin panel</button></div>
     <div class="setRow"><b>🚩 Blocked players</b><small id="blockState"></small><div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="chip" id="blockClear">Unblock everyone</button><button class="chip" id="bOwner">🛡 Owner sign-in</button></div></div>
-    <div class="setRow"><b>Controls</b><button class="chip" onclick="toggleControls(true)" style="margin:4px 0">⌨️ Show all controls</button><button class="chip" id="bQuickCtl" style="margin:4px 0 4px 6px">🎮 Quick controls on screen</button><button class="chip" onclick="showScreen(null);startTutorial()" style="margin:4px 0 4px 6px">🎓 Replay tutorial</button><button class="chip" id="bTourAgain" style="margin:4px 0 4px 6px">🗺 App tour</button><button class="chip" id="bBtnEdit" style="margin:4px 0 4px 6px">✋ Move run buttons</button><button class="chip" id="bQuiz" style="margin:4px 0 4px 6px">➗ Pop quizzes (math)</button><div class="soundRow" style="justify-content:flex-start"><button class="chip off" id="bLefty">🫲 Left-handed buttons</button><button class="chip" id="bSlapCut" style="margin:4px 0 4px 6px">🖐 Teacher slap scenes</button><button class="chip" id="bDblTap" style="margin:4px 0 4px 6px">👟 Double-tap for skates</button></div><small>Swipe anywhere, even starting on a button. Buttons only react to taps.</small></div>
+    <div class="setRow"><b>Controls</b><button class="chip" onclick="toggleControls(true)" style="margin:4px 0">⌨️ Show all controls</button><button class="chip" id="bQuickCtl" style="margin:4px 0 4px 6px">🎮 Quick controls on screen</button><button class="chip" onclick="showScreen(null);startTutorial()" style="margin:4px 0 4px 6px">🎓 Replay tutorial</button><button class="chip" id="bTourAgain" style="margin:4px 0 4px 6px">🗺 App tour</button><button class="chip" id="bBtnEdit" style="margin:4px 0 4px 6px">✋ Move run buttons</button><button class="chip" id="bQuiz" style="margin:4px 0 4px 6px">➗ Pop quizzes (math)</button><div class="soundRow" style="justify-content:flex-start"><button class="chip off" id="bLefty">🫲 Left-handed buttons</button><button class="chip" id="bSlapCut" style="margin:4px 0 4px 6px">🖐 Slap button</button><button class="chip" id="bDblTap" style="margin:4px 0 4px 6px">👟 Double-tap for skates</button></div><small>Swipe anywhere, even starting on a button. Buttons only react to taps.</small></div>
     <div class="setRow" id="remindRow"><b>🔔 Daily reminder</b><div class="soundRow" style="justify-content:flex-start"><button class="chip" id="bRemind">🔔 Remind me once a day</button></div><small>Phone app only. One notification a day when your free spin is ready, skipped if you already played.</small></div>
     <div class="setRow"><b>Power-up timers</b><div class="seg" id="pwSideSeg"><button data-ps="left">Left side</button><button data-ps="right">Right side</button></div><small>Where your power-up timers show during a run.</small></div>
     <div class="setRow"><b>Vibration</b><div class="seg" id="vibeSeg"><button data-v="off">Off</button><button data-v="light">Light</button><button data-v="full">Full</button></div><small>Light = only crashes, bumps and pushes.</small></div>
@@ -1258,7 +1282,8 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
     <p>🎫 <b>Hall Pass:</b> invincible for 6s. &nbsp;📝 <b>Cheat Sheet:</b> time slows 50%, score keeps full speed. &nbsp;🧃 <b>Juice Box:</b> speed boost + coin magnet.</p>
     <p>🪙 Coins = $1, 💵 Bills = $5. Spend them in <b>Ms. Moore's Room</b> (the 🖥️ Ms. Moore button): upgrades at her computer stations, and runners, outfits and sidekicks at the lockers in the corner. Bumping something from the side makes you stumble; stumble twice and you get caught!</p>
     <p>👟 <b>Heel Wheels:</b> tap the 👟 button, or double-tap the hallway with two quick taps in the same spot. Swiping never turns them on by accident, and you can switch double-tap off in Settings.</p>
-    <p>🖐 <b>Teacher slap:</b> now and then, running into a strict teacher plays a slow-mo scene where you slap them out of the way and keep going. Never try it on Ms. Moore: she catches it. Don't mess with the little teacher! (Turn the scenes off in Settings.)</p>
+    <p>🖐 <b>Teacher slap:</b> 150 m into a run the 🖐 Slap button (just above Push, or <kbd>Z</kbd> on a keyboard) is ready. When it pulses, a teacher, professor or coach is in your lane up ahead: tap it for a slow-mo scene where you slap them out of the way, +150 points. Then it recharges for 400 m (watch the ring fill). Never try it on Ms. Moore: she catches it, says "Don't mess with the little teacher!" and her air slap blows you into the lockers, which ends the run. You can turn the button off in Settings.</p>
+    <p>🖥️ <b>Ms. Moore's Room:</b> drag to turn around the room and pinch to zoom. Every computer shows the upgrade it sells: tap one to fly in and upgrade it. 🏫 Whole room takes you back out.</p>
     <p>🏆 <b>Leaderboards:</b> your school, your state and country, the world, and School vs School. Sort the World and Schools boards by college, high school or middle school, or make a 🧑‍🤝‍🧑 Group for your class, team or friends (2 to 50 people) and share its code.</p>
     <button class="btn gray" data-back>Back</button>
   </div>
@@ -1460,6 +1485,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
         <p><kbd>↑</kbd> <kbd>W</kbd> <kbd>Space</kbd> jump</p>
         <p><kbd>↓</kbd> <kbd>S</kbd> slide</p>
         <p><kbd>Q</kbd> or <kbd>F</kbd> push people</p>
+        <p><kbd>Z</kbd> slap a teacher out of the way (unlocks at 150 m, recharges every 400 m)</p>
         <p><kbd>E</kbd> or <kbd>H</kbd> heel wheels</p>
         <p><kbd>X</kbd> combo finisher</p>
         <p><kbd>P</kbd> or <kbd>Esc</kbd> pause</p>
@@ -1479,6 +1505,8 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
         <p>Swipe up: jump (swipe a moment before you land and you jump again right away)</p>
         <p>Swipe down: slide</p>
         <p>✋ button: push · 👟 button or double-tap: heel wheels</p>
+        <p>🖐 button (above Push): slap a teacher in your lane. It unlocks 150 m into a run, recharges every 400 m and pulses when a teacher is in reach</p>
+        <p>In Ms. Moore's Room: drag to turn the room, pinch to zoom, tap a computer to upgrade it</p>
         <p>💥 button: finisher (at x3 combo)</p>
       </div>
     </div>
@@ -5467,7 +5495,7 @@ function startAppTour(force) {
   const iv = setInterval(() => { if (!ov.isConnected) { clearInterval(iv); return; } if (G.scene !== 'menu' || curScreen !== 'sMenu') { clearInterval(iv); ov.remove(); } }, 250);
 }
 /* ---------- BUTTON LAYOUT: drag Push / Heel Wheels / Finisher where you want them ---------- */
-const BTN_IDS = ['pushBtn', 'heelyBtn', 'finBtn'];
+const BTN_IDS = ['pushBtn', 'heelyBtn', 'finBtn', 'slapBtn'];
 // A moved button is centred with the separate CSS `translate` property, never `transform`: the buttons' pulse animation
 // animates `transform`, and it used to wipe out the centring every half second, so a placed button jumped back and forth.
 const BTN_TRANSLATE = (() => { try { return CSS.supports('translate', '1px'); } catch (e) { return false; } })();
@@ -6644,7 +6672,7 @@ const TUT_CARDS = {
   chase: ['They\'re chasing you!', 'Bumping something from the SIDE doesn\'t end your run, but whatever you hit chases you for 10 seconds. Hit anything else in that time and you\'re caught. Swiping into the lockers does the same.'],
   escaped: ['You escaped!', 'Ten clean seconds and they give up. Nice.'],
   heely: ['Heel Wheels saved you!', 'The wheels popped off instead of you getting caught. Get more Heel Wheels in Ms. Moore\'s Room or from mystery boxes.'],
-  done: ['You\'re ready!', 'Spend your cash in Ms. Moore\'s Room (the 🖥️ button). Missions raise your score multiplier and the daily word gives free rewards. Watch out for Ms. Moore in the hallway: never mess with the little teacher! +$100 and 1 pair of Heel Wheels to start!']
+  done: ['You\'re ready!', 'Spend your cash in Ms. Moore\'s Room (the 🖥️ button). Missions raise your score multiplier and the daily word gives free rewards. After 150 m the 🖐 Slap button lets you slap a teacher out of your lane, but never Ms. Moore: don\'t mess with the little teacher! +$100 and 1 pair of Heel Wheels to start!']
 };
 function startTutorial() {
   startRun('tutorial'); $('tutSkip').classList.add('show');
@@ -7235,7 +7263,7 @@ function startRun(mode, idx) {
   clearObjs(); setCamera(); rebuildPlayer();
   Object.assign(G, { dist: 0, score: 0, coins: 0, nextRow: 30, rowId: 0, rowCount: 0, prevSafe: 0, jz: {}, idleSafe: 0, lastPower: 0, stumble: 0, dying: false, finishSpawned: false, popups: [], lastStarD: -9999, zoneNow: 'hall', cafeT: undefined, shake: 0, flash: 0, paused: false, bellWarned: false, smashed: 0, endT: 0 });
   G.pw = { pass: 0, cheat: 0, energy: 0, spring: 0, gloves: 0 };
-  G.fetchT = 25; G.juiced = false; G.foxSaved = false; G.slapUsed = false; G.loadoutDone = false; G.replayBuf = new ReplayRing(300);
+  G.fetchT = 25; G.juiced = false; G.foxSaved = false; G.slapUsed = false; G.slapNext = 150; G.slapSpan = 150; G.slapToldRun = 0; G.loadoutDone = false; G.replayBuf = new ReplayRing(300);
 G.lastQuiz = 0; G.lastShortcut = 0; G.lastLetter = -999; G.tpStart = undefined; G.tpPushed = G.tpLane = G.tpBump = false;
   G.adminSlow = false; G.chain = 0; G.chainT = 0; G.bestChain = 0; G.comboBonus = 0; G.hunt = null; G.nextHunt = 1400 + Math.random() * 600;
   G.runT = 0; if (save.ghost) { delete save.ghost; }
@@ -7660,6 +7688,7 @@ window.addEventListener('keydown', e => {
   if (hotkey(e)) { e.preventDefault(); return; }
   if (e.code === 'KeyE' || e.code === 'KeyH') { useHeelys(); return; }
   if ((e.code === 'KeyQ' || e.code === 'KeyF') && G.scene === 'play') { doPush(); return; }
+  if (e.code === 'KeyZ' && G.scene === 'play' && !e.ctrlKey && !e.metaKey) { doSlap(); return; } // round 55: slap a teacher
   if (e.code === 'KeyX') { doFinisher(); return; }
   if (G.scene === 'menu' && curScreen === 'sMenu' && (e.code === 'Space' || e.code === 'Enter') && !document.querySelector('.modal.show')) { e.preventDefault(); $('tapZone').click(); return; }
   if (e.code === 'KeyC' && !e.ctrlKey && !e.metaKey) { toggleControls(); return; }
@@ -8890,8 +8919,8 @@ function quickCtlStart() {
   const q = $('quickCtl'), tab = $('qcTab'); if (!q) return; q.classList.remove('show'); tab.classList.remove('show');
   if (G.mode === 'tutorial') return;
   $('qcList').innerHTML = IS_WEB
-    ? '<span><kbd>←</kbd><kbd>→</kbd> Move</span><span><kbd>↑</kbd> Jump</span><span><kbd>↓</kbd> Slide</span>' + '<span><kbd>Q</kbd> Push</span>' + (ftueOpen() ? '<span><kbd>E</kbd> Wheels ×' + (save.heelys || 0) + '</span><span><kbd>X</kbd> Finisher</span>' : '') + '<span><kbd>P</kbd> Pause</span><span><kbd>R</kbd> Restart</span><span><kbd>M</kbd> Menu</span><span><kbd>K</kbd> Hide this</span>'
-    : '<span>👈👉 Swipe to move</span><span>👆 Swipe up: jump</span><span>👇 Swipe down: slide</span>' + (pushUnlocked() ? '<span>✋ Push button</span>' : '') + (ftueOpen() ? '<span>👟 Wheels ×' + (save.heelys || 0) + '</span>' : '');
+    ? '<span><kbd>←</kbd><kbd>→</kbd> Move</span><span><kbd>↑</kbd> Jump</span><span><kbd>↓</kbd> Slide</span>' + '<span><kbd>Q</kbd> Push</span>' + (save.slapCut !== false ? '<span><kbd>Z</kbd> Slap</span>' : '') + (ftueOpen() ? '<span><kbd>E</kbd> Wheels ×' + (save.heelys || 0) + '</span><span><kbd>X</kbd> Finisher</span>' : '') + '<span><kbd>P</kbd> Pause</span><span><kbd>R</kbd> Restart</span><span><kbd>M</kbd> Menu</span><span><kbd>K</kbd> Hide this</span>'
+    : '<span>👈👉 Swipe to move</span><span>👆 Swipe up: jump</span><span>👇 Swipe down: slide</span>' + (pushUnlocked() ? '<span>✋ Push button</span>' : '') + (save.slapCut !== false ? '<span>🖐 Slap a teacher</span>' : '') + (ftueOpen() ? '<span>👟 Wheels ×' + (save.heelys || 0) + '</span>' : '');
   syncQuickPanel();
 }
 function syncQuickPanel() { const on = G.scene === 'play' && G.mode !== 'tutorial' && !G.dying, open = save.quickCtl !== false;
@@ -11663,7 +11692,7 @@ const MR_STATIONS = [
   { id: 'boost', n: 4, name: 'Run Boosts', ico: '🚀', col: '#ff8a00', x: 2.4, z: 1.6, items: () => SHOP.boost, boost: true,
     line: 'Station 4 has one-run boosts. Stock up before you go for a big score!' }
 ];
-const MR_HI = ["Welcome to my room! Every upgrade has its own computer. Pick a station.", "Computers on, phones away! Which station are we upgrading today?", "Good to see you! Your upgrades are all sorted, station by station."];
+const MR_HI = ["Welcome to my room! Every upgrade has its own computer. Tap one to upgrade it.", "Computers on, phones away! Drag to look around, then tap a computer.", "Good to see you! Each computer shows the upgrade it sells. Tap one!"];
 const MR_BUY = ['Great choice!', 'Now THAT is how you level up.', 'A+ upgrade!', 'Saved to your file. Nice!', 'You are going to fly down that hallway.'];
 const MR_MAXED = ['Maxed out! Gold star for you.', 'That one is fully upgraded. Top of the class!'];
 const MR_BROKE = ['Not quite enough cash yet. Go grab some coins in the hallway!', 'Almost! A couple more runs and you can afford it.'];
@@ -11693,46 +11722,51 @@ function mrPosterTex(key, bg, t1, t2) { return canvasTex('mrP' + key, 256, 340, 
 function mrFloorTex() { return canvasTex('mrFloor', 256, 256, (x, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#d9dee8' : '#eef1f6'; x.fillRect(i * 64, j * 64, 64, 64); } x.fillStyle = 'rgba(0,0,0,.05)'; for (let k = 0; k < 40; k++) x.fillRect((k * 53) % w, (k * 97) % w, 3, 3); }); }
 function buildMooreRoom() {
   const R = grp(scene, MR_POS.x, MR_POS.y, MR_POS.z), st = grp(R), WD = 11, DP = 12, HT = 3.4;
+  const wl = R.userData.walls = { f: grp(R), b: grp(R), l: grp(R), r: grp(R), c: grp(R) }; // round 55: each wall (and the ceiling) hides when the camera is outside it
   // shell: floor, walls, ceiling with light panels, a window wall and a door back to the hallway
   const ft = mrFloorTex(); ft.wrapS = ft.wrapT = THREE.RepeatWrapping; ft.repeat.set(5, 5);
   const fl = mesh(GEO.plane, MT(ft, 'mrFloor', 0.55), R, 0, 0, 0, WD, DP, 1); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = !!Q.shadows;
-  box(st, WD, 0.1, DP, '#f4f1e8', 0, HT + 0.05, 0);
-  box(st, WD, HT, 0.1, '#e9e2cf', 0, HT / 2, -DP / 2 - 0.05); box(st, WD, HT, 0.1, '#e9e2cf', 0, HT / 2, DP / 2 + 0.05);
-  box(st, 0.1, HT, DP, '#dcd3bb', -WD / 2 - 0.05, HT / 2, 0); box(st, 0.1, HT, DP, '#dcd3bb', WD / 2 + 0.05, HT / 2, 0);
-  for (const z of [-DP / 2 + 0.01, DP / 2 - 0.01]) box(st, WD, 0.16, 0.04, '#7b2cbf', 0, 0.08, z); // purple baseboards (her colour)
-  for (const x of [-WD / 2 + 0.01, WD / 2 - 0.01]) box(st, 0.04, 0.16, DP, '#7b2cbf', x, 0.08, 0);
-  for (const x of [-3, 0, 3]) for (const z of [-2.6, 0.4, 3.2]) { const p = mesh(GEO.plane, MB('#fffbe8'), R, x, HT - 0.005, z, 1.4, 0.7, 1); p.rotation.x = Math.PI / 2; }
-  for (const z of [-3, 0, 3]) { const wn = mesh(GEO.plane, MB('#9fd3ff'), R, WD / 2 - 0.005, 1.9, z, 1.8, 1.3, 1); wn.rotation.y = -Math.PI / 2; box(st, 0.06, 0.08, 1.9, '#ffffff', WD / 2 - 0.03, 1.9, z); box(st, 0.06, 1.4, 0.08, '#ffffff', WD / 2 - 0.03, 1.9, z); }
-  box(st, 0.08, 2.2, 1.1, '#2f4f86', -WD / 2 + 0.04, 1.1, 3.2); box(st, 0.1, 0.1, 0.1, '#ffd60a', -WD / 2 + 0.1, 1.05, 2.8); // the door you came in by
+  box(wl.c, WD, 0.1, DP, '#f4f1e8', 0, HT + 0.05, 0);
+  box(wl.f, WD, HT, 0.1, '#e9e2cf', 0, HT / 2, -DP / 2 - 0.05); box(wl.b, WD, HT, 0.1, '#e9e2cf', 0, HT / 2, DP / 2 + 0.05);
+  box(wl.l, 0.1, HT, DP, '#dcd3bb', -WD / 2 - 0.05, HT / 2, 0); box(wl.r, 0.1, HT, DP, '#dcd3bb', WD / 2 + 0.05, HT / 2, 0);
+  box(wl.f, WD, 0.16, 0.04, '#7b2cbf', 0, 0.08, -DP / 2 + 0.01); box(wl.b, WD, 0.16, 0.04, '#7b2cbf', 0, 0.08, DP / 2 - 0.01); // purple baseboards (her colour)
+  box(wl.l, 0.04, 0.16, DP, '#7b2cbf', -WD / 2 + 0.01, 0.08, 0); box(wl.r, 0.04, 0.16, DP, '#7b2cbf', WD / 2 - 0.01, 0.08, 0);
+  for (const x of [-3, 0, 3]) for (const z of [-2.6, 0.4, 3.2]) { const p = mesh(GEO.plane, MB('#fffbe8'), wl.c, x, HT - 0.005, z, 1.4, 0.7, 1); p.rotation.x = Math.PI / 2; }
+  for (const z of [-3, 0, 3]) { const wn = mesh(GEO.plane, MB('#9fd3ff'), wl.r, WD / 2 - 0.005, 1.9, z, 1.8, 1.3, 1); wn.rotation.y = -Math.PI / 2; box(wl.r, 0.06, 0.08, 1.9, '#ffffff', WD / 2 - 0.03, 1.9, z); box(wl.r, 0.06, 1.4, 0.08, '#ffffff', WD / 2 - 0.03, 1.9, z); }
+  box(wl.l, 0.08, 2.2, 1.1, '#2f4f86', -WD / 2 + 0.04, 1.1, 3.2); box(wl.l, 0.1, 0.1, 0.1, '#ffd60a', -WD / 2 + 0.1, 1.05, 2.8); // the door you came in by
   // front of the room: the whiteboard with the station list, her desk, an apple and a clock
-  box(st, 5.2, 2.0, 0.08, '#c0c4cc', 0, 1.75, -DP / 2 + 0.05); mesh(GEO.plane, MB('#ffffff'), R, 0, 1.75, -DP / 2 + 0.1, 5.0, 1.85, 1);
-  const bd = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrBoardTex() }), R, 0, 1.78, -DP / 2 + 0.11, 4.8, 1.875, 1);
-  box(st, 5.0, 0.05, 0.14, '#8d99ae', 0, 0.72, -DP / 2 + 0.14);
-  const clock = grp(R, 3.6, 2.9, -DP / 2 + 0.08); const cf = mesh(GEO.cyl, M('#ffffff'), clock, 0, 0, 0, 0.26, 0.05, 0.26); cf.rotation.x = Math.PI / 2; box(clock, 0.02, 0.17, 0.02, '#1b1f3b', 0, 0.07, 0.05); box(clock, 0.13, 0.02, 0.02, '#1b1f3b', 0.05, 0, 0.05);
+  box(wl.f, 5.2, 2.0, 0.08, '#c0c4cc', 0, 1.75, -DP / 2 + 0.05); mesh(GEO.plane, MB('#ffffff'), wl.f, 0, 1.75, -DP / 2 + 0.1, 5.0, 1.85, 1);
+  const bd = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrBoardTex() }), wl.f, 0, 1.78, -DP / 2 + 0.11, 4.8, 1.875, 1);
+  box(wl.f, 5.0, 0.05, 0.14, '#8d99ae', 0, 0.72, -DP / 2 + 0.14);
+  const clock = grp(wl.f, 3.6, 2.9, -DP / 2 + 0.08); const cf = mesh(GEO.cyl, M('#ffffff'), clock, 0, 0, 0, 0.26, 0.05, 0.26); cf.rotation.x = Math.PI / 2; box(clock, 0.02, 0.17, 0.02, '#1b1f3b', 0, 0.07, 0.05); box(clock, 0.13, 0.02, 0.02, '#1b1f3b', 0.05, 0, 0.05);
   const td = grp(st, -3.0, 0, -4.6); box(td, 1.9, 0.08, 0.9, '#8b5e34', 0, 0.76, 0); box(td, 1.8, 0.7, 0.05, '#6f4a28', 0, 0.38, 0.4); for (const sx of [-0.88, 0.88]) box(td, 0.06, 0.74, 0.8, '#6f4a28', sx, 0.37, 0);
   ball(td, 0.07, '#d62828', 0.55, 0.86, 0.1); box(td, 0.01, 0.05, 0.01, '#5a3a22', 0.55, 0.94, 0.1); box(td, 0.5, 0.06, 0.36, '#ffd166', -0.4, 0.83, 0.1); box(td, 0.46, 0.05, 0.34, '#118ab2', -0.4, 0.88, 0.08);
   // posters on the side walls
   const posters = [['up', '#ef476f', 'LEVEL UP', 'One upgrade a day keeps the bell away'], ['save', '#3a8dff', 'CTRL + S', 'Your progress saves by itself'], ['kind', '#06a77d', 'BE KIND', 'Help a classmate today']];
-  posters.forEach(([k, c, a, b], i) => { const p = mesh(GEO.plane, MT(mrPosterTex(k, c, a, b), 'mrP' + k), R, -WD / 2 + 0.02, 1.9, -3 + i * 2.6 - (i === 2 ? 1.1 : 0), 0.8, 1.06, 1); p.rotation.y = Math.PI / 2; });
+  posters.forEach(([k, c, a, b], i) => { const p = mesh(GEO.plane, MT(mrPosterTex(k, c, a, b), 'mrP' + k), wl.l, -WD / 2 + 0.02, 1.9, -3 + i * 2.6 - (i === 2 ? 1.1 : 0), 0.8, 1.06, 1); p.rotation.y = Math.PI / 2; });
   // the four computer stations, each with a numbered sign hanging over it and a coloured mat
-  R.userData.st = MR_STATIONS.map(s => {
-    const g = grp(R, s.x, 0, s.z), d = grp(g);
+  R.userData.st = MR_STATIONS.map((s, si) => {
+    const g = grp(R, s.x, 0, s.z), d = grp(g); g.userData.mrI = si;
     const mat = mesh(GEO.plane, new THREE.MeshBasicMaterial({ color: s.col, transparent: true, opacity: 0.2, depthWrite: false }), g, 0, 0.012, 0.35, 3.0, 2.0, 1); mat.rotation.x = -Math.PI / 2;
     const num = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrSignTex(s), transparent: true, opacity: 0.95, depthWrite: false }), g, 0, 0.016, 1.45, 1.5, 0.47, 1); num.rotation.x = -Math.PI / 2; // the station's number + name painted on the floor
     box(d, 2.6, 0.07, 0.9, '#f8f9fa', 0, 0.76, 0); for (const sx of [-1.2, 1.2]) box(d, 0.07, 0.74, 0.8, '#8d99ae', sx, 0.37, 0);
-    const mons = [];
+    const mons = [], its = s.items(), n = Math.max(1, its.length), r0 = Math.min(3, n), r1 = n - r0, SP = 0.86;
+    for (let q = 0; q < n; q++) { // round 55: a computer for every upgrade at the station; past three they stack on a second shelf
+      const top = q >= r0, k = top ? q - r0 : q, cnt = top ? r1 : r0, mx = (k - (cnt - 1) / 2) * SP, my = top ? 1.86 : 1.28;
+      if (top) { box(d, 0.06, 0.9, 0.06, '#2b2d42', mx, 1.5, -0.27); } else { box(d, 0.08, 0.26, 0.08, '#2b2d42', mx, 0.92, -0.2); box(d, 0.34, 0.03, 0.22, '#2b2d42', mx, 0.8, -0.2); }
+      box(d, 0.84, 0.56, 0.05, '#1b1f3b', mx, my, -0.22);
+      const sc = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrMonitorTex(s, false) }), g, mx, my, -0.19, 0.78, 0.48, 1); sc.userData.it = its[q] || null; sc.userData.mrI = si; mons.push(sc);
+    }
     for (const mx of [-0.62, 0.62]) {
-      box(d, 0.08, 0.26, 0.08, '#2b2d42', mx, 0.92, -0.2); box(d, 0.34, 0.03, 0.22, '#2b2d42', mx, 0.8, -0.2);
-      box(d, 0.86, 0.56, 0.05, '#1b1f3b', mx, 1.28, -0.22);
-      const sc = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrMonitorTex(s, false) }), g, mx, 1.28, -0.19, 0.78, 0.48, 1); mons.push(sc);
       box(d, 0.6, 0.025, 0.2, '#dee2e6', mx, 0.8, 0.14); box(d, 0.08, 0.025, 0.12, '#dee2e6', mx + 0.42, 0.8, 0.16);
       const ch = grp(d, mx, 0, 0.75); box(ch, 0.5, 0.06, 0.48, s.col, 0, 0.48, 0); box(ch, 0.5, 0.5, 0.06, s.col, 0, 0.76, 0.24); cyl(ch, 0.03, 0.44, '#495057', 0, 0.24, 0); box(ch, 0.5, 0.03, 0.06, '#495057', 0, 0.03, 0); box(ch, 0.06, 0.03, 0.5, '#495057', 0, 0.03, 0);
     }
     return { s, g, d, mons, mat };
   });
-  bake(st, true); for (const x of R.userData.st) bake(x.d, true);
+  bake(st, true); for (const k in wl) bake(wl[k], true); for (const x of R.userData.st) bake(x.d, true);
   // Ms. Moore herself, by the whiteboard
-  const o = { acts: [] }; R.userData.moore = actorAt(o, R, 'teacher', 1.0, -4.9, 0.15, { key: 'W_Suit', scale: 0.8, colors: { skin: '#5a3825', hair: '#141414', suit: '#7b2cbf', top: '#f8f9fa', pants: '#2b2d42' } });
+  const o = { acts: [] }; R.userData.mooreHit = box(R, 0.9, 1.8, 0.7, '#7b2cbf', 1.0, 0.9, -4.9); R.userData.mooreHit.visible = false; // tap target for her
+  R.userData.moore = actorAt(o, R, 'teacher', 1.0, -4.9, 0.15, { key: 'W_Suit', scale: 0.8, colors: { skin: '#5a3825', hair: '#141414', suit: '#7b2cbf', top: '#f8f9fa', pants: '#2b2d42' } });
   R.visible = false; return R;
 }
 // camera spots: the whole room, then each station seen from behind its chairs
@@ -11746,23 +11780,19 @@ function renderMooreRoom(dt) {
   const R = mooreRoom || (mooreRoom = buildMooreRoom());
   const hide = [segLayer, objLayer, farLayer, menuSet, chaseLayer, player && player.wrap, player && player.plane, petObj && petObj.root].filter(Boolean), was = hide.map(o => o.visible);
   for (const o of hide) o.visible = false; R.visible = true;
-  const aspect = W / Math.max(1, H), portrait = aspect < 1, want = mrCamFor(mrSel, portrait);
-  if (!mrCam) mrCam = { p: want.p.clone().add(new THREE.Vector3(0, 0.3, 2.5)), t: want.t.clone() };
-  const k = 1 - Math.exp(-dt * 3.2); mrCam.p.lerp(want.p, k); mrCam.t.lerp(want.t, k);
-  camera.fov = portrait ? 74 : 52;
-  // the upgrade list covers the right side (computer) or the bottom (phone): shift the picture so the room is centred in what's left
-  const pn = document.querySelector('#sMoore .mrPanel'), pr = pn && pn.getBoundingClientRect();
-  if (pr && pr.width) { if (portrait) camera.setViewOffset(W, H, 0, Math.max(0, H - pr.top) / 2, W, H); else camera.setViewOffset(W, H, Math.max(0, W - pr.left) / 2, 0, W, H); } else camera.clearViewOffset();
-  camera.updateProjectionMatrix();
-  camera.position.copy(mrCam.p).add(MR_POS); camera.position.x += Math.sin(G.t * 0.25) * 0.05;
-  _mrV.copy(mrCam.t).add(MR_POS); camera.lookAt(_mrV);
+  const aspect = W / Math.max(1, H), portrait = aspect < 1, k = 1 - Math.exp(-dt * 3.2);
+  camera.fov = portrait ? 60 : 50; mrViewOffset(camera); camera.updateProjectionMatrix();
+  mrOrbitStep(dt); mrOrbitPos(camera.position).add(MR_POS);
+  _mrV.copy(MRO.cur.t).add(MR_POS); camera.lookAt(_mrV); camera.updateMatrixWorld();
+  { const c = camera.position, w = R.userData.walls, ex = 0.02; // see-through cutaway: any wall the camera is outside of is hidden, so the room is never blocked
+    if (w) { w.f.visible = c.z - MR_POS.z > -6 - ex; w.b.visible = c.z - MR_POS.z < 6 + ex; w.l.visible = c.x - MR_POS.x > -5.5 - ex; w.r.visible = c.x - MR_POS.x < 5.5 + ex; w.c.visible = c.y - MR_POS.y < 3.4 - ex; } }
   sun.target.position.copy(MR_POS).add(new THREE.Vector3(0, 0, -1)); sun.position.copy(MR_POS).add(new THREE.Vector3(-3, 12, 4));
   const m = R.userData.moore, talking = mrSay.until > performance.now();
   if (mrDance > 0) { mrDance -= dt; m.pose('dance', 1); } else m.pose(talking ? 'talk' : 'idle', 1);
   // she turns toward the station you picked
   const tgtRy = mrSel < 0 ? 0.15 : Math.atan2(MR_STATIONS[mrSel].x - 1.0, MR_STATIONS[mrSel].z + 4.9) * 0.6; m.root.rotation.y += (tgtRy - m.root.rotation.y) * k;
   m.update(dt);
-  R.userData.st.forEach((x, i) => { const on = i === mrSel; x.mat.material.opacity = on ? 0.32 + 0.12 * Math.sin(G.t * 4) : 0.14; const want = on ? 1 : 0; if (x.on !== want) { x.on = want; for (const sc of x.mons) sc.material.map = mrMonitorTex(x.s, on); } });
+  R.userData.st.forEach((x, i) => { const on = i === mrSel; x.mat.material.opacity = on ? 0.32 + 0.12 * Math.sin(G.t * 4) : 0.14; for (const sc of x.mons) mrScreenSync(sc, x.s, on || mrSel < 0); });
   renderer.render(scene, camera);
   for (let i = 0; i < hide.length; i++) hide[i].visible = was[i]; R.visible = false;
   octx.clearRect(0, 0, W, H);
@@ -11835,8 +11865,8 @@ function placeMooreDoor() {
   b.classList.toggle('show', ok); if (ok) { b.style.left = sx + 'px'; b.style.top = sy + 'px'; }
 }
 { const rmc = renderMenuCamera; renderMenuCamera = function () { rmc.apply(this, arguments); try { if (G.scene === 'menu' && !mrOpen()) placeMooreDoor(); } catch (e) {} }; }
-$('mooreDoor').onclick = e => { e.stopPropagation(); openMoore(0); };
-$('bMooreHidden').onclick = () => openMoore(0);
+$('mooreDoor').onclick = e => { e.stopPropagation(); openMoore(); };
+$('bMooreHidden').onclick = () => openMoore();
 MORE_TILES.splice(1, 0, ['🖥️', "Ms. Moore's Room", 'bMooreHidden', null, null, () => !save.mooreSeen]);
 HOME_QUICK.splice(1, 0, 'bMooreHidden'); if ($('mQuick')) { $('mQuick').innerHTML = ''; placeHomeCards(); }
 syncMooreDoor();
@@ -12295,9 +12325,64 @@ window.addEventListener('pointerdown', e => { if (SLAP && SLAP.t > 0.6 && !(e.ta
 
 // settings: slap scenes on/off, and the double-tap skates shortcut on/off (the 👟 button always works)
 function syncSlapChips() { const a = $('bSlapCut'), b = $('bDblTap'); if (a) a.classList.toggle('off', save.slapCut === false); if (b) b.classList.toggle('off', save.dblTapOff === true); }
-if ($('bSlapCut')) $('bSlapCut').onclick = () => { save.slapCut = save.slapCut === false; persist(); syncSlapChips(); sfx('click'); toast(save.slapCut === false ? 'Slap scenes off' : 'Slap scenes on', '', 900); };
+if ($('bSlapCut')) $('bSlapCut').onclick = () => { save.slapCut = save.slapCut === false; persist(); syncSlapChips(); sfx('click'); toast(save.slapCut === false ? 'Slap button off' : 'Slap button on', save.slapCut === false ? '' : 'Unlocks 150 m into a run', 1100); };
 if ($('bDblTap')) $('bDblTap').onclick = () => { save.dblTapOff = !save.dblTapOff; persist(); syncSlapChips(); sfx('click'); toast(save.dblTapOff ? 'Double-tap skates off' : 'Double-tap skates on', save.dblTapOff ? 'Use the 👟 button instead' : 'Two quick taps on the hallway', 1200); };
 { const bs0 = buildSettings; buildSettings = function () { const r = bs0.apply(this, arguments); try { syncSlapChips(); } catch (e) {} return r; }; }
+
+/* ===================== ROUND 55: THE SLAP IS A BUTTON NOW =====================
+   Before, a slap scene only happened by chance when you crashed into a teacher, so nobody could find it. Now it's yours:
+   - 🖐 Slap button (just above Push; Z on a keyboard). It unlocks 150 m into a run and recharges every 400 m after a slap.
+     The ring around it fills as you run; it pulses when it's ready AND a teacher, professor or coach is in your lane
+     within 16 m ahead.
+   - Tap it then and you get the slow-mo side view: the teacher spins out of the way, +150 points (times your multiplier).
+   - Try it on Ms. Moore and she catches it, says "Don't mess with the little teacher!" and her air slap blows you into the
+     lockers. That ends the run (she never touches you).
+   - No teacher in reach: "NO TEACHER IN REACH" and you keep the charge. Crashing into a teacher is a normal crash again.
+   - Off in the tutorial and the level maker, and when "🖐 Slap button" is turned off in Settings. */
+slapWanted = function () { return false; };
+const SLAP_REACH = 16;
+function slapAllowed() { return G.scene === 'play' && G.mode !== 'tutorial' && G.mode !== 'maker' && save.slapCut !== false && !G.replay && !G.photo; }
+function slapReady() { return G.dist >= (G.slapNext === undefined ? 150 : G.slapNext); }
+function slapTarget() {
+  let best = null, bz = 1e9;
+  for (const o of G.objs) {
+    if (!o.K || o.K.cat !== 'obs' || !(SLAP_TEACHERS[o.kind] || o.kind === 'moore') || o.knocked || o.flying || o.ignore || !o.mesh) continue;
+    const dz = o.z - PZ; if (dz < 0.2 || dz > SLAP_REACH) continue;
+    if (Math.abs(o.x - P.x) > laneW * 0.6) continue;
+    if (dz < bz) { bz = dz; best = o; }
+  }
+  return best;
+}
+function doSlap() {
+  if (SLAP || !slapAllowed() || G.dying || G.caught || G.paused || G.adOpen) return;
+  if (!slapReady()) { sfx('deny'); popup('SLAP RECHARGING · ' + Math.ceil(G.slapNext - G.dist) + ' m', '#c0c4cc'); return; }
+  const o = slapTarget();
+  if (!o) { sfx('deny'); popup('NO TEACHER IN REACH', '#c0c4cc'); return; }
+  G.slapNext = G.dist + 400; G.slapSpan = 400;
+  if (!save.slapTaught) { save.slapTaught = 1; persist(); }
+  try { Analytics.log('slap', { who: o.kind, m: Math.round(G.dist) }); } catch (e) {}
+  o.z = PZ + 1.05; // the teacher is right in front of you for the shot, and spins off from there
+  startSlap(o, '');
+}
+$('slapBtn').onclick = tapOnly(() => doSlap());
+// keep the button in step with the run: shown, ring filling, pulsing when there's someone to slap
+{ const up0 = update; update = function () {
+  const r = up0.apply(this, arguments);
+  try {
+    const b = $('slapBtn'), on = slapAllowed() && !G.dying && !SLAP;
+    if (b.classList.contains('show') !== on) { b.classList.toggle('show', on); document.body.classList.toggle('slapOn', on); }
+    if (on) {
+      const ready = slapReady(), span = G.slapSpan || 150, left = Math.max(0, (G.slapNext || 150) - G.dist);
+      const pv = Math.round((1 - left / span) * 180) * 2 + 'deg'; if (b._p !== pv) { b._p = pv; b.style.setProperty('--p', ready ? '360deg' : pv); }
+      const tgt = ready ? slapTarget() : null, lbl = ready ? (tgt && tgt.kind === 'moore' ? 'Uh oh' : 'Slap') : Math.ceil(left) + 'm';
+      b.classList.toggle('cool', !ready); b.classList.toggle('ready', !!tgt);
+      if (b._l !== lbl) { b._l = lbl; b.querySelector('small').textContent = lbl; }
+      if (ready && !G.slapToldRun && !save.slapTaught) { G.slapToldRun = 1; toast('🖐 SLAP IS READY', IS_WEB ? 'Press Z when a teacher is right ahead of you' : 'Tap 🖐 when a teacher is right ahead of you', 2600); }
+      if (tgt && G.slapToldRun === 1 && !save.slapTaught) { G.slapToldRun = 2; popup('TAP 🖐 TO SLAP!', '#ffd60a'); }
+    }
+  } catch (e) {}
+  return r;
+}; }
 
 /* ===================== ROUND 54: MS. MOORE'S ROOM REPLACES THE LOCKER ROOM =====================
    The Locker button (and "Locker Room" on the score screen) now walk you into Ms. Moore's Room. She's the chill teacher,
@@ -12341,22 +12426,6 @@ function mrStandSign(parent, s, x, z) { // a sign on two little legs, standing o
   }
   return R;
 }; }
-// tapping an area in the 3D room picks it (the panel's tabs still work the same)
-let MR_HIT = [];
-{ const r0 = renderMooreRoom; renderMooreRoom = function (dt) {
-  r0.apply(this, arguments);
-  try { // where each area sits on screen, with the same picture shift the room used
-    const pn = document.querySelector('#sMoore .mrPanel'), pr = pn && pn.getBoundingClientRect(), portrait = W < H;
-    if (pr && pr.width) { if (portrait) camera.setViewOffset(W, H, 0, Math.max(0, H - pr.top) / 2, W, H); else camera.setViewOffset(W, H, Math.max(0, W - pr.left) / 2, 0, W, H); camera.updateProjectionMatrix(); }
-    MR_HIT = MR_STATIONS.map((s, i) => { _mrV.set(s.x, 0.9, s.z + (s.locker ? 0 : 0.2)).add(MR_POS); const [sx, sy, , vz] = projWorld(_mrV); return { i, sx, sy, ok: vz < 1 }; });
-    camera.clearViewOffset(); camera.updateProjectionMatrix();
-  } catch (e) {}
-}; }
-$('sMoore').addEventListener('click', e => {
-  if (e.target.closest('.mrPanel, .mrTop, button')) return;
-  let best = null, bd = 1e9; for (const h of MR_HIT) { if (!h.ok) continue; const d = Math.hypot(h.sx - e.clientX, h.sy - e.clientY); if (d < bd) { bd = d; best = h; } }
-  if (best && bd < Math.max(110, Math.min(W, H) * 0.18)) { sfx('click'); mrSel = best.i; mooreSays(MR_STATIONS[best.i].line); mrRender(); }
-});
 // station 5's panel: shortcuts into the outfit screens
 let mrFromLocker = false;
 function mrOpenShopTab(tab) { mrFromLocker = true; shopTab = tab; document.querySelectorAll('#sShop .tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab)); buildShop(); showScreen('sShop'); }
@@ -12376,11 +12445,148 @@ function mrOpenShopTab(tab) { mrFromLocker = true; shopTab = tab; document.query
 // Back from an outfit screen opened here returns to her room, at the locker
 { const gm0 = goMenu; goMenu = function () { const back = mrFromLocker && curScreen === 'sShop'; mrFromLocker = false; const r = gm0.apply(this, arguments); if (back) openMoore(4); return r; }; }
 // the Locker button and the score screen's "Locker Room" now open her room
-$('bShop').onclick = () => { initAudio(); openMoore(save.mooreSeen ? Math.max(0, Math.min(mrSel, MR_STATIONS.length - 1)) : 0); };
+$('bShop').onclick = () => { initAudio(); openMoore(); };
 { const lb = $('bShop').querySelector('span'); if (lb) lb.textContent = 'Ms. Moore'; }
 $('bOverShop').textContent = "Ms. Moore's Room";
-$('bOverShop').onclick = () => { sfx('click'); G.scene = 'menu'; clearObjs(); Object.assign(P, { y: 0, slide: 0, fall: 0 }); goMenu(); openMoore(0); };
+$('bOverShop').onclick = () => { sfx('click'); G.scene = 'menu'; clearObjs(); Object.assign(P, { y: 0, slide: 0, fall: 0 }); goMenu(); openMoore(); };
 try { const t = TOUR_STEPS.find(r => r[0] === 'bShop'); if (t) { t[1] = "Ms. Moore's Room"; t[2] = 'Upgrades, runners, outfits and pets, all in her room.'; } } catch (e) {}
+
+/* ===================== ROUND 55: MS. MOORE'S ROOM YOU CAN TURN AROUND IN =====================
+   1. The room opens on a whole-room view from above, like a dollhouse: any wall (or the ceiling) between the camera and
+      the room is hidden, so you always see every station, her desk and her. Drag to turn around the room, pinch or use
+      the mouse wheel to zoom. The camera works out how far back to sit so the whole room fits what the panel leaves free.
+   2. Every upgrade has its own computer, with that upgrade's icon, name and level on its screen (or how many you own, for
+      run boosts). Tap a computer (or a station) and the camera flies in to that station, the panel opens on it and the
+      row for that upgrade lights up. "Whole room" (or tapping the station's tab) brings you back out. */
+let mrItemSel = null;
+const MRO = { cur: null, sel: null, zoom: 1, yawOff: 0, pitchOff: 0, drag: false };
+const _mrFC = new THREE.PerspectiveCamera(), _mrP = new THREE.Vector3(), _mrRay = new THREE.Raycaster(), _mrNdc = new THREE.Vector2();
+function mrPanelRect() { const pn = document.querySelector('#sMoore .mrPanel'), pr = pn && pn.getBoundingClientRect(); return pr && pr.width ? pr : null; }
+function mrViewOffset(cam) { // the panel covers the bottom (phone) or the right side (computer): centre the picture in what's left
+  const pr = mrPanelRect(); if (!pr) { cam.clearViewOffset(); return; }
+  if (W < H) cam.setViewOffset(W, H, 0, Math.max(0, H - pr.top) / 2, W, H); else cam.setViewOffset(W, H, Math.max(0, W - pr.left) / 2, 0, W, H);
+}
+function mrViewRect() {
+  const pr = mrPanelRect(), tb = document.querySelector('#sMoore .mrTop'), top = (tb ? tb.getBoundingClientRect().bottom : 56) + 10;
+  if (!pr) return { l: 10, r: W - 10, t: top, b: H - 10 };
+  return W < H ? { l: 10, r: W - 10, t: top, b: Math.max(top + 80, pr.top - 10) } : { l: 10, r: Math.max(80, pr.left - 10), t: top, b: H - 10 };
+}
+const MR_ROOM_PTS = []; for (const x of [-5.5, 5.5]) for (const y of [0, 3.4]) for (const z of [-6, 6]) MR_ROOM_PTS.push(new THREE.Vector3(x, y, z));
+const MR_DESK_PTS = []; for (const x of [-1.35, 1.35]) for (const y of [0.25, 2.2]) for (const z of [-0.55, 0.65]) MR_DESK_PTS.push(new THREE.Vector3(x, y, z));
+function mrOrbitPos(out, o) { o = o || MRO.cur; const cp = Math.cos(o.pitch); return out.set(Math.sin(o.yaw) * cp, Math.sin(o.pitch), Math.cos(o.yaw) * cp).multiplyScalar(o.dist).add(o.t); }
+// the closest distance at which every point fits inside the free part of the screen (binary search with a copy of the camera)
+function mrFit(t, yaw, pitch, pts, off, lo, hi) {
+  _mrFC.copy(camera); _mrFC.updateProjectionMatrix(); const rc = mrViewRect(), o = { t, yaw, pitch, dist: 0 };
+  const ok = d => { o.dist = d; mrOrbitPos(_mrFC.position, o); _mrFC.lookAt(t); _mrFC.updateMatrixWorld();
+    for (const q of pts) { _mrP.copy(q).add(off).project(_mrFC); if (_mrP.z > 1) return false; const sx = (_mrP.x + 1) / 2 * W, sy = (1 - _mrP.y) / 2 * H; if (sx < rc.l || sx > rc.r || sy < rc.t || sy > rc.b) return false; } return true; };
+  if (ok(lo)) return lo; if (!ok(hi)) return hi;
+  for (let i = 0; i < 16; i++) { const m = (lo + hi) / 2; if (ok(m)) hi = m; else lo = m; } return hi;
+}
+const _mrZero = new THREE.Vector3();
+function mrGoal() {
+  const s = mrSel >= 0 ? MR_STATIONS[mrSel] : null;
+  if (!s) { const yaw = MRO.yawOff, pitch = clamp(0.95 + MRO.pitchOff, 0.2, 1.45), t = new THREE.Vector3(0, 0.8, 0);
+    return { yaw, pitch, t, dist: clamp(mrFit(t, yaw, pitch, MR_ROOM_PTS, _mrZero, 4, 45) * MRO.zoom, 4, 45) }; }
+  const n = s.items().length, t = new THREE.Vector3(s.x, n > 3 ? 1.4 : 1.15, s.z + 0.05), off = new THREE.Vector3(s.x, 0, s.z);
+  const yaw = clamp(MRO.yawOff, -1.3, 1.3), pitch = clamp(0.28 + MRO.pitchOff, 0.08, 1.3);
+  return { yaw, pitch, t, dist: clamp(mrFit(t, yaw, pitch, MR_DESK_PTS, off, 1.6, 16) * MRO.zoom, 1.4, 18) };
+}
+function mrOrbitStep(dt) {
+  if (MRO.sel !== mrSel) { MRO.sel = mrSel; MRO.yawOff = 0; MRO.pitchOff = 0; MRO.zoom = 1; } // a new spot starts from its own front view
+  const g = mrGoal();
+  if (!MRO.cur) MRO.cur = { yaw: g.yaw + 0.7, pitch: Math.min(1.45, g.pitch + 0.2), dist: g.dist * 1.35, t: g.t.clone() }; // a little swoop in when you enter
+  const c = MRO.cur, k = 1 - Math.exp(-dt * (MRO.drag ? 14 : 3.4));
+  c.yaw += (g.yaw - c.yaw) * k; c.pitch += (g.pitch - c.pitch) * k; c.dist += (g.dist - c.dist) * k; c.t.lerp(g.t, k);
+}
+// each computer's screen: the upgrade's icon, its name, and its level (or how many you own)
+function mrItemState(it, s) {
+  if (it.lv) { const L = upLv(it.lv); return { L, max: L >= MAXLV, cost: UP_PRICES[Math.min(L, MAXLV - 1)] }; }
+  if (s.boost) return { n: boostCount(it.id), cost: it.price };
+  return { own: !!save.up[it.id], cost: it.price };
+}
+function mrItemTex(it, s, on, hot, key) {
+  const st = mrItemState(it, s), afford = (save.bank || 0) >= st.cost;
+  return canvasTex(key, 320, 200, (x, w, h) => {
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, on ? s.col : '#22305a'); g.addColorStop(1, on ? '#1b1f3b' : '#0d1530'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,.07)'; for (let y = 0; y < h; y += 6) x.fillRect(0, y, w, 2);
+    if (hot) { x.strokeStyle = '#ffd60a'; x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14); }
+    x.globalAlpha = on ? 1 : 0.7; x.font = '74px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(it.icon || '⭐', w / 2, 66); x.globalAlpha = 1;
+    fitText(x, String(it.name).toUpperCase(), w / 2, 130, w * 0.9, 32, '#fff', '#1b1f3b');
+    if (it.lv) {
+      if (st.max) fitText(x, '★ MAXED ★', w / 2, 172, w * 0.8, 28, '#ffd60a', '#1b1f3b');
+      else { const pw = 22, gap = 4, tot = MAXLV * (pw + gap) - gap; for (let q = 0; q < MAXLV; q++) { x.fillStyle = q < st.L ? '#ffd60a' : 'rgba(255,255,255,.28)'; x.fillRect((w - tot) / 2 + q * (pw + gap), 162, pw, 18); } }
+    } else if (s.boost) fitText(x, 'YOU HAVE ' + st.n + '  ·  $' + st.cost.toLocaleString(), w / 2, 172, w * 0.9, 24, afford ? '#7CFC9A' : '#ffe066', '#1b1f3b');
+    else fitText(x, st.own ? 'OWNED ✓' : '$' + st.cost.toLocaleString(), w / 2, 172, w * 0.8, 28, st.own ? '#7CFC9A' : afford ? '#7CFC9A' : '#ffe066', '#1b1f3b');
+  });
+}
+function mrScreenSync(sc, s, on) {
+  const it = sc.userData.it; let key;
+  if (!it) key = 'mrMon' + s.id + (on ? 1 : 0);
+  else { const st = mrItemState(it, s), hot = mrItemSel === it.id && MR_STATIONS[mrSel] === s;
+    key = 'mrIt' + s.id + it.id + (on ? 1 : 0) + (hot ? 1 : 0) + '|' + (st.L !== undefined ? st.L : st.n !== undefined ? 'n' + st.n : st.own ? 'own' : '') + ((save.bank || 0) >= st.cost ? 'a' : ''); }
+  if (sc.userData.key === key) return; sc.userData.key = key;
+  sc.material.map = it ? mrItemTex(it, s, on, mrItemSel === it.id && MR_STATIONS[mrSel] === s, key) : mrMonitorTex(s, on);
+}
+// picking: what did that tap land on? (a computer, a station, or Ms. Moore)
+const MR_TAP_LINES = ['Hi! Tap any computer and I will tell you what it does.', 'Need help? Each screen shows the upgrade it sells.', 'Drag to look around my room. Tap a computer to upgrade!', 'I am not stopping by the hallway today. Enjoy the room!'];
+function mrTapAt(cx, cy) {
+  const R = mooreRoom; if (!R || !mrOpen()) return;
+  camera.fov = W < H ? 60 : 50; mrViewOffset(camera); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
+  _mrRay.setFromCamera(_mrNdc.set(cx / W * 2 - 1, -(cy / H) * 2 + 1), camera);
+  const objs = R.userData.st.map(x => x.g); if (R.userData.mooreHit) objs.push(R.userData.mooreHit);
+  const hits = _mrRay.intersectObjects(objs, true);
+  let si = -1, it = null, moore = false;
+  for (const h of hits) { if (h.object.parent && !h.object.visible && h.object !== R.userData.mooreHit) continue;
+    for (let o = h.object; o; o = o.parent) { if (o === R.userData.mooreHit) { moore = true; break; } if (o.userData.it !== undefined && !it) it = o.userData.it; if (o.userData.mrI !== undefined) { si = o.userData.mrI; break; } }
+    break; }
+  if (si < 0 && !moore) { // a near miss on a small phone screen still counts: the closest station within a thumb's width
+    let bd = Math.max(60, Math.min(W, H) * 0.12);
+    MR_STATIONS.forEach((s, i) => { _mrP.set(s.x, 1.0, s.z).add(MR_POS).project(camera); if (_mrP.z > 1) return; const d = Math.hypot((_mrP.x + 1) / 2 * W - cx, (1 - _mrP.y) / 2 * H - cy); if (d < bd) { bd = d; si = i; } });
+  }
+  camera.clearViewOffset(); camera.updateProjectionMatrix();
+  if (moore) { sfx('click'); mooreSays(pick(MR_TAP_LINES), 3200); mrDance = 1.2; return; }
+  if (si < 0) return;
+  const s = MR_STATIONS[si]; sfx('click'); vibrate(10);
+  const was = mrSel; mrSel = si; mrItemSel = it ? it.id : null;
+  if (it) mooreSays(it.name + ': ' + (s.boost ? it.desc : mrUpDesc(it)), 4200); else if (was !== si) mooreSays(s.line);
+  mrRender();
+}
+{ const sm = $('sMoore'), pts = new Map(); let down = null, pinch = null;
+  const skip = e => e.target.closest && e.target.closest('.mrPanel, .mrTop, button, .mrBubble, .modal');
+  sm.addEventListener('pointerdown', e => {
+    if (skip(e) || !mrOpen()) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { sm.setPointerCapture(e.pointerId); } catch (_) {}
+    if (pts.size === 1) down = { x: e.clientX, y: e.clientY, t: performance.now(), moved: 0 };
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: MRO.zoom }; if (down) down.moved = 99; }
+    MRO.drag = true;
+  });
+  sm.addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
+    if (pts.size >= 2 && pinch) { const [a, b] = [...pts.values()]; MRO.zoom = clamp(pinch.z * pinch.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1), 0.4, 1.8); return; }
+    if (!down) return; down.moved += Math.abs(dx) + Math.abs(dy);
+    if (down.moved > 7) { MRO.yawOff -= dx * 0.009; MRO.pitchOff += dy * 0.006; MRO.pitchOff = clamp(MRO.pitchOff, -1.2, 1.2); }
+  });
+  const up = e => {
+    if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if (pts.size < 2) pinch = null;
+    if (!pts.size) { MRO.drag = false; const d = down; down = null;
+      if (e.type === 'pointerup' && d && d.moved <= 7 && performance.now() - d.t < 650) mrTapAt(e.clientX, e.clientY); }
+  };
+  sm.addEventListener('pointerup', up); sm.addEventListener('pointercancel', up);
+  sm.addEventListener('wheel', e => { if (skip(e) || !mrOpen()) return; e.preventDefault(); MRO.zoom = clamp(MRO.zoom * Math.exp(e.deltaY * 0.0012), 0.4, 1.8); }, { passive: false });
+}
+// the panel: just the station tabs over the whole-room view; a station's upgrades (and a way back out) once you pick one
+{ const mr0 = mrRender; mrRender = function () {
+  mr0.apply(this, arguments);
+  const sm = $('sMoore'); sm.classList.toggle('mrOverview', mrSel < 0);
+  const tabs = $('mrTabs'); if (tabs) [...tabs.children].forEach((b, i) => { const f = b.onclick; b.onclick = () => { mrItemSel = null; if (i === mrSel) { sfx('click'); mrSel = -1; mrRender(); return; } f && f(); }; });
+  const s = mrSel >= 0 && MR_STATIONS[mrSel]; if (!s || s.locker) return;
+  const its = s.items(), rows = [...$('mrItems').children];
+  rows.forEach((r, i) => { const it = its[i]; if (!it) return; r.classList.toggle('hot', it.id === mrItemSel);
+    r.onclick = e => { if (e.target.closest('button')) return; mrItemSel = it.id; rows.forEach(x => x.classList.toggle('hot', x === r)); }; });
+  const hot = rows[its.findIndex(i => i.id === mrItemSel)]; if (hot) requestAnimationFrame(() => { try { hot.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {} });
+}; }
+if ($('mrAll')) $('mrAll').onclick = () => { sfx('click'); mrSel = -1; mrItemSel = null; mrRender(); };
+{ const om = openMoore; openMoore = function (sel) { MRO.cur = null; MRO.sel = null; mrItemSel = null; return om.call(this, sel === undefined ? -1 : sel); }; }
 
 /* ===================== ROUND 54: LEADERBOARD SORTING + GROUPS =====================
    1. School level: on the World and Schools boards, a row of chips (Everyone · College · High school · Middle school)
