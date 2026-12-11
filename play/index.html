@@ -2187,7 +2187,7 @@ const SHOP = {
     { id: 'husky', name: 'Husky Mascot', key: 'P_Husky', price: 1500, perk: 'magnet', help: 'fetch', desc: 'Pulls in coins from the next lane, and FETCHES a power-up for you every 25s.' },
     { id: 'shiba', name: 'Shiba Inu', key: 'P_ShibaInu', price: 8, cur: 'gs', perk: 'luck', help: 'bark', desc: '+25% Gold Stars, and BARKS a warning when something is about to hit you.' },
     { id: 'fox', name: 'Fox', key: 'P_Fox', pass: 15, perk: 'score', help: 'guard', desc: 'Pass reward (tier 15). +10% score, and once per run it LEAPS in to save you from a crash.' },
-    { id: 'goldie', name: 'Golden Pup', key: 'P_Husky', tint: '#e0b04d', price: 4000, perk: 'score', help: 'juice', desc: '+10% score, and starts every run by bringing you a Juice Box.' },
+    { id: 'goldie', name: 'Golden Pup', key: 'P_Husky', tint: '#e0b04d', price: 4000, perk: 'score', help: 'juice', desc: '+10% score, and brings you a Juice Box 300 m into every run.' },
     { id: 'arctic', name: 'Arctic Fox', key: 'P_Fox', tint: '#f4f7fb', price: 15, cur: 'gs', perk: 'luck', help: 'calm', desc: '+25% Gold Stars, and calms chasers down: chases end 3s sooner.' }
   ],
   hat: [
@@ -8993,7 +8993,7 @@ function hotkey(e) {
   const c = e.code, playing = G.scene === 'play', over = G.scene === 'over' || curScreen === 'sOver';
   const ageOpen = $('ageModal') && $('ageModal').classList.contains('show'); if (ageOpen) return false;
   const closeModals = () => document.querySelectorAll('.modal.show').forEach(m => m.classList.remove('show'));
-  if (c === 'KeyK') { if (playing && G.mode !== 'tutorial') { setQuickCtl(save.quickCtl === false); return true; } return false; }
+  if (c === 'KeyK') { if (playing && G.mode !== 'tutorial') { setQuickCtl(!$('quickCtl').classList.contains('show')); return true; } return false; }
   if (c === 'KeyR') { if ((playing || over) && G.mode !== 'tutorial') { closeModals(); $('bRestart').onclick(); return true; } return false; }
   if (c === 'KeyM') { if (playing || over || (curScreen && curScreen !== 'sMenu')) { closeModals(); sfx('click'); goMenu(); syncMusic(); return true; } return false; }
   if (c === 'KeyN') { toggleMusic(); toast(curTrack() === 'off' ? 'Music off' : 'Music on', '', 900); return true; }
@@ -10412,7 +10412,7 @@ function r24Menu() {
   { const h = hotdSave(), md = hotdMedal(h.best), c = $('mHotd'); c.style.display = save.tutDone || stats().runs > 0 ? '' : 'none';
     $('mHotdSub').textContent = 'Hallway of the Day #' + hotdNo(); $('mHotdTxt').textContent = h.best ? (md ? MEDALS[md - 1].i + ' ' : '') + h.best.toLocaleString() + ' m · next medal at ' + hotdTargets()[Math.min(2, md)].toLocaleString() + ' m' : 'Same hallway for everyone today'; }
   { const hh = hallwayHour(), p = $('mHot'); let t = '';
-    if (hh.on) t = '⏰ HALLWAY HOUR NOW: double cash + league points!'; else if (hotN() > 0) t = '🔥 Hot Streak ' + hotN() + ' · bonus start ready';
+    if (hh.on) t = '⏰ HALLWAY HOUR NOW: double cash + league points!'; else if (hotN() > 0) t = '🔥 Hot Streak ' + hotN() + ' · next run: ' + HOT_TXT[Math.min(3, hotN())];
     p.textContent = t; p.style.display = t ? '' : 'none';
     if (!hh.on && ftueOpen() && hh.inMs < 7 * 86400000 && save.hhNote !== todayKey()) { save.hhNote = todayKey(); setTimeout(() => notice('⏰', 'Hallway Hour ' + hh.start.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) + ', ' + hh.start.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }), 'Double cash and league points for one hour'), 1500); } }
   unlockCheck(false);
@@ -12332,6 +12332,7 @@ try { const q = new URLSearchParams(location.search), k = q.has('rw') ? 'rw' : q
    When: only on a head-on crash into a teacher, never in the tutorial, the level maker, Hardcore or while being caught.
    At most once per run for the save, and never when a shield, skates or another save would have caught it anyway. */
 const SLAP_TEACHERS = { teacher: 1, professor: 1, coach: 1 };
+const SLAP_KINDS56 = { teacher: 1, professor: 1, coach: 1, avcart: 1, poster: 1, moore: 1 };
 let SLAP = null;
 function slapOtherSave() { return !!(G.shield || G.heely > 0 || (adminOn() && ADM.god) || (petDef().help === 'guard' && !G.foxSaved && G.mode !== 'maker') || (G.easyRun && !G.frSaved && G.dist < 900)); }
 function slapWanted(o) {
@@ -12350,9 +12351,22 @@ function slapUi(on) {
   return el;
 }
 function slapSay(txt, line) { const el = slapUi(true); const t = el.querySelector('.scTxt'); t.textContent = txt || ''; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); if (line !== undefined) el.querySelector('.scLine').textContent = line; }
+function slapSlow(S) { return S.moore ? (S.t < 0.75 ? 0.6 : 1) : S.t < 0.45 ? 0.6 : S.t < 1.7 ? 0.22 : 0.7; }
+// Ms. Moore's two fingers to her temple. Worked out on her model (W_Suit, idle clip): the upper arm swings out and up first,
+// then the forearm folds so the index finger rests at the temple. Uses the arm on the camera's side so you can see it.
+function mooreFocusPost(A) {
+  const S = SLAP, f0 = S && S.moore ? S.fing : 0; if (f0 <= 0.001) return;
+  const f = f0 * f0 * (3 - 2 * f0), a = Math.min(1, f * 1.6), b = Math.max(0, Math.min(1, f * 1.6 - 0.6));
+  if (S.side > 0) { twist(A, 'UpperArmL', 0, 0, 1, 2.1 * a); twist(A, 'UpperArmL', 1, 0, 0, -1.0 * a); twist(A, 'LowerArmL', 1, 0, 0, 0.7 * b); twist(A, 'LowerArmL', 0, 1, 0, -1.7 * b); }
+  else { twist(A, 'UpperArmR', 0, 0, 1, -2.2 * a); twist(A, 'UpperArmR', 1, 0, 0, -0.6 * a); twist(A, 'LowerArmR', 1, 0, 0, 0.8 * b); twist(A, 'LowerArmR', 0, 1, 0, 1.2 * b); }
+  twist(A, 'Head', 0, 0, 1, (S.side > 0 ? 0.12 : -0.12) * f); // a little head tilt into the fingers
+}
+// the "hit" clip stopped halfway: the runner stays squashed against the locker instead of falling over
+function mooreFreeze(a) { a.pose('hit', 0, 0.05); const ca = a.actions && a.actions[a.cur]; if (ca) { const d = ca.getClip().duration; if (ca.time > d * 0.5) ca.time = d * 0.5; ca.timeScale = 0; a._m56 = ca; } }
 function startSlap(o, msg) {
   const moore = o.kind === 'moore', side = P.x <= 0 ? 1 : -1; // camera on the roomier side of the hall
-  SLAP = { o, msg, moore, side, t: 0, step: 0, px: P.x, py: P.y, tx: o.x, flyX: 0, flyY: 0, rot: 0, pFly: 0, dur: moore ? 3.6 : 2.3 };
+  SLAP = { o, msg, moore, side, t: 0, step: 0, px: P.x, py: P.y, tx: o.x, flyX: 0, flyY: 0, rot: 0, pFly: 0, fing: 0, hitT: 0, lx: side * -(HW - 0.55), dur: moore ? 4.3 : 2.3 };
+  if (moore && o.acts && o.acts[0]) { SLAP.post0 = o.acts[0].post; o.acts[0].post = mooreFocusPost; }
   o.knocked = true; o.ignore = true; o.vz = 0; clearChase && clearChase();
   if (!moore) G.slapUsed = true;
   slapUi(true); slapSay('SLOW-MO', '');
@@ -12362,9 +12376,11 @@ function slapEnd() {
   const S = SLAP; if (!S) return; SLAP = null; slapUi(false);
   camera.fov = baseFov; camera.updateProjectionMatrix();
   const st = stats(); st.slaps = (st.slaps || 0) + (S.moore ? 0 : 1); if (S.moore) st.mooreCaught = (st.mooreCaught || 0) + 1;
-  if (S.moore) { // the gust put you in the lockers: the run ends there
-    P.x = S.side * -(HW - 0.55); P.lane = S.side > 0 ? -1 : 1;
-    crashRaw54(S.o, "Ms. Moore caught your slap, said \"Don't mess with the little teacher!\" and her air slap blew you into the lockers.");
+  if (S.moore) { // her mind push put you in the lockers: the run ends there, and you stay pinned to the locker
+    const A = S.o.acts && S.o.acts[0]; if (A) A.post = S.post0 || null;
+    P.x = S.lx; P.y = 0; P.vy = 0; P.lane = S.side > 0 ? -1 : 1; G.mooreSlam = S.side;
+    crashRaw54(null, "Ms. Moore caught your slap, said \"Don't mess with the little teacher!\", touched two fingers to her head and pushed you into the lockers without lifting a hand.");
+    if (!G.dying) G.mooreSlam = 0; else { G.flash = 0; G.shake = 0.12; } // a save (shield, skates) caught it: carry on as normal
     return;
   }
   const o = S.o; o.flying = true; o.fx = S.flyX; o.fy = S.flyY; o.rot = S.rot; o.fvx = -S.side * 9; o.fvy = 4; // keeps spinning off down the hall
@@ -12379,27 +12395,40 @@ var crashRaw54 = crash;
   const S = SLAP; if (G.adOpen || G.paused) return;
   // the scene runs in real time; what's on screen moves at slow-mo speed between the wind-up and the hit
   S.t += dt * (S.skip ? 6 : 1); G.t += dt; if (G.shake > 0) G.shake -= dt; if (G.flash > 0) G.flash -= dt;
-  const slow = S.t < 0.45 ? 0.6 : S.t < 1.7 ? 0.22 : 0.7, w = dt * slow * (S.skip ? 4 : 1);
+  const slow = slapSlow(S), w = dt * slow * (S.skip ? 4 : 1);
   if (!S.moore) {
     if (S.step === 0 && S.t > 0.7) { S.step = 1; slapSay('SLAP!'); sfx('smash'); G.flash = 0.35; G.shake = 0.25; vibrate(60); S.o.say = pick(['MY GRADEBOOK!', 'Whoa-oa-oa!', 'DETENTION... later!', 'My coffee!']); S.o.shout = 3; S.vx = -S.side * 9; S.vy = 7; }
     if (S.step >= 1) { S.flyX += S.vx * w; S.flyY += S.vy * w; S.vy -= 25 * w; S.rot += 8 * w; if (S.flyY < 0 && S.vy < 0) { S.flyY = 0; S.vy = 0; } }
     if (S.step === 1 && S.t > 1.4) { S.step = 2; slapSay('OUT OF THE WAY!'); }
   } else {
+    // round 56: she catches the slap, touches two fingers to her temple, and a mind push throws you sideways into a locker
+    const fast = S.skip ? 5 : 1;
     if (S.step === 0 && S.t > 0.75) { S.step = 1; slapSay('✋ CAUGHT!', "Don't mess with the little teacher!"); sfx('clang'); G.shake = 0.15; vibrate(50); }
-    if (S.step === 1 && S.t > 2.05) { S.step = 2; slapSay('AIR SLAP!'); sfx('whistle'); G.flash = 0.25; }
-    if (S.step >= 2) { S.pFly = Math.min(1, S.pFly + w * 3.2); if (S.step === 2 && S.pFly >= 1) { S.step = 3; slapSay('CLANG!'); sfx('clang'); sfx('locker'); G.shake = 0.5; vibrate(160); } }
+    if (S.step === 1 && S.t > 1.55) { S.step = 2; slapSay('FOCUS...'); sfx('whistle'); }
+    if (S.step >= 2 && S.step < 4) S.fing = Math.min(1, S.fing + dt * 1.6 * fast);
+    if (S.step === 2 && S.t > 2.4) { S.step = 3; slapSay('WHOOSH!'); sfx('power'); G.flash = 0.15; vibrate(40); try { emit(S.tx, 1.25, -1.05, 18, '#c77dff', 3, 0.5, 0.22, 0, true); } catch (e) {} }
+    if (S.step === 3) {
+      S.pFly = Math.min(1, S.pFly + dt * 4 * fast); const k = 1 - Math.pow(1 - S.pFly, 3);
+      try { emit(lerp(S.px, S.lx, k), S.py + 1.0, 0, 2, '#c77dff', 0.8, 0.35, 0.16, 0, true); } catch (e) {}
+      if (S.pFly >= 1) { S.step = 4; S.hitT = S.t; slapSay('CLANG!'); sfx('clang'); sfx('locker'); G.shake = 0.5; vibrate(160); try { emit(S.lx - S.side * 0.3, 1.3, 0, 18, '#ffe066', 3, 0.7, 0.26, 2, true); } catch (e) {} }
+    }
+    if (S.step >= 4 && S.t > S.hitT + 0.7) S.fing = Math.max(0, S.fing - dt * 2 * fast);
   }
   if (S.t >= S.dur) slapEnd();
 }; }
 { const rd0 = render; render = function () {
   if (!SLAP || G.scene !== 'play') return rd0.apply(this, arguments);
-  const S = SLAP, o = S.o, rdt = FRAME_DT0 > 0 ? FRAME_DT0 : 1 / 60, slow = S.t < 0.45 ? 0.6 : S.t < 1.7 ? 0.22 : 0.7, adt = rdt * slow;
+  const S = SLAP, o = S.o, rdt = FRAME_DT0 > 0 ? FRAME_DT0 : 1 / 60, slow = slapSlow(S), adt = rdt * slow;
   try { updParts(adt); } catch (e) {}
   // the runner: wind up and swing (the shove clip, played slowly), or get blown into the lockers
   const pp = player, a = pp.act; pp.root.rotation.y = Math.PI; pp.wrap.rotation.set(0, 0, 0);
   let px = S.px, py = S.py;
-  if (S.moore && S.step >= 2) { const k = S.pFly, e = k * k * (3 - 2 * k), tx = S.side * -(HW - 0.55); px = lerp(S.px, tx, e); py = S.py + Math.sin(k * Math.PI) * 0.9; pp.wrap.rotation.set(0, 0, -S.side * e * 1.1); a.pose(S.step >= 3 ? 'die' : 'hit', 1, 0.1); }
-  else if (S.moore && S.step === 1) a.pose('idle', 0.4, 0.2); // frozen mid-slap: she has your hand
+  if (S.moore && S.step >= 3) { // thrown sideways (no fall-over): the head leads, then you slam flat against the locker and stay there
+    const k = S.pFly, e = 1 - Math.pow(1 - k, 3); px = lerp(S.px, S.lx, e); py = S.py + Math.sin(k * Math.PI) * 0.3;
+    if (S.step === 3) { pp.wrap.rotation.set(0, 0, S.side * 0.35 * e); a.pose('hit', 0.8, 0.06); }
+    else { const q = Math.min(1, (S.t - S.hitT) / 0.22); px = S.lx + S.side * 0.1 * Math.sin(q * Math.PI); py = S.py * (1 - q); pp.wrap.rotation.set(0, 0, S.side * lerp(0.35, 0.16, q)); mooreFreeze(a); }
+  }
+  else if (S.moore && S.step >= 1) a.pose('idle', S.step === 1 ? 0.4 : 0.8, 0.2); // she has your hand, then lets go
   else a.pose('push', S.moore ? 0.9 : 1.1, 0.12);
   pp.wrap.position.set(px, py, 0); a.update(adt);
   // the teacher stands right in front of you for the shot
@@ -12407,13 +12436,13 @@ var crashRaw54 = crash;
   if (m) {
     m.visible = true; m.scale.setScalar(1);
     if (!S.moore) { m.position.set(S.tx + S.flyX, S.flyY, tz - S.flyY * 0.15); m.rotation.set(S.rot * 0.6, 0, S.rot); if (o.acts && o.acts[0]) { o.acts[0].pose(S.step >= 1 ? 'hit' : 'idle', 1, 0.1); } }
-    else { m.position.set(S.tx, 0, tz); m.rotation.set(0, 0, 0); if (o.acts && o.acts[0]) o.acts[0].pose(S.step === 1 ? 'talk' : S.step >= 2 ? 'push' : 'idle', S.step >= 2 ? 1.2 : 1, 0.12); }
+    else { const f = S.fing, bk = (S.step >= 2 ? Math.min(1, (S.t - 1.55) * 2) : 0) * 0.3; m.position.set(S.tx, 0, tz - bk); m.rotation.set(0, 0, 0); if (o.acts && o.acts[0]) o.acts[0].pose(S.step === 1 ? 'talk' : 'idle', 1, 0.15); }
     if (o.acts) for (const ac of o.acts) ac.update(adt);
   }
   // side-on camera at hip height, a little in front so both faces show
   const mx = (px + S.tx) / 2, k = Math.min(1, S.t / 0.35), e = k * k * (3 - 2 * k);
   const portrait = W < H, dist = portrait ? 5.6 : 4.4;
-  const cx = mx + S.side * dist, cy = 1.3, cz = -0.25 + (S.moore && S.step >= 2 ? 0.3 : 0);
+  const cx = mx + S.side * dist, cy = 1.3, cz = -0.25 + (S.moore && S.step >= 3 ? 0.3 : 0);
   camera.fov = lerp(baseFov, portrait ? 52 : 40, e); camera.updateProjectionMatrix();
   camera.position.set(lerp(CAMX, Math.max(-HW + 0.3, Math.min(HW - 0.3, cx)), e) + (G.shakeX || 0), lerp(Math.min(CAMY, WALLH - 1.2), cy, e) + (G.shakeY || 0), lerp(CAMD, cz, e));
   camera.lookAt(lerp(CAMX, mx, e), lerp(1.2, 1.05, e), lerp(-4, -0.5, e));
@@ -12444,16 +12473,20 @@ if ($('bDblTap')) $('bDblTap').onclick = () => { save.dblTapOff = !save.dblTapOf
    - No teacher in reach: "NO TEACHER IN REACH" and you keep the charge. Crashing into a teacher is a normal crash again.
    - Off in the tutorial and the level maker, and when "🖐 Slap button" is turned off in Settings. */
 slapWanted = function () { return false; };
-const SLAP_REACH = 16;
+const SLAP_REACH = 24; // round 56: was 16 m, a blink at full speed
 function slapAllowed() { return G.scene === 'play' && G.mode !== 'tutorial' && G.mode !== 'maker' && save.slapCut !== false && !G.replay && !G.photo; }
 function slapReady() { return G.dist >= (G.slapNext === undefined ? 150 : G.slapNext); }
 function slapTarget() {
   let best = null, bz = 1e9;
   for (const o of G.objs) {
-    if (!o.K || o.K.cat !== 'obs' || !(SLAP_TEACHERS[o.kind] || o.kind === 'moore') || o.knocked || o.flying || o.ignore || !o.mesh) continue;
-    const dz = o.z - PZ; if (dz < 0.2 || dz > SLAP_REACH) continue;
-    if (Math.abs(o.x - P.x) > laneW * 0.6) continue;
-    if (dz < bz) { bz = dz; best = o; }
+    // round 56: every grown-up teacher counts (teacher, professor, coach, the AV-cart and poster-board teachers, Ms. Moore;
+    // never a hall monitor or a kid), in your lane OR the lane next to you. Most teachers walk in another lane and only
+    // step into yours at the last second, so "your lane only" meant the button almost never found anyone.
+    if (!o.K || o.K.cat !== 'obs' || !SLAP_KINDS56[o.kind] || o.knocked || o.flying || o.ignore || o.swP || !o.mesh) continue;
+    const dz = o.z - PZ; if (dz < 0.3 || dz > SLAP_REACH) continue;
+    const dx = Math.abs(o.x - P.x); if (dx > laneW * 1.6) continue;
+    const sc = dz + dx * 4; // the one right in front of you first
+    if (sc < bz) { bz = sc; best = o; }
   }
   return best;
 }
@@ -12465,7 +12498,7 @@ function doSlap() {
   G.slapNext = G.dist + 400; G.slapSpan = 400;
   if (!save.slapTaught) { save.slapTaught = 1; persist(); }
   try { Analytics.log('slap', { who: o.kind, m: Math.round(G.dist) }); } catch (e) {}
-  o.z = PZ + 1.05; // the teacher is right in front of you for the shot, and spins off from there
+  o.z = PZ + 1.05; o.x = P.x; o.tx = P.x; o.stepped = true; // the teacher is right in front of you for the shot, and spins off from there
   startSlap(o, '');
 }
 $('slapBtn').onclick = tapOnly(() => doSlap());
@@ -12481,7 +12514,7 @@ $('slapBtn').onclick = tapOnly(() => doSlap());
       const tgt = ready ? slapTarget() : null, lbl = ready ? (tgt && tgt.kind === 'moore' ? 'Uh oh' : 'Slap') : Math.ceil(left) + 'm';
       b.classList.toggle('cool', !ready); b.classList.toggle('ready', !!tgt);
       if (b._l !== lbl) { b._l = lbl; b.querySelector('small').textContent = lbl; }
-      if (ready && !G.slapToldRun && !save.slapTaught) { G.slapToldRun = 1; toast('🖐 SLAP IS READY', IS_WEB ? 'Press Z when a teacher is right ahead of you' : 'Tap 🖐 when a teacher is right ahead of you', 2600); }
+      if (ready && !G.slapToldRun && !save.slapTaught) { G.slapToldRun = 1; toast('🖐 SLAP IS READY', KBD48 ? 'Press Z when a teacher is just ahead of you' : 'Tap 🖐 when a teacher is just ahead of you', 2600); }
       if (tgt && G.slapToldRun === 1 && !save.slapTaught) { G.slapToldRun = 2; popup('TAP 🖐 TO SLAP!', '#ffd60a'); }
     }
   } catch (e) {}
@@ -12809,6 +12842,93 @@ async function buildGroupBoard(ol) {
   const r = bb0.apply(this, arguments); syncBoardLvl(); return r;
 }; }
 { const t = document.querySelector('[data-board="groups"]'); if (t) t.onclick = () => { boardMode = 'groups'; sfx('click'); buildBoard(); }; }
+
+
+/* ===================== ROUND 56: SLAP EVERY TEACHER, MS. MOORE'S MIND PUSH, A CALMER RUN =====================
+   - Slap: works on every grown-up teacher in your lane or the next one, 24 m ahead (see slapTarget above). The teacher
+     steps right in front of you for the shot.
+   - Ms. Moore: catches the slap, two fingers to her temple, and a mind push throws you sideways into a locker. You stay
+     pinned against it (no fall-over) through the crash and the score screen.
+   - Home screen: the last run's coins no longer hang in the air over the runner (the batched coin drawing kept its old
+     list when the run ended; nothing cleared it on the home screen or during the swing into a new run).
+   - Start of a run: no Juice Box burst. The Hot Streak bonus is Coins x2 (+ shield at 2, + Score x2 at 3) and never
+     changes your speed; the Golden Pup's Juice Box comes 300 m in.
+   - During a run: one pop-up at a time, the little "NICE!/+50/DODGED!" ones are gone, banners wait their turn, the
+     controls card shows for a few seconds and then folds into the 🎮 tab, and the TOP RUN/TODAY and 🎒 boxes are off. */
+// coins from the last run: clear the batched coins whenever the run view isn't drawing them
+{ const rd0 = render; render = function () {
+  try { if (CI48.b && (G.scene !== 'play' || G.intro > 0 || (typeof mrOpen === 'function' && mrOpen()))) CI48.b.count = CI48.r.count = 0; } catch (e) {}
+  return rd0.apply(this, arguments);
+}; }
+// pinned to the locker after Ms. Moore's push, through the crash and the score screen
+{ const sp0 = syncPlayer; syncPlayer = function () {
+  const a = player && player.act;
+  if (G.mooreSlam && !(G.dying || G.scene === 'over')) G.mooreSlam = 0;
+  if (!G.mooreSlam || !a) {
+    if (a && a._m56 && !SLAP) { a._m56.timeScale = 1; a._m56 = null; a.hold = 0; } // a save or a revive: back on your feet
+    return sp0.apply(this, arguments);
+  }
+  const p0 = a.pose; a.pose = (n, sp, f) => { if (n === 'die' || n === 'dance') { a.pose = p0; mooreFreeze(a); a.pose = wrapped; } else p0(n, sp, f); };
+  const wrapped = a.pose; let r;
+  try { r = sp0.apply(this, arguments); } finally { a.pose = p0; }
+  const sd = G.mooreSlam, pp = player;
+  pp.wrap.position.set(sd * -(HW - 0.55), 0, 0); pp.root.rotation.y = Math.PI; pp.wrap.rotation.set(0, 0, sd * 0.16);
+  return r;
+}; }
+// calmer runs: pop-ups
+const POP_NOISE56 = /^(NICE!|DODGED!|Combo lost|\+50$|\+\$5$|PUSH!|DOUBLE JUMP!|TABLE RUN!|SLIPPERY!|BOING!|COMBO x|OUTTA MY WAY!|EXCUSE ME!|COMING THROUGH|CLOSE (JUMP|CALL)|CLANG!|YELLOW LINE|SPEED UP!|SLOPPY|OVER THE TOP|HEAD HOP|ON A ROLL|(SQUAD )?CUT \+|\d+ SLOW WALKERS|STAYED ON THE LINE|SECRET PATH|BLOCKED!|\+\d+ ⭐|\+1 SKATES|🐶 FETCH)/;
+const POP_KEY56 = /SAVED|RESCUE|OOPS|CAUGHT|BUMPED|ESCAPED|WHISTLE|WRONG|CORRECT|TEACHER|SLAP|NEW BEST|CHECKPOINT|removed|RED CARD|Teacher's Pet|Missed|PASSED|BEAT|YOU HIT|CLEARED|WAVE|FIRST|WOOF|BALL IN|Juice/;
+{ const pu0 = popup; popup = function (text, color) {
+  if (G.scene !== 'play') return pu0.apply(this, arguments);
+  const t = String(text), now = performance.now(); if (POP_NOISE56.test(t)) return;
+  const key = POP_KEY56.test(t);
+  if (!key && (now - (G.pop56 || 0) < 1000 || now - (G.run56 || 0) < 3000)) return;
+  G.pop56 = now; const r = pu0.apply(this, arguments);
+  const col = $('popCol'); if (col) while (col.children.length > 1) col.lastChild.remove();
+  return r;
+}; }
+// calmer runs: banners take turns (at most one every 4.5 s, the newest waiting one shows next); the important ones go straight through
+const TOAST_KEY56 = /REVIVE|BACK IN|PAUSED|GO!|FINISH|LATE|HUNTING|SHIELD|HEAD START|SCORE X2|COINS X2|HALL PASS|PADS|BOSS|CAUGHT|DAILY|CHALLENGE|LEVEL|GOAL FOR|NEW:|SLAP|RECORD|WAVE|RACE|DUEL/i;
+{ const to0 = toast; let wait = null, tmr = 0;
+  toast = function (title, sub, ms) {
+    if (G.scene !== 'play' || G.paused || TOAST_KEY56.test(String(title))) { if (G.scene === 'play' && !G.paused) G.toast56 = performance.now(); return to0.apply(this, arguments); }
+    const now = performance.now(), gap = Math.max(4500 - (now - (G.toast56 || 0)), 2500 - (now - (G.run56 || 0)));
+    if (gap <= 0) { G.toast56 = now; return to0.apply(this, arguments); }
+    wait = { a: [title, sub, ms], t: now, run: G.run56 }; clearTimeout(tmr);
+    tmr = setTimeout(() => { const w = wait; wait = null; if (!w || G.scene !== 'play' || G.paused || G.dying || w.run !== G.run56 || performance.now() - w.t > 8000) return; toast.apply(null, w.a); }, gap + 30);
+  };
+}
+// calmer runs: the controls card shows for a few seconds (phones: only in your first 10 runs), then folds into the 🎮 tab
+const QC_TOUCH56 = () => '<span>👈👉 Swipe to move</span><span>👆 Swipe up: jump</span><span>👇 Swipe down: slide</span>' + (pushUnlocked() ? '<span>✋ Push button</span>' : '') + (save.slapCut !== false ? '<span>🖐 Slap a teacher</span>' : '') + (ftueOpen() ? '<span>👟 Wheels ×' + (save.heelys || 0) + '</span>' : '');
+{ const qs0 = quickCtlStart; quickCtlStart = function () {
+  G.qc56 = performance.now(); G.qcPin56 = false;
+  const r = qs0.apply(this, arguments);
+  try { if (!KBD48 && IS_WEB && G.mode !== 'tutorial') { $('qcList').innerHTML = QC_TOUCH56(); syncQuickPanel(); } } catch (e) {} // a phone on the website got the keyboard keys
+  return r;
+}; }
+syncQuickPanel = function () {
+  const on = G.scene === 'play' && G.mode !== 'tutorial' && !G.dying && !SLAP;
+  const auto = save.quickCtl !== false && performance.now() - (G.qc56 || 0) < (KBD48 ? 8000 : 5000) && (KBD48 || stats().runs < 10);
+  const open = G.qcPin56 || auto;
+  $('quickCtl').classList.toggle('show', on && open); $('qcTab').classList.toggle('show', on && !open);
+};
+{ const sq0 = setQuickCtl; setQuickCtl = function (open) { G.qcPin56 = !!open; if (!open) G.qc56 = 0; return sq0.apply(this, arguments); }; } // the 🎮 tab or K keeps it open for the rest of the run
+// calmer runs: the TOP RUN / TODAY badges and the 🎒 weight box are off the run screen
+{ const st = document.createElement('style'); st.textContent = '#hud .wbox,#hBadges{display:none!important}'; document.head.appendChild(st); }
+// a smooth start: the Hot Streak bonus never changes your speed (it used to fire a Juice Box and a 300 m sprint the moment you set off)
+HOT_TXT[1] = 'Coins x2'; HOT_TXT[2] = 'Coins x2 + a shield'; HOT_TXT[3] = 'Coins x2 + a shield + Score x2';
+hotStart = function () {
+  G.hotElig = G.mode === 'infinite' && !G.fun && !G.fixed && !G.daily && !G.trip && !G.firstRun && !G.heat && !G.cheated; G.hotGoal = hotGoal();
+  G.chalScore = save.challenge ? save.challenge.score : 0;
+  if (!G.hotElig) return; const n = Math.min(3, hotN()); if (!n) return;
+  G.coins2 = true; if (n >= 2) G.shield = Math.max(G.shield || 0, 1); if (n >= 3) G.score2 = true;
+};
+// the Golden Pup's Juice Box comes 300 m in, once you're up to speed, not in the first second
+{ const ph0 = petHelp; petHelp = function () {
+  const hold = petDef().help === 'juice' && !G.juiced && G.dist < 300; if (hold) G.juiced = true;
+  try { return ph0.apply(this, arguments); } finally { if (hold) G.juiced = false; }
+}; }
+{ const sr0 = startRun; startRun = function () { G.mooreSlam = 0; G.run56 = performance.now(); G.pop56 = 0; G.toast56 = 0; return sr0.apply(this, arguments); }; }
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->
