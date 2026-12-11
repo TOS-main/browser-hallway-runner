@@ -11681,7 +11681,7 @@ $('chalLive').textContent = '⚔️ Live challenge'; $('chalLive').onclick = e =
    lab. Every upgrade is sorted onto one of four numbered computer stations, and Ms. Moore stands at the whiteboard and
    talks you through them. It sells the same upgrades as the Locker (same prices, same save fields), just laid out neatly.
    The room is built once, far below the hallway, and drawn only while its screen is open (the hallway is hidden then). */
-const MR_POS = new THREE.Vector3(0, -150, 0);
+const MR_POS = new THREE.Vector3(0, -150, 0), MR_SKY = new THREE.Color('#a9dcff');
 const MR_STATIONS = [
   { id: 'power', n: 1, name: 'Power-Up Lab', ico: '⚡', col: '#3a8dff', x: -2.4, z: -1.6, items: () => SHOP.up.filter(i => ['pass', 'cheat', 'energy', 'heely', 'push'].includes(i.lv)),
     line: 'Station 1 makes your power-ups last longer. Upgrade the one you grab the most first!' },
@@ -11720,6 +11720,56 @@ function mrBoardTex() {
 }
 function mrPosterTex(key, bg, t1, t2) { return canvasTex('mrP' + key, 256, 340, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(255,255,255,.9)'; x.fillRect(14, 14, w - 28, h - 28); fitText(x, t1, w / 2, 120, w * 0.8, 70, bg); fitText(x, t2, w / 2, 230, w * 0.82, 30, '#1b1f3b'); }); }
 function mrFloorTex() { return canvasTex('mrFloor', 256, 256, (x, w) => { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 2 ? '#d9dee8' : '#eef1f6'; x.fillRect(i * 64, j * 64, 64, 64); } x.fillStyle = 'rgba(0,0,0,.05)'; for (let k = 0; k < 40; k++) x.fillRect((k * 53) % w, (k * 97) % w, 3, 3); }); }
+// round 55: the school around Ms. Moore's room (hallway with lockers, the classroom next door, the courtyard outside her
+// windows), so the whole-room view shows a school instead of empty space. Outer walls hide like the room's own walls
+// whenever the camera is outside them, so nothing ever blocks the classroom.
+function mrHallTex() {
+  return canvasTex('mrHallFloor', 128, 128, (x, w, h) => { x.fillStyle = '#d9dee6'; x.fillRect(0, 0, w, h); x.fillStyle = '#c3cad6'; x.fillRect(0, 0, w / 2, h / 2); x.fillRect(w / 2, h / 2, w / 2, h / 2);
+    x.strokeStyle = 'rgba(80,90,110,.25)'; x.lineWidth = 2; x.strokeRect(0, 0, w, h); x.strokeRect(0, 0, w / 2, h / 2); });
+}
+function mrRoomSignTex() {
+  return canvasTex('mrDoorSign', 256, 96, (x, w, h) => { x.fillStyle = '#7b2cbf'; x.fillRect(0, 0, w, h); x.strokeStyle = '#1b1f3b'; x.lineWidth = 8; x.strokeRect(4, 4, w - 8, h - 8);
+    fitText(x, 'ROOM 104', w / 2, 34, w * 0.85, 30, '#fff', '#1b1f3b'); fitText(x, 'MS. MOORE · COMPUTER LAB', w / 2, 70, w * 0.88, 20, '#ffd60a', '#1b1f3b'); });
+}
+function mrBuildSchool(R) {
+  const O = R.userData.outer = { l: grp(R), b: grp(R), f: grp(R), nl: grp(R), nr: grp(R), r: grp(R) }, sg = grp(R), HT = 3.4, WALL = '#cfd8e3';
+  // ground: grass all around, the school's tiled hallway floor, and the next classroom's floor
+  const gr = mesh(GEO.plane, M('#8cc65f'), sg, 2, -0.06, -2, 140, 140, 1); gr.rotation.x = -Math.PI / 2;
+  const ht = mrHallTex(); ht.wrapS = ht.wrapT = THREE.RepeatWrapping; ht.repeat.set(8, 13);
+  const hf = mesh(GEO.plane, MT(ht, 'mrHall', 0.5), sg, -2.3, -0.02, -1.8, 15.8, 25.2, 1); hf.rotation.x = -Math.PI / 2;
+  const nf = mesh(GEO.plane, M('#e6d6b8'), sg, 0.05, -0.01, -10.2, 11.1, 8.4, 1); nf.rotation.x = -Math.PI / 2;
+  const path = mesh(GEO.plane, M('#d8cfbf'), sg, 9.5, -0.04, 8.4, 9, 2.2, 1); path.rotation.x = -Math.PI / 2; // a sidewalk out to the courtyard
+  // the outer walls of this wing
+  box(O.l, 0.12, HT, 25.2, WALL, -10.22, HT / 2, -1.8); box(O.b, 15.8, HT, 0.12, WALL, -2.3, HT / 2, 10.86); box(O.f, 15.8, HT, 0.12, WALL, -2.3, HT / 2, -14.46);
+  box(O.l, 0.05, 0.3, 25.2, '#2f4f86', -10.14, 0.15, -1.8); box(O.b, 15.8, 0.3, 0.05, '#2f4f86', -2.3, 0.15, 10.78);
+  // lockers down both hallways (blue and red, school colours), with vents and handles
+  const lk = (g, x, z, rotZ, c) => { if (rotZ) { box(g, 0.52, 1.9, 0.46, c, x, 0.95, z); box(g, 0.3, 0.04, 0.02, '#1b1f3b', x, 1.62, z - 0.24); box(g, 0.3, 0.04, 0.02, '#1b1f3b', x, 1.52, z - 0.24); box(g, 0.04, 0.14, 0.03, '#e9ecef', x + 0.15, 1.0, z - 0.24); }
+    else { box(g, 0.46, 1.9, 0.52, c, x, 0.95, z); box(g, 0.02, 0.04, 0.3, '#1b1f3b', x + 0.24, 1.62, z); box(g, 0.02, 0.04, 0.3, '#1b1f3b', x + 0.24, 1.52, z); box(g, 0.03, 0.14, 0.04, '#e9ecef', x + 0.24, 1.0, z + 0.15); } };
+  let i = 0; for (let z = -13.9; z < 10.3; z += 0.55) { if (z > -11.2 && z < -9.6) { i++; continue; } lk(O.l, -9.92, z, false, i++ % 6 < 3 ? '#2f6fd6' : '#d64545'); } // a gap for the water fountain
+  i = 0; for (let x = -9.3; x < 5.1; x += 0.55) lk(O.b, x, 10.56, true, i++ % 6 < 3 ? '#d64545' : '#2f6fd6');
+  box(O.l, 0.4, 0.9, 0.6, '#adb5bd', -9.95, 0.45, -10.4); box(O.l, 0.45, 0.08, 0.66, '#dee2e6', -9.93, 0.92, -10.4); // water fountain
+  const bb = mesh(GEO.plane, M('#f4a261'), O.l, -10.15, 2.55, -10.4, 1.6, 0.8, 1); bb.rotation.y = Math.PI / 2; // bulletin board over it
+  for (let q = 0; q < 4; q++) { const n = mesh(GEO.plane, M(['#fff3b0', '#cde7ff', '#ffd6e0', '#d8f3dc'][q]), O.l, -10.14, 2.5 + (q % 2) * 0.18 - 0.09, -10.95 + q * 0.37, 0.28, 0.3, 1); n.rotation.y = Math.PI / 2; }
+  // her door, seen from the hallway, with a room sign
+  box(R.userData.walls.l, 0.08, 2.2, 1.1, '#2f4f86', -5.6, 1.1, 3.2); box(R.userData.walls.l, 0.1, 0.1, 0.1, '#ffd60a', -5.66, 1.05, 3.6);
+  const sn = mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrRoomSignTex() }), R.userData.walls.l, -5.62, 2.55, 3.2, 1.2, 0.45, 1); sn.rotation.y = -Math.PI / 2;
+  // the classroom next door (in front of the whiteboard wall): walls, a chalkboard, rows of desks
+  box(O.nl, 0.1, HT, 8.4, '#dcd3bb', -5.55, HT / 2, -10.2); box(O.nl, 0.08, 2.2, 1.1, '#2f4f86', -5.62, 1.1, -8.0);
+  box(O.nr, 0.1, HT, 8.4, '#dcd3bb', 5.6, HT / 2, -10.2);
+  for (const z of [-12.4, -9.4]) { const wn = mesh(GEO.plane, MB('#9fd3ff'), O.nr, 5.54, 1.9, z, 1.8, 1.3, 1); wn.rotation.y = -Math.PI / 2; }
+  box(O.f, 4.2, 1.5, 0.06, '#2d6a4f', 0, 1.7, -14.38); box(O.f, 4.3, 0.06, 0.12, '#8d99ae', 0, 0.92, -14.34);
+  const nb = grp(sg);
+  for (const x of [-3.3, -1.1, 1.1, 3.3]) for (const z of [-11.9, -10.1, -8.3]) {
+    box(nb, 0.8, 0.05, 0.55, '#c8a27a', x, 0.72, z); box(nb, 0.06, 0.7, 0.06, '#6c757d', x, 0.36, z); box(nb, 0.45, 0.05, 0.42, '#457b9d', x, 0.44, z + 0.5); box(nb, 0.45, 0.42, 0.05, '#457b9d', x, 0.66, z + 0.72); box(nb, 0.05, 0.42, 0.05, '#6c757d', x, 0.21, z + 0.5); }
+  box(nb, 1.7, 0.08, 0.8, '#8b5e34', 3.2, 0.76, -13.4); box(nb, 1.6, 0.7, 0.05, '#6f4a28', 3.2, 0.38, -13.05);
+  // the end of the back hallway: glass doors out to the courtyard
+  box(O.r, 0.1, HT, 4.8, WALL, 5.62, HT / 2, 8.45); const gd = mesh(GEO.plane, MB('#bde0fe'), O.r, 5.68, 1.15, 8.45, 1.8, 2.2, 1); gd.rotation.y = Math.PI / 2; box(O.r, 0.06, 2.2, 0.06, '#495057', 5.7, 1.1, 8.45);
+  // the courtyard outside her windows: trees, a bench, a flagpole
+  for (const [x, z, r] of [[8.6, -3.2, 1.1], [9.4, 3.0, 1.3], [12.6, -9.0, 1.2], [13.4, 5.5, 1.0], [8.2, -11.5, 0.9], [15.5, -2.0, 1.4]]) { cyl(sg, 0.16, 1.5, '#7f5539', x, 0.75, z); ball(sg, r, '#2d6a4f', x, 1.5 + r * 0.8, z); ball(sg, r * 0.7, '#40916c', x + r * 0.35, 1.7 + r * 0.9, z - r * 0.25); }
+  box(sg, 1.6, 0.08, 0.45, '#9c6644', 8.0, 0.45, 0.2); box(sg, 1.6, 0.4, 0.06, '#9c6644', 8.0, 0.7, 0.42); for (const bx of [7.35, 8.65]) box(sg, 0.08, 0.45, 0.4, '#495057', bx, 0.22, 0.2);
+  cyl(sg, 0.05, 6, '#adb5bd', 11.5, 3, 1.0); box(sg, 1.0, 0.6, 0.02, '#7b2cbf', 12.0, 5.6, 1.0);
+  bake(sg, true); for (const k in O) bake(O[k], true);
+}
 function buildMooreRoom() {
   const R = grp(scene, MR_POS.x, MR_POS.y, MR_POS.z), st = grp(R), WD = 11, DP = 12, HT = 3.4;
   const wl = R.userData.walls = { f: grp(R), b: grp(R), l: grp(R), r: grp(R), c: grp(R) }; // round 55: each wall (and the ceiling) hides when the camera is outside it
@@ -11763,6 +11813,7 @@ function buildMooreRoom() {
     }
     return { s, g, d, mons, mat };
   });
+  mrBuildSchool(R); /* round 55: the school around the room (before the walls bake, since her door sign hangs on the hallway side) */
   bake(st, true); for (const k in wl) bake(wl[k], true); for (const x of R.userData.st) bake(x.d, true);
   // Ms. Moore herself, by the whiteboard
   const o = { acts: [] }; R.userData.mooreHit = box(R, 0.9, 1.8, 0.7, '#7b2cbf', 1.0, 0.9, -4.9); R.userData.mooreHit.visible = false; // tap target for her
@@ -11780,13 +11831,14 @@ function renderMooreRoom(dt) {
   const R = mooreRoom || (mooreRoom = buildMooreRoom());
   const hide = [segLayer, objLayer, farLayer, menuSet, chaseLayer, player && player.wrap, player && player.plane, petObj && petObj.root].filter(Boolean), was = hide.map(o => o.visible);
   for (const o of hide) o.visible = false; R.visible = true;
-  const fog = scene.fog, fogNF = fog ? [fog.near, fog.far] : null; if (fog) { fog.near = 500; fog.far = 900; } // round 55: the whole-room view sits ~25 m back, past the hallway fog
+  const fog = scene.fog, fogNF = fog ? [fog.near, fog.far] : null; if (fog) { fog.near = 500; fog.far = 900; } const bg0 = scene.background; scene.background = MR_SKY; // round 55: the whole-room view sits ~25 m back, past the hallway fog
   const aspect = W / Math.max(1, H), portrait = aspect < 1, k = 1 - Math.exp(-dt * 3.2);
   camera.fov = portrait ? 60 : 50; mrViewOffset(camera); camera.updateProjectionMatrix();
   mrOrbitStep(dt); mrOrbitPos(camera.position).add(MR_POS);
   _mrV.copy(MRO.cur.t).add(MR_POS); camera.lookAt(_mrV); camera.updateMatrixWorld();
   { const c = camera.position, w = R.userData.walls, ex = 0.02; // see-through cutaway: any wall the camera is outside of is hidden, so the room is never blocked
-    if (w) { w.f.visible = c.z - MR_POS.z > -6 - ex; w.b.visible = c.z - MR_POS.z < 6 + ex; w.l.visible = c.x - MR_POS.x > -5.5 - ex; w.r.visible = c.x - MR_POS.x < 5.5 + ex; w.c.visible = c.y - MR_POS.y < 3.4 - ex; } }
+    if (w) { w.f.visible = c.z - MR_POS.z > -6 - ex; w.b.visible = c.z - MR_POS.z < 6 + ex; w.l.visible = c.x - MR_POS.x > -5.5 - ex; w.r.visible = c.x - MR_POS.x < 5.5 + ex; w.c.visible = c.y - MR_POS.y < 3.4 - ex; }
+    const o = R.userData.outer, cx = c.x - MR_POS.x, cz = c.z - MR_POS.z; if (o) { o.l.visible = cx > -10.2; o.b.visible = cz < 10.85; o.f.visible = cz > -14.45; o.nl.visible = cx > -5.5; o.nr.visible = cx < 5.6; o.r.visible = cx < 5.6; } }
   sun.target.position.copy(MR_POS).add(new THREE.Vector3(0, 0, -1)); sun.position.copy(MR_POS).add(new THREE.Vector3(-3, 12, 4));
   const m = R.userData.moore, talking = mrSay.until > performance.now();
   if (mrDance > 0) { mrDance -= dt; m.pose('dance', 1); } else m.pose(talking ? 'talk' : 'idle', 1);
@@ -11794,7 +11846,7 @@ function renderMooreRoom(dt) {
   const tgtRy = mrSel < 0 ? 0.15 : Math.atan2(MR_STATIONS[mrSel].x - 1.0, MR_STATIONS[mrSel].z + 4.9) * 0.6; m.root.rotation.y += (tgtRy - m.root.rotation.y) * k;
   m.update(dt);
   R.userData.st.forEach((x, i) => { const on = i === mrSel; x.mat.material.opacity = on ? 0.32 + 0.12 * Math.sin(G.t * 4) : 0.14; for (const sc of x.mons) mrScreenSync(sc, x.s, on || mrSel < 0); });
-  renderer.render(scene, camera); if (fog) { fog.near = fogNF[0]; fog.far = fogNF[1]; }
+  renderer.render(scene, camera); if (fog) { fog.near = fogNF[0]; fog.far = fogNF[1]; } scene.background = bg0;
   for (let i = 0; i < hide.length; i++) hide[i].visible = was[i]; R.visible = false;
   octx.clearRect(0, 0, W, H);
   // her speech bubble follows her head
