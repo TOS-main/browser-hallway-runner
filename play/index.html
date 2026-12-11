@@ -2171,8 +2171,6 @@ const shoeDef = () => SHOP.shoe.find(p => p.id === save.shoe) || SHOP.shoe[0];
 const baseWeight = () => clamp(1 - (save.up.straps ? 0.2 : 0) + packDef().w - (charDef().perk === 'weight' ? 0.15 : 0), 0.2, 1);
 
 /* ---------------- THEMES ---------------- */
-  // round 52: Speedwalk Record's second course (shiny tiles, grey gate walls, blue signage)
-  terminal: { name: 'Airport Terminal', floorA: '#ece8e0', floorB: '#d9d4ca', wall: '#9fb3c8', wallUp: '#eef2f6', lockers: ['#7d8ea3', '#7d8ea3', '#1f5fa8', '#7d8ea3'], ceil: '#f9fbfd', light: '#ffffff', fog: '#e3eaf2', trim: '#1f5fa8', door: '#1f5fa8', doors: ['#1f5fa8', '#ffb703', '#7d8ea3', '#1f5fa8'], accent: '#ffb703', line: '#ffffff' },
 function hex(c) { const n = parseInt(c.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
 const THEMES = {
   elem: { name: 'Elementary School', floorA: '#ffb04a', floorB: '#ff9a3a', wall: '#7bdff2', wallUp: '#d4f8ff', doors: ['#ff6b6b', '#4d96ff', '#6bcb77', '#ffd93d'], accent: '#ff6b6b', lockers: ['#ff6b6b', '#ffd93d', '#6bcb77', '#4d96ff'], ceil: '#fff6e0', light: '#fffde8', fog: '#ffe7b8', trim: '#ff9f1c', door: '#c47f3d', line: '#ffffff' },
@@ -2189,6 +2187,8 @@ const THEMES = {
   // school-year field trips (same hallway build as the high school, their own colours)
   trip_backtoschool: { name: 'Back to School Week', floorA: '#ffd166', floorB: '#f7c04a', wall: '#06d6a0', wallUp: '#fdf6e3', lockers: ['#ef476f', '#118ab2', '#ffd166', '#06d6a0'], ceil: '#fffaf0', light: '#fffbea', fog: '#ffe8b0', trim: '#ef476f', door: '#118ab2', doors: ['#118ab2', '#ef476f', '#06d6a0', '#ffd166'], accent: '#ef476f', line: '#ffffff' },
   trip_examweek: { name: 'Exam Week', floorA: '#cfd8dc', floorB: '#b0bec5', wall: '#37474f', wallUp: '#eceff1', lockers: ['#546e7a', '#455a64', '#546e7a', '#ff7043'], ceil: '#f5f7f8', light: '#ffffff', fog: '#dfe6ea', trim: '#ff7043', door: '#ff7043', doors: ['#ff7043', '#546e7a', '#26a69a', '#5c6bc0'], accent: '#ff7043', line: '#ffffff' },
+  // round 52: Speedwalk Record's second course (shiny tiles, grey gate walls, blue signage)
+  terminal: { name: 'Airport Terminal', floorA: '#ece8e0', floorB: '#d9d4ca', wall: '#9fb3c8', wallUp: '#eef2f6', lockers: ['#7d8ea3', '#7d8ea3', '#1f5fa8', '#7d8ea3'], ceil: '#f9fbfd', light: '#ffffff', fog: '#e3eaf2', trim: '#1f5fa8', door: '#1f5fa8', doors: ['#1f5fa8', '#ffb703', '#7d8ea3', '#1f5fa8'], accent: '#ffb703', line: '#ffffff' },
   trip_lastday: { name: 'Last Day of School', floorA: '#80ffdb', floorB: '#64dfdf', wall: '#ff70a6', wallUp: '#fff3fb', lockers: ['#ff9770', '#ffd670', '#70d6ff', '#ff70a6'], ceil: '#fffaff', light: '#fffbea', fog: '#ffd6ec', trim: '#ff9770', door: '#70d6ff', doors: ['#70d6ff', '#ff70a6', '#ffd670', '#e9ff70'], accent: '#ff70a6', line: '#ffffff' },
 };
 for (const k in THEMES) { const t = THEMES[k]; t._fog = hex(t.fog); t._fa = hex(t.floorA); t._fb = hex(t.floorB); if (t.wall) { t._w = hex(t.wall); t._wu = hex(t.wallUp); t._c = hex(t.ceil); } if (t.grassA) { t._ga = hex(t.grassA); t._gb = hex(t.grassB); } }
@@ -4489,7 +4489,7 @@ function syncPlayer() {
   pp.root.rotation.y = Math.PI;
   pp.baseSc = lerp(pp.baseSc || runnerScale(), runnerScale(), 0.1); pp.wrap.scale.setScalar(pp.baseSc); pp.wrap.rotation.set(0, 0, 0);
   const ik = G.scene === 'play' && G.intro > 0 ? 1 - G.intro / INTRO : 1;
-  if (ik < 1) { const e = ik * ik * (3 - 2 * ik), turn = Math.min(1, ik * 3); pp.root.rotation.y = lerp(-0.55 + Math.PI * 2, Math.PI, turn * turn * (3 - 2 * turn)); pp.wrap.position.set(lerp(MENU_POS.x, P.x, e), 0, lerp(MENU_POS.z, 0, e)); if (G.fun === 'speedwalk') a.pose('walk', clamp(G.speed / 5.2, 1.5, 2.6), 0.12); else a.pose('run', clamp(G.speed / 11.5, 1.0, 2.2), 0.12); a.update(FRAME_DT); followChest(pp); pp.shadow.position.y = 0.003; pp.aura.visible = false; pp.wheels.forEach(w => w.visible = false); return; } // you're the same size as the other students at your school
+  if (ik < 1) { const e = ik * ik * (3 - 2 * ik), turn = Math.min(1, ik * 3); pp.root.rotation.y = lerp(-0.55 + Math.PI * 2, Math.PI, turn * turn * (3 - 2 * turn)); pp.wrap.position.set(lerp(MENU_POS.x, P.x, e), 0, lerp(MENU_POS.z, 0, e)); if (isWalk()) a.pose('walk', clamp(G.speed / 5.2, 1.5, 2.6), 0.12); else a.pose('run', clamp(G.speed / 11.5, 1.0, 2.2), 0.12); a.update(FRAME_DT); followChest(pp); pp.shadow.position.y = 0.003; pp.aura.visible = false; pp.wheels.forEach(w => w.visible = false); return; } // you're the same size as the other students at your school
   pp.wrap.position.set(inMenu ? 0 : P.x + (P.slam || 0), P.y, 0);
   const sliding = P.slide > 0 && !inMenu;
   const flying = G.scene === 'play' && G.pw.cheat > 0 && !G.dying, sledding = G.scene === 'play' && G.fun === 'sled' && !G.dying && !flying;
@@ -4505,7 +4505,7 @@ function syncPlayer() {
   else if (G.heely > 0 && G.scene === 'play') a.pose('idle', 0.6, 0.1); // rolling on the heel wheels
   else if (G.scene === 'play' && G.countdown > 0) a.pose('idle');
   else if (G.scene === 'over') a.pose(G.wonRun ? 'dance' : 'die');
-  else if (G.fun === 'speedwalk' && G.scene === 'play') a.pose('walk', clamp(G.speed / 5.2, 1.5, 2.6), 0.2); // round 52: a power walk, not a sprint
+  else if (isWalk() && G.scene === 'play') a.pose('walk', clamp(G.speed / 5.2, 1.5, 2.6), 0.2); // round 52: a power walk, not a sprint
   else a.pose('run', clamp(G.speed / 11.5, 1.0, 2.2), 0.2);
   if (!pp.sled) { pp.sled = grp(null); box(pp.sled, 0.62, 0.06, 1.35, MS('#e63946', 0.4, 0.1), 0, 0.12, 0); const tip = cyl(pp.sled, 0.31, 0.06, MS('#e63946', 0.4, 0.1), 0, 0.2, -0.68); tip.rotation.z = Math.PI / 2; tip.scale.set(0.12, 0.6, 0.12); for (const x of [-0.27, 0.27]) box(pp.sled, 0.04, 0.04, 1.5, MS('#c0c4cc', 0.3, 0.9), x, 0.04, 0); scene.add(pp.sled); }
   pp.sled.visible = sledding; if (sledding) { pp.sled.position.set(P.x, P.y, 0.1); pp.sled.rotation.set(0, 0, clamp((P.x - P.lane * laneW) / laneW, -1, 1) * 0.35); if (Math.random() < 0.5) emit(P.x + rand(-0.3, 0.3), 0.1, 0.6, 1, '#ffffff', 1.6, 0.4, 0.14, 0, false, true); }
@@ -7110,7 +7110,7 @@ function spawnRowInner(z) {
   if (G.scPlane && G.dist + z - PZ > G.scPlane) { G.scPlane = 0; G.lastPower = G.rowCount; addObj('cheat', safe, z - g * 0.5, { y: 1.0 }); }
   else if (G.rowCount - G.lastPower > 26 && Math.random() < 0.25) {
     G.lastPower = G.rowCount;
-    addObj(pick(G.fun === 'speedwalk' ? ['pass', 'cheat', 'spring', 'gloves', 'pass'] : ['pass', 'cheat', 'energy', 'pass', 'cheat', 'energy', 'heelyPick', 'spring', 'gloves']), pick([-1, 0, 1]), z - g * 0.5, { y: 1.0 });
+    addObj(pick(isWalk() ? ['pass', 'cheat', 'spring', 'gloves', 'pass'] : ['pass', 'cheat', 'energy', 'pass', 'cheat', 'energy', 'heelyPick', 'spring', 'gloves']), pick([-1, 0, 1]), z - g * 0.5, { y: 1.0 });
   }
   // extras between rows: gold stars (rare), daily-word letters, event tokens
   const free = [-1, 0, 1].filter(l => !occ[l]);
@@ -7136,6 +7136,7 @@ const FUN = {
   hardcore: { name: 'Hardcore', desc: 'Starts fast. One hit and you\'re out. No revives. Score x3.', best: 'Best score', icon: '💀' }
 };
 function startFun(id) { G.funNext = id; startRun('infinite'); }
+function isWalk() { return G.fun === 'speedwalk' || G.fun === 'racewalk'; } // round 53: Race Walk walks too
 const INTRO = 1.1;
 function startRun(mode, idx) {
   initAudio(); try { AdNet.gameplay(true); } catch (e) {}
@@ -7147,7 +7148,7 @@ function startRun(mode, idx) {
   G.hotd = mode === 'infinite' && !!G.hotdNext && !!G.seedRun; G.hotdNext = false;
   G.daily = mode === 'infinite' && !!G.dailyNext; G.dailyNext = false; G.trip = mode === 'infinite' && !G.daily ? (G.tripNext || null) : null; G.tripNext = null; G.lockTheme = null;
   if (mode === 'campaign') { const L = LEVELS[G.levelIdx]; G.cfg = L; G.themeKey = L.theme; laneW = L.laneW * LANE_SCALE; const sk = diff().camp * speedMode().mul * 1.12; G.timeLeft = Math.round(L.time / Math.min(1, sk) * (sk < 1 ? 1.12 : 1)); }
-  else { G.cfg = INF_CFG; G.themeKey = G.fun === 'sled' ? 'snowquad' : G.fun === 'speedwalk' ? swTheme() : G.fixed ? 'high' : hallPick('locations').theme; laneW = INF_CFG.laneW * LANE_SCALE; G.infStage = 0; if (G.daily) G.lockTheme = dailyChallenge().theme; if (G.trip) G.lockTheme = 'trip_' + G.trip; if (G.lockTheme) G.themeKey = G.lockTheme; if (G.fun === 'speedwalk') G.lockTheme = G.themeKey; if (G.fun === 'ow') owStart(); }
+  else { G.cfg = INF_CFG; G.themeKey = G.fun === 'sled' ? 'snowquad' : G.fun === 'speedwalk' ? swTheme() : G.fun === 'racewalk' || G.fun === 'cutup' ? 'high' : G.fixed ? 'high' : hallPick('locations').theme; laneW = INF_CFG.laneW * LANE_SCALE; G.infStage = 0; if (G.daily) G.lockTheme = dailyChallenge().theme; if (G.trip) G.lockTheme = 'trip_' + G.trip; if (G.lockTheme) G.themeKey = G.lockTheme; if (G.fun === 'speedwalk' || G.fun === 'racewalk' || G.fun === 'cutup') G.lockTheme = G.themeKey; if (G.fun === 'ow') owStart(); }
   if (G.fun !== 'ow') G.ow = null;
   G.tut = null; G.tutHold = false; G.tutSlow = 1; $('tutPrompt').classList.remove('show', 'frozen');
   // first ever run: a real Infinite Run, a little slower, with swipe hints (and slow motion) the first time each kind of obstacle comes at you
@@ -7163,21 +7164,21 @@ G.lastQuiz = 0; G.lastShortcut = 0; G.lastLetter = -999; G.tpStart = undefined; 
   G.runT = 0; if (save.ghost) { delete save.ghost; }
   G.pushCd = 0; G.pushAnim = 0; G.padsT = 0; G.burstT = 0; G.burstCd = 0; G.lastJumpT = -9; G.shortcut = null;
   Object.assign(G, { revives: 0, adRevived: false, reviving: false, heely: 0, run: { jumps: 0, slides: 0, power: 0, dodges: 0, escapes: 0 }, pendingBoxes: 0, speedStage: 0, coinFrac: 0, boxTaken: false, score2: false, coins2: false, headTo: 0, trick: null, combo: 0, tricksLanded: 0 });
-  showBoostBar(G.fun === 'speedwalk' ? 'tutorial' : mode); // round 52: no head starts in a record attempt
+  showBoostBar(G.fun === 'speedwalk' || G.fun === 'racewalk' || G.fun === 'cutup' ? 'tutorial' : mode); // round 52: no head starts in a record attempt
   if (charDef().perk === 'pass') G.pw.pass = 3;
   G.weight = baseWeight();
   Object.assign(P, { lane: 0, fromLane: 0, x: 0, y: 0, vy: 0, slide: 0, slideAge: 0, slideQ: false, rollQ: false, rollT: 0, fall: 0, fl: 0, ltx: 0, lx0: 0, lt: 9, ldur: 1, ldir: 0 }); G.highAir = false; G.onPlat = false; G.plat = null;
   G.speed = baseSpeed(); G.sbLast = 1; G.spMul = undefined; G.camFovB = 0; G.shakeT = 0;
   if (G.adOpen || Ads.cb) { $('adModal').classList.remove('show'); if (Ads.cb) Ads.finish(false); G.adOpen = false; } // safety: a new run always clears an ad that got stuck, so it can never freeze the runner
   { const nt = $('notice'); if (nt) nt.classList.remove('show'); }
-  G.scene = 'play'; G.countdown = 0; G.lastCount = 0; G.intro = fromMenu && mode !== 'campaign' ? INTRO : 0; G.caught = false; clearChase(); startChase(null, { role: 'monitor', t: 3.2, warmup: true, line: G.fun === 'speedwalk' ? 'WALKING FEET ONLY!' : 'HEY! NO RUNNING!' }); try { schoolIntroToast(); } catch (e) {}
+  G.scene = 'play'; G.countdown = 0; G.lastCount = 0; G.intro = fromMenu && mode !== 'campaign' ? INTRO : 0; G.caught = false; clearChase(); startChase(null, { role: 'monitor', t: 3.2, warmup: true, line: G.fun === 'speedwalk' ? 'WALKING FEET ONLY!' : G.fun === 'racewalk' ? 'ONE FOOT ON THE GROUND!' : 'HEY! NO RUNNING!' }); try { schoolIntroToast(); } catch (e) {}
   if (mode !== 'tutorial') { if (cheatOn('flyer')) G.pw.cheat = pwTime('cheat') + 3; if (cheatOn('juiced')) G.pw.energy = pwTime('energy') + 3; }
   G.adminRun37 = adminOn() || ADM.used; G.cheated = unfairCheats() || G.adminRun37; G.shield = mode !== 'tutorial' && charDef().ab === 'shield' ? 1 : 0; P.dj = false;
   dayBest(); setText('hTop', (save.best || 0).toLocaleString()); setText('hToday', (save.dayBest.s || 0).toLocaleString()); $('hBadges').style.display = G.mode === 'infinite' && !G.fun ? '' : 'none';
   showScreen(null); $('popCol').innerHTML = ''; $('tutSkip').classList.toggle('show', mode === 'tutorial' || G.firstRun); $('hud').classList.add('show'); $('heelyBtn').classList.toggle('show', mode !== 'maker'); $('pushBtn').classList.toggle('show', mode !== 'tutorial' && pushUnlocked());
   if (mode !== 'tutorial' && pushUnlocked() && !save.pushIntro) { save.pushIntro = 1; persist(); setTimeout(() => { if (G.scene === 'play') toast('NEW: ✋ PUSH', 'Tap it to shove people out of your lane', 2200); }, 2600); }
   if (G.fun === 'coinrush') G.timeLeft = 60;
-  $('hCamp').style.visibility = mode === 'campaign' || G.fun === 'coinrush' || G.fun === 'trial' || G.fun === 'speedwalk' ? 'visible' : 'hidden';
+  $('hCamp').style.visibility = mode === 'campaign' || G.fun === 'coinrush' || G.fun === 'trial' || G.fun === 'speedwalk' || G.fun === 'racewalk' || G.fun === 'cutup' ? 'visible' : 'hidden';
   setDark(G.fun === 'dark' || (mode === 'campaign' && !!LEVELS[G.levelIdx].night));
   G.rain = (mode === 'campaign' && !!LEVELS[G.levelIdx].rain) || (mode === 'infinite' && G.themeKey === 'college' && Math.random() < 0.35);
   if (G.rival) { scene.remove(G.rival.act.root); G.rival = null; }
@@ -7692,8 +7693,8 @@ function update(dt) {
   // round 44: power-ups, Burst, skates, head start and stumbles used to switch the speed in a single frame (x1.4 on, x1.4 off),
   // so the whole hallway lurched and it read as lag. The extra speed now eases in (~0.2 s) and out (~0.35 s).
   // Jumps are timed in seconds, so jump height (2.4 m) and head-hop chaining don't depend on this.
-  const swk = G.fun === 'speedwalk'; // round 52: speedwalking is walking pace, and nothing in it can make you run
-  const spT = swk ? SW_PACE * stumbleMul : (G.headTo ? 4 : 1) * (G.pw.energy > 0 ? 1.35 : 1) * (G.heely > 0 ? 1.08 : 1) * (G.burstT > 0 ? 1.4 : 1) * (G.fun === 'sled' ? 1.15 : 1) * stumbleMul;
+  const swk = isWalk(); // round 52: speedwalking is walking pace, and nothing in it can make you run
+  const spT = swk ? (G.fun === 'racewalk' ? RW_PACE : SW_PACE) * stumbleMul : (G.headTo ? 4 : 1) * (G.pw.energy > 0 ? 1.35 : 1) * (G.heely > 0 ? 1.08 : 1) * (G.burstT > 0 ? 1.4 : 1) * (G.fun === 'sled' ? 1.15 : 1) * stumbleMul;
   G.spMul = G.spMul === undefined ? spT : G.spMul + (spT - G.spMul) * (1 - Math.exp(-dt * (spT > G.spMul ? 5 : 3)));
   if (Math.abs(spT - G.spMul) < 0.002) G.spMul = spT;
   G.speed = baseSpeed() * G.spMul; // full running speed from the very first frame (the intro is only a camera move)
@@ -7712,6 +7713,7 @@ function update(dt) {
   if (G.fun === 'coinrush') { G.timeLeft -= wdt; if (G.timeLeft <= 0) { G.timeLeft = 0; sfx('bell'); endRun(true, 'coinrush'); return; } }
   if (G.fun === 'trial') { G.trialT += dt; if (G.dist >= 1000) { sfx('bell'); endRun(true, 'trial'); return; } }
   if (G.fun === 'speedwalk' && swTick(dt)) return;
+  if ((G.fun === 'racewalk' || G.fun === 'cutup') && crTick(dt)) return; // round 53: creator modes
   if (G.ghost) updGhost(dt); if (G.heat) updHeat(dt); if (G.chOn) chalUpd(dt);
   waveTick(); patternTick(); comboFx(dt); milestoneTick(); if (G.ow) owTick(dt);
   if (G.fun === 'race') { if (!G.rival) startRival(); updRival(dt); if (G.dist >= 1000) { sfx('bell'); endRun(true, 'race'); return; } if (G.rival.d >= 1000) { G.deathMsg = G.rival.name + ' got to class first!'; sfx('deny'); endRun(false, 'race'); return; } }
@@ -7987,7 +7989,7 @@ function updateHUD() {
   { const sc = Math.floor(G.score); if (hudCache.scN !== sc) { hudCache.scN = sc; setText('hScore', sc.toLocaleString()); } } // toLocaleString only when the number changes
   { const cb = $('hCombo'), on = (G.chain || 0) > 0; setStyle('hCombo', 'display', on ? 'block' : 'none'); if (on) { setText('hComboT', 'COMBO x' + comboMul() + ' · ' + G.chain); setStyle('hComboBar', 'width', Math.round(clamp(G.chainT / COMBO_TIME * 100, 0, 100) * 2) / 2 + '%'); cb.classList.toggle('hot', comboMul() >= 3); } }
   { const d = Math.floor(G.dist); if (hudCache.dN !== d) { hudCache.dN = d; setText('hDist', d + ' m'); } } setText('hMult', 'x' + scoreMult());
-  setText('heelyCount', String(save.heelys || 0)); $('heelyBtn').classList.toggle('on', G.heely > 0); $('heelyBtn').classList.toggle('show', G.scene === 'play' && G.mode !== 'maker' && G.fun !== 'speedwalk'); // round 40: always there in a run (like Push), even at 0: a tap says where to get more
+  setText('heelyCount', String(save.heelys || 0)); $('heelyBtn').classList.toggle('on', G.heely > 0); $('heelyBtn').classList.toggle('show', G.scene === 'play' && G.mode !== 'maker' && !isWalk()); // round 40: always there in a run (like Push), even at 0: a tap says where to get more
   { const on = G.scene === 'play' && G.stumble > 0 && !G.dying; $('chaseMeter').classList.toggle('show', on); if (on) setStyle('chaseFill', 'width', Math.round(clamp(G.stumble / chaseTime() * 100, 0, 100) * 2) / 2 + '%'); }
   { const m = scoreMult(); if (hudCache.mult !== m) { if (hudCache.mult !== undefined && G.scene === 'play') bumpEl('hMult', 1.5); hudCache.mult = m; } }
   setText('hCoins', '$' + G.coins); if (hudCache.coins !== G.coins) { if (G.coins > (hudCache.coins || 0) && G.scene === 'play') bumpEl('hCoins', 1.22); hudCache.coins = G.coins; }
@@ -7998,6 +8000,7 @@ function updateHUD() {
   if (hudCache.w !== wp) { hudCache.w = wp; $('hW').style.width = (wp / 0.8) + '%'; $('hWt').textContent = '+' + wp; }
   if (G.fun === 'coinrush') { const tl = Math.max(0, Math.ceil(G.timeLeft)); setText('hBell', '⏱ 0:' + String(tl).padStart(2, '0')); setText('hDest', 'Coin Rush'); $('hBell').classList.toggle('warn', G.timeLeft < 10); $('hProg').firstElementChild.style.width = (G.timeLeft / 60 * 100) + '%'; }
   if (G.fun === 'speedwalk') swHud();
+  if (G.fun === 'racewalk' || G.fun === 'cutup') crHud();
   if (G.fun === 'trial') { setText('hBell', '⏱ ' + G.trialT.toFixed(1) + 's'); setText('hDest', Math.floor(G.dist) + ' / 1000m'); $('hProg').firstElementChild.style.width = clamp(G.dist / 10, 0, 100) + '%'; }
   if (G.mode === 'maker' && MK.play) mkHud();
   if (G.mode === 'campaign') {
@@ -11980,6 +11983,117 @@ HOME_QUICK.splice(1, 0, 'bSpeedwalk'); if ($('mQuick')) { $('mQuick').innerHTML 
 // share link straight into it: /play/?sw (waits for the home screen like the other links, then shows the level list)
 try { if (/[?&]sw(=|&|$)/.test(location.search)) { const q = new URLSearchParams(location.search); q.delete('sw'); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); runDeepLink({ kind: 'sw' }); } } catch (e) {}
 { const od0 = openDeepLink; openDeepLink = function (dl) { if (dl && dl.kind === 'sw') { swOpenPick(); return; } return od0.apply(this, arguments); }; }
+
+/* ===================== ROUND 53: CREATOR MODES =====================
+   Two modes made for the kinds of videos Hallway Dash is being shown to, both keeping the core idea: get to class before the bell.
+   🏅 Race Walk (race-walking videos): walk 600 m to class at race-walk pace before the bell. A judge watches your feet:
+      every jump is "loss of contact" and earns a red card, and the third card is a disqualification. Go AROUND the trash cans.
+   🌀 Cutting Up (weaving-through-the-crowd videos): run 800 m to class before the bell, cutting past people as close as you
+      dare. Changing lanes right before you pass someone is a cut; cuts in a row build a combo ("cutting up!"), a really close
+      one drops into slow motion for a moment, and people walking side by side ("main character squads") are worth double.
+   Each keeps its own best (save.crBest), shows on the Modes screen and the More tiles, and its share line carries a
+   "beat my time" link (/play/?rw, /play/?cut) that opens the mode. Everything here only runs while G.fun is 'racewalk' or 'cutup'. */
+const RW_PACE = 0.84;
+const CR = { racewalk: { len: 600, pace: RW_PACE, q: 'rw' }, cutup: { len: 800, pace: 1, q: 'cut' } };
+const RW_POOL = [['student', 6], ['walkers', 6], ['group', 2], ['backpack', 3], ['cone', 2], ['trash', 3], ['banner', 1], ['carry', 1]];
+const crOn = () => G.fun === 'racewalk' || G.fun === 'cutup';
+const crBest = () => (save.crBest = save.crBest || {});
+FUN.racewalk = { name: 'Race Walk', desc: 'Race-walk 600m to class before the bell. One foot on the ground at all times: every jump is a red card from the judge, and the third is a DQ.', best: 'Record', icon: '🏅' };
+FUN.cutup = { name: 'Cutting Up', desc: 'Run 800m to class before the bell, cutting past people as close as you dare. Cuts in a row build a combo, and the closest ones go slow-mo.', best: 'Best', icon: '🌀' };
+{ const cp0 = currentPool; currentPool = function (zone) { if (G.fun === 'racewalk' && zone !== 'cafe' && zone !== 'yard') return RW_POOL; return cp0.apply(this, arguments); }; }
+// in Race Walk, like Speedwalk Record, the people walking the hallway head the same way you do, at an easy stroll
+for (const k of ['student', 'walkers']) { const K = KINDS[k], f = K.init; K.init = function (o) { if (f) f.call(this, o); if (G.fun === 'racewalk' && !o.queue && !o.fast) { o.same = true; o.vz = rand(0.9, 1.7); } }; }
+{ const st0 = startRun; startRun = function () { const r = st0.apply(this, arguments);
+  if (crOn()) { const C = CR[G.fun];
+    G.cfg = Object.assign({}, INF_CFG, { density: (INF_CFG.density || 0.5) + (G.fun === 'cutup' ? 0.12 : 0.06) });
+    Object.assign(G, { crT: 0, crLim: Math.round(C.len / (baseSpeed() * C.pace) * 1.3 + 4), crTk: 0, crCards: 0, crCuts: 0, crCombo: 0, crBestCombo: 0, crComboT: 0, crPts: 0, crSquadCd: 5, crSlowCd: 0, crRes: null });
+    if (G.fun === 'racewalk') $('heelyBtn').classList.remove('show'); // skates would be rolling, not walking
+    save.crSeen = save.crSeen || {}; save.crSeen[G.fun] = 1; persist();
+    setTimeout(() => { if (G.scene === 'play' && crOn()) swCap(G.fun === 'racewalk' ? 'race walk to class 🏅' : 'cutting up to class 🌀', false, 2400); }, 600); }
+  return r; }; }
+function crTick(dt) {
+  if (G.dying) return false;
+  const C = CR[G.fun]; G.crT += dt; const left = G.crLim - G.crT;
+  if (left <= 10 && left > 0 && Math.ceil(left) !== G.crTk) { G.crTk = Math.ceil(left); sfx('tick'); if (G.crTk === 10) voice('hurry_up'); }
+  if (left <= 0) { sfx('bell'); G.deathMsg = 'The bell rang before you got to class.'; endRun(false, 'late'); return true; }
+  if (G.fun === 'cutup') cutTick(dt);
+  if (G.dist >= C.len) { sfx('bell'); endRun(true, G.fun); return true; }
+  return false;
+}
+function cutTick(dt) {
+  if (G.crCombo && (G.crComboT -= dt) <= 0) { if (G.crCombo >= 3) popup('COMBO x' + G.crCombo + ' DONE', '#ffffff'); G.crCombo = 0; }
+  G.crSquadCd = Math.max(0, G.crSquadCd - dt); G.crSlowCd = Math.max(0, G.crSlowCd - dt);
+  const fresh = G.t - (G.laneT === undefined ? -9 : G.laneT) < 0.8; // you changed lanes in the last 0.8 s
+  for (const o of G.objs) {
+    if (o.K.cat !== 'obs' || !o.K.who || o.cuP || o.knocked || o.flying) continue;
+    const squad = o.kind === 'group' || o.kind === 'walkers';
+    if (squad && !G.crSquadCd && o.z > PZ + 6 && o.z < PZ + 22 && G.crT > 3) { G.crSquadCd = 14; swCap('main character squad 🙄'); }
+    if (o.z >= PZ - 0.3) continue;
+    o.cuP = 1; if (o.ignore || !fresh) continue;
+    const dx = Math.abs(o.x - P.x); if (dx < laneW * 0.5 || dx > laneW * 1.35) continue; // beside you, one lane over
+    G.crCuts++; G.crCombo++; G.crComboT = 2.6; G.crBestCombo = Math.max(G.crBestCombo, G.crCombo);
+    const pts = 50 * Math.min(G.crCombo, 10) * (squad ? 2 : 1); G.crPts += pts; G.score += pts;
+    popup((squad ? 'SQUAD CUT +' : 'CUT +') + pts + (G.crCombo > 1 ? ' · x' + G.crCombo : ''), squad ? '#ffd60a' : '#7bdff2');
+    if (G.crCombo === 2) swCap('cutting up!'); else if (G.crCombo === 4) swCap('CUTTING UP!! 🔥'); else if (G.crCombo === 7) swCap('unreal 😳'); else if (G.crCombo > 7 && G.crCombo % 5 === 0) swCap('x' + G.crCombo + ' 🌀🌀🌀');
+    if (dx < laneW * 1.0 && !G.crSlowCd) { G.slowT = 0.45; G.crSlowCd = 4; sfx('power'); } // a really close one: a moment of slow motion
+  }
+}
+function crHud() { const C = CR[G.fun], left = Math.max(0, G.crLim - (G.crT || 0));
+  setText('hBell', '🔔 ' + Math.ceil(left) + 's'); $('hBell').classList.toggle('warn', left < 10);
+  setText('hDest', Math.min(C.len, Math.floor(G.dist)) + ' / ' + C.len + 'm · ' + (G.fun === 'racewalk' ? '🟥 ' + (G.crCards || 0) + '/3' : '🌀 ' + (G.crCuts || 0) + (G.crCombo > 1 ? ' x' + G.crCombo : '')));
+  $('hProg').firstElementChild.style.width = clamp(G.dist / C.len * 100, 0, 100) + '%'; }
+// the race-walk judge: a jump is "loss of contact"
+function rwCard() { G.crCards++; sfx('deny'); vibrate(60);
+  if (G.crCards >= 3) { swCap('DISQUALIFIED ❌', true, 1800); G.deathMsg = 'Third red card: loss of contact.'; endRun(false, 'dq'); return; }
+  swCap('🟥 red card: loss of contact', true, 1500); popup('RED CARD ' + G.crCards + '/3', '#ff3b3b'); }
+{ const a0 = act; act = function (a) {
+  if (G.fun === 'racewalk' && a === 'jump' && G.scene === 'play' && !G.paused && !G.dying && !(G.countdown > 0) && !(G.intro > 0) && P.y <= (P.fl || 0) + 0.001) { rwCard(); if (G.scene !== 'play') return; }
+  return a0.apply(this, arguments); }; }
+{ const uh0 = useHeelys; useHeelys = function () { if (G.fun === 'racewalk') { sfx('deny'); toast('No skates in a race walk', 'One foot on the ground!', 1200); return; } return uh0.apply(this, arguments); }; }
+{ const or0 = offerRevive; offerRevive = function () { if (crOn()) return false; return or0.apply(this, arguments); }; }
+function crEndLine(win, reason) {
+  const B = crBest(), id = G.fun, C = CR[id], tt = Math.round(G.crT * 100) / 100, spare = Math.max(0, Math.ceil(G.crLim - G.crT));
+  if (id === 'racewalk') {
+    if (!win) { G.crRes = { id, dq: reason === 'dq', late: reason === 'late', d: Math.floor(G.dist) }; return reason === 'dq' ? 'Disqualified at ' + Math.floor(G.dist) + 'm: three red cards' : reason === 'late' ? 'Late! The bell rang at ' + Math.floor(G.dist) + 'm' : 'Out at ' + Math.floor(G.dist) + 'm'; }
+    const rec = !B.racewalk || tt < B.racewalk, old = B.racewalk; if (rec) B.racewalk = tt; persist();
+    G.crRes = { id, t: tt, cards: G.crCards, rec };
+    try { Analytics.log('creator_mode_finish', { mode: id, time: Math.round(tt), cards: G.crCards }); } catch (e) {}
+    return (rec ? 'NEW RECORD: ' : '') + C.len + 'm to class in ' + tt.toFixed(2) + 's · ' + G.crCards + ' red card' + (G.crCards === 1 ? '' : 's') + (rec ? '' : ' · record ' + old.toFixed(2) + 's');
+  }
+  const pts = G.crPts || 0;
+  if (!win) { G.crRes = { id, late: reason === 'late', d: Math.floor(G.dist), cuts: G.crCuts, combo: G.crBestCombo }; return (reason === 'late' ? 'Late! The bell rang at ' : 'Out at ') + Math.floor(G.dist) + 'm after ' + G.crCuts + ' cut' + (G.crCuts === 1 ? '' : 's'); }
+  const rec = !B.cutup || pts > B.cutup, old = B.cutup || 0; if (rec) B.cutup = pts; persist();
+  G.crRes = { id, pts, cuts: G.crCuts, combo: G.crBestCombo, spare, rec };
+  try { Analytics.log('creator_mode_finish', { mode: id, points: pts, cuts: G.crCuts, combo: G.crBestCombo }); } catch (e) {}
+  return (rec ? 'NEW BEST: ' : '') + pts.toLocaleString() + ' cut points · ' + G.crCuts + ' cuts · best combo x' + G.crBestCombo + ' · ' + spare + 's to spare' + (rec ? '' : ' · best ' + old.toLocaleString());
+}
+{ const er0 = endRun; endRun = function (win, reason) { const cr = crOn() && G.scene === 'play'; if (cr) swCapHide();
+  const r = er0.apply(this, arguments);
+  if (cr) try { const line = crEndLine(win, reason), R = G.crRes || {};
+    $('oTitle').textContent = win ? (R.rec ? 'NEW RECORD!' : 'MADE IT!') : reason === 'dq' ? 'DISQUALIFIED!' : reason === 'late' ? 'LATE!' : G.caught ? 'CAUGHT!' : 'OUCH!';
+    $('oReason').textContent = line + (win || reason === 'dq' || reason === 'late' ? '' : ' · ' + (G.deathMsg || '')); } catch (e) { console.warn(e); }
+  return r; }; }
+{ const sl0 = shareLine; shareLine = function () { const R = crOn() ? G.crRes : null; if (!R) return sl0.apply(this, arguments);
+  if (R.id === 'racewalk') return R.t ? 'Hallway Dash 🏅 Race Walk: ' + CR.racewalk.len + ' m to class in ' + R.t.toFixed(2) + 's with ' + R.cards + ' red card' + (R.cards === 1 ? '' : 's') + (R.rec ? ' (my record)' : '') + '. Beat my time 👇'
+    : 'Hallway Dash 🏅 Race Walk: ' + (R.dq ? 'disqualified for jumping' : R.late ? 'late for class' : 'out') + ' at ' + R.d + ' m 💀 Can you walk it?';
+  return R.pts !== undefined ? 'Hallway Dash 🌀 Cutting Up: ' + R.pts.toLocaleString() + ' points, ' + R.cuts + ' cuts, best combo x' + R.combo + ', made it to class with ' + R.spare + 's to spare. Beat it 👇'
+    : 'Hallway Dash 🌀 Cutting Up: ' + R.cuts + ' cuts, then ' + (R.late ? 'the bell rang' : 'I wiped out') + ' at ' + R.d + ' m 💀'; }; }
+// the link that goes with a share after one of these runs opens the same mode (/play/?rw, /play/?cut), not a duel code
+{ const dl0 = duelLink; duelLink = function () { if (crOn() && G.scene === 'over' && G.crRes) return playUrl(CR[G.crRes.id].q); return dl0.apply(this, arguments); }; }
+// Modes screen: both sit near the top (after Speedwalk Record) with their records, marked NEW until tried
+{ const bm0 = buildModes; buildModes = function () { const r = bm0.apply(this, arguments); try { const box = $('modeList'), B = crBest(), seen = save.crSeen || {};
+  const at = [...box.children].findIndex(c => c.querySelector('b') && /^Speedwalk Record/.test(c.querySelector('b').textContent));
+  let ref = box.children[at >= 0 ? at + 1 : 0] || null;
+  for (const id of ['racewalk', 'cutup']) for (const c of [...box.children]) if (c.querySelector('b') && c.querySelector('b').textContent === FUN[id].name) {
+    if (!seen[id]) c.querySelector('b').textContent += ' · NEW';
+    c.querySelector('em').textContent = id === 'racewalk' ? 'Record: ' + (B.racewalk ? B.racewalk.toFixed(2) + 's' : '-') : 'Best: ' + (B.cutup ? B.cutup.toLocaleString() + ' cut points' : '-');
+    box.insertBefore(c, ref); ref = c.nextSibling; break; } } catch (e) {} return r; }; }
+for (const [id, bid, label] of [['racewalk', 'bRaceWalk', 'Race Walk'], ['cutup', 'bCutUp', 'Cutting Up']]) {
+  const b = document.createElement('button'); b.id = bid; b.type = 'button'; b.textContent = label; const st = $('mStash'); if (st) st.appendChild(b); b.onclick = () => { sfx('click'); startFun(id); };
+  MORE_TILES.splice(2, 0, [FUN[id].icon, label, bid, null, null, () => !(save.crSeen && save.crSeen[id])]); }
+// "beat my time" links straight into a mode: /play/?rw and /play/?cut (they wait for the home screen like the other links)
+try { const q = new URLSearchParams(location.search), k = q.has('rw') ? 'rw' : q.has('cut') ? 'cut' : null; if (k) { q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); runDeepLink({ kind: k }); } } catch (e) {}
+{ const od0 = openDeepLink; openDeepLink = function (dl) { if (dl && (dl.kind === 'rw' || dl.kind === 'cut')) { const id = dl.kind === 'rw' ? 'racewalk' : 'cutup'; toast(FUN[id].icon + ' ' + FUN[id].name.toUpperCase(), 'Someone challenged you. Go!', 1600); setTimeout(() => startFun(id), 900); return; } return od0.apply(this, arguments); }; }
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->

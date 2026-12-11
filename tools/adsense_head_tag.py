@@ -29,6 +29,9 @@ import pathlib, re
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 CLIENT = 'ca-pub-9841041313313334'
 SKIP = {'adframe.html'}  # the ad frame loads its own ad code and is not a page people visit
+# Google's publisher policies don't allow ads on "dead end" screens such as error pages, so the 404 page gets no ad code
+# (the verification meta tag can stay). Its tag is taken out each run, so it can't come back.
+NO_ADS = {'404.html'}
 
 KID = ' data-tag-for-child-directed-treatment="1"'
 SAVE_KEY = 'hallwayRush.save.v1'
@@ -68,7 +71,10 @@ def add(path, extra='', play=False):
     path.write_text(s, encoding='utf-8')
 
 def main():
-    pages = sorted(p for p in ROOT.glob('*.html') if p.name not in SKIP)
+    for n in NO_ADS:
+        p = ROOT / n
+        if p.exists(): p.write_text(re.sub(r'<!-- ADSENSE-TAG:START.*?<!-- ADSENSE-TAG:END -->\n?', '', p.read_text(encoding='utf-8'), flags=re.S), encoding='utf-8')
+    pages = sorted(p for p in ROOT.glob('*.html') if p.name not in SKIP | NO_ADS)
     for p in pages: add(p)
     play = ROOT / 'play' / 'index.html'
     # the game reuses this tag for H5 Games Ads, so it carries the game's between-run ad spacing (WEB_ADS.frequencyHint)
