@@ -833,6 +833,8 @@ body.homeWide .mSide .worldCard .cTxt{text-align:left}
 .hotdTabs button{border:2px solid var(--ink);border-radius:999px;background:#fff;color:#1d2340;padding:4px 12px;font-weight:800;cursor:pointer}
 .hotdTabs button.on{background:#ffd60a}
 #hotdList li.msg .nm{white-space:normal;overflow:visible;text-overflow:clip;font-size:14px}
+#boardList li.msg .nm,#trnList li.msg .nm{white-space:normal;overflow:visible;text-overflow:clip;font-size:14px}#boardList li.msg .rk:empty,#trnList li.msg .rk:empty{display:none}
+#boardList li .nm small{display:block;font-size:11px;opacity:.7;font-weight:600}.pct57{display:block;margin:4px 0 0;font-weight:800}
 
 /* ---- round 26: roomier layout. Fewer, smaller things over the hallway so the game has space to breathe ---- */
 #hudStack #toast{font-size:clamp(17px,4.8vw,30px)}
@@ -1228,7 +1230,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
 <div class="screen" id="sRanks">
   <div class="panel">
     <div class="topbar"><h2>🏆 Leaderboard</h2><span class="bankPill" id="rBest">0</span></div>
-    <div class="tabs boardTabs"><button class="tab" data-board="school">🏫 My school</button><button class="tab" data-board="region" style="display:none">📍 State</button><button class="tab" data-board="world">🌍 World</button><button class="tab" data-board="schools">🏆 Schools</button><button class="tab" data-board="rivals" style="display:none">⚔️ Campus Rivals</button><button class="tab" data-board="friends">👥 Friends</button><button class="tab" data-board="groups">🧑‍🤝‍🧑 Groups</button><button class="tab" data-board="local">🎒 Classmates</button></div>
+    <div class="tabs boardTabs"><button class="tab" data-board="school">🏫 My school</button><button class="tab" data-board="region" style="display:none">📍 State</button><button class="tab" data-board="world">🌍 World</button><button class="tab" data-board="schools">🏆 Schools</button><button class="tab" data-board="rivals" style="display:none">⚔️ Campus Rivals</button><button class="tab" data-board="friends">👥 Friends</button><button class="tab" data-board="groups">🧑‍🤝‍🧑 Groups</button><button class="tab" data-board="improved">📈 Improved</button><button class="tab" data-board="local">🎒 Classmates</button></div>
     <div class="friendBox schoolBox" id="schoolBox"></div>
     <div class="friendBox schoolBox geoBox" id="geoBox" style="display:none"></div>
     <div class="friendBox schoolBox" id="groupBox" style="display:none"></div>
@@ -1276,6 +1278,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
 <div class="screen" id="sHow">
   <div class="panel howto">
     <h2>How to Play</h2>
+    <div class="how58"><b>The basics</b><span>👈👉 Swipe (or ← →) to change lanes</span><span>👆 Swipe up (↑) to jump low stuff</span><span>👇 Swipe down (↓) to slide under high stuff</span><span>✋ One hand button: pushes kids, slaps teachers</span><span>👟 Heel Wheels save you from one crash</span><small>That's all you need. The rest below is extra.</small></div>
     <p><b>Move:</b> <kbd>←</kbd>/<kbd>A</kbd> and <kbd>→</kbd>/<kbd>D</kbd> &nbsp; <b>Jump:</b> <kbd>↑</kbd>/<kbd>W</kbd>/<kbd>Space</kbd> &nbsp; <b>Slide:</b> <kbd>↓</kbd>/<kbd>S</kbd> &nbsp; <b>Pause:</b> <kbd>P</kbd>/<kbd>Esc</kbd></p>
     <p>📱 <b>Touch:</b> swipe left, right, up or down.</p>
     <p>⬆️ <b>Jump</b> over low stuff: trash cans, wet-floor signs, dropped backpacks, mop buckets.</p>
@@ -1285,7 +1288,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
     <p>🎫 <b>Hall Pass:</b> invincible for 6s. &nbsp;📝 <b>Cheat Sheet:</b> time slows 50%, score keeps full speed. &nbsp;🧃 <b>Juice Box:</b> speed boost + coin magnet.</p>
     <p>🪙 Coins = $1, 💵 Bills = $5. Spend them in <b>Ms. Moore's Room</b> (the 🖥️ Ms. Moore button): upgrades at her computer stations, and runners, outfits and sidekicks at the lockers in the corner. Bumping something from the side makes you stumble; stumble twice and you get caught!</p>
     <p>👟 <b>Heel Wheels:</b> tap the 👟 button, or double-tap the hallway with two quick taps in the same spot. Swiping never turns them on by accident, and you can switch double-tap off in Settings.</p>
-    <p>🖐 <b>Teacher slap:</b> 150 m into a run the 🖐 Slap button (just above Push, or <kbd>Z</kbd> on a keyboard) is ready. When it pulses, a teacher, professor or coach is in your lane up ahead: tap it for a slow-mo scene where you slap them out of the way, +150 points. Then it recharges for 400 m (watch the ring fill). Never try it on Ms. Moore: she catches it, says "Don't mess with the little teacher!" and her air slap blows you into the lockers, which ends the run. You can turn the button off in Settings.</p>
+    <p>✋ <b>Push and slap are one button.</b> Tap ✋ to push kids out of your lane. When a teacher, professor or coach is just ahead and the ring is full (150 m into a run, then every 400 m), the button turns pink and says SLAP: tap it for a slow-mo slap, +150 points. Never slap Ms. Moore: she catches it, and you end up in the lockers. <kbd>Q</kbd> on a keyboard (or <kbd>Z</kbd>).</p>
     <p>🖥️ <b>Ms. Moore's Room:</b> drag to turn around the room and pinch to zoom. Every computer shows the upgrade it sells: tap one to fly in and upgrade it. 🏫 Whole room takes you back out.</p>
     <p>🏆 <b>Leaderboards:</b> your school, your state and country, the world, and School vs School. Sort the World and Schools boards by college, high school or middle school, or make a 🧑‍🤝‍🧑 Group for your class, team or friends (2 to 50 people) and share its code.</p>
     <button class="btn gray" data-back>Back</button>
@@ -1379,7 +1382,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
     <div class="setRow"><b>Speed</b>
       <div class="seg spdSeg"><button data-sp="chill">Chill</button><button data-sp="normal">Normal</button><button data-sp="fast">Fast</button><button data-sp="turbo">Turbo</button></div>
       <small>Faster runs score more: Fast x1.25, Turbo x1.6 (Chill x0.8). Works in every mode.</small></div>
-    <button class="modeCard tourney" id="bTourney"><span class="mi">🏆</span><div><b>Weekly Tournament</b><small>Same hallway for everyone this week. Top 3 win Gold Stars.</small><em>Tap to see the board</em></div></button>
+    <button class="modeCard tourney" id="bTourney"><span class="mi">🏆</span><div><b>Weekly Challenge</b><small>Same hallway for everyone this week. Reach the goal for 3 Heel Wheels.</small><em>Tap to see the board</em></div></button>
     <div id="modeList"></div>
     <button class="btn gray" data-back>Back</button>
   </div>
@@ -1591,10 +1594,10 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
 <!-- TOURNAMENT -->
 <div class="screen" id="sTourney">
   <div class="panel">
-    <div class="topbar"><h2>Weekly Tournament</h2></div>
+    <div class="topbar"><h2>Weekly Challenge</h2></div>
     <div class="sub" id="trnSub"></div>
     <ol class="board league" id="trnList"></ol>
-    <button class="btn gold" id="bTrnPlay">Play the tournament</button>
+    <button class="btn gold" id="bTrnPlay">Play this week's hallway</button>
     <button class="btn gray" data-back>Back</button>
   </div>
 </div>
@@ -2068,14 +2071,14 @@ let save = loadSave();
 // day the player first opened the game (players from before round 18 count as long-time players)
 if (!save.born) { save.born = (save.runsTotal || 0) > 0 || save.tutDone ? 1 : Date.now(); } // saved with the next persist()
 const playDays = () => Math.floor((Date.now() - (save.born || 1)) / 86400000);
-// Round 31: FIRST-TIME PLAYERS. Clubs, League, Weekly Tournament, Level Maker, Pop Quizzes and the PUSH / Finisher / Heel Wheels
+// Round 31: FIRST-TIME PLAYERS. Clubs, League, Weekly Challenge, Level Maker, Pop Quizzes and the PUSH / Finisher / Heel Wheels
 // buttons stay out of the way until the first milestone: 500 m in one run, or Stage 3 of the campaign cleared (or 12 runs, so
 // nobody is stuck). Saves from before round 31 that already have any progress count as past it, so nobody loses anything.
 const FTUE_M = 500, FTUE_STAGE = 3, FTUE_RUNS = 12;
 const ftueHadProgress = sv => (sv.runsTotal || 0) > 0 || (sv.best || 0) > 0 || (sv.bestDist || 0) > 0 || (sv.unlocked || 1) > 1 || !!sv.tutDone || (sv.bank || 0) > 0;
 if (save.ftue === undefined) save.ftue = ftueHadProgress(save) ? 1 : 0; // saved with the next persist()
 function ftueOpen() { return save.ftue === 1 || (save.ftue === undefined && ftueHadProgress(save)) || !!save.ftueFar || (save.bestDist || 0) >= FTUE_M || (save.unlocked || 1) > FTUE_STAGE || (save.runsTotal || 0) >= FTUE_RUNS || adminOn(); }
-const FTUE_GATED = { bLeague: 'League', bTourney: 'Weekly Tournament', bClubs: 'Clubs', bMakerHidden: 'Level Maker' };
+const FTUE_GATED = { bLeague: 'League', bTourney: 'Weekly Challenge', bClubs: 'Clubs', bMakerHidden: 'Level Maker' };
 function ftueDeny(what) { try { sfx('deny'); } catch (e) {} toast('🔒 ' + what, 'Unlocks when you run ' + FTUE_M + ' m in one run or clear Stage ' + FTUE_STAGE, 1800); }
 const pushUnlocked = () => true; // round 39: the ✋ PUSH button is back on screen from the very first run (it's never needed, but it shows you can). It used to wait for your 4th run + the first milestone (round 31)
 // little bounce on a HUD number (coins, multiplier) when it goes up
@@ -5193,7 +5196,7 @@ window.onAdUnavailable = () => { toast('No ad right now', 'Check your internet a
 const HOUSE_ADS = [
   ['🛷', 'Snow Day sledding!', 'Fun Modes → Sled Run', 'linear-gradient(135deg,#4cc9f0,#4361ee)'],
   ['👩🏾‍🏫', 'Watch out for Ms. Moore!', '"STOP! It\'s the little teacher!"', 'linear-gradient(135deg,#ff6b6b,#c9184a)'],
-  ['🏆', 'Weekly Tournament', 'Same hallway for everyone. Top the board!', 'linear-gradient(135deg,#ffd60a,#ff8800)'],
+  ['🏆', 'Weekly Challenge', 'Same hallway for everyone. Top the board!', 'linear-gradient(135deg,#ffd60a,#ff8800)'],
   ['🤝', 'Challenge a friend', 'Share your code: works on phone and browser', 'linear-gradient(135deg,#06d6a0,#118ab2)'],
   ['✈️', '12 paper planes', 'Collect them all in Ms. Moore\'s Room', 'linear-gradient(135deg,#9b5de5,#f15bb5)'],
   ['🐶', 'Sidekick pets help you run', 'Fetch coins, bark at crowds, guard you once', 'linear-gradient(135deg,#f77f00,#fcbf49)'],
@@ -7282,7 +7285,7 @@ function startRun(mode, idx) {
   const fromMenu = G.scene === 'menu' && curScreen === 'sMenu';
   G.mode = mode; G.levelIdx = idx || 0;
   G.fun = G.funNext || null; G.funNext = null; G.trialT = 0;
-  G.tourney = mode === 'infinite' && !!G.tourneyNext; G.tourneyNext = false; G.seedRun = mode === 'infinite' && !G.tourney && G.seedNext ? G.seedNext : 0; G.seedNext = 0; G.fixed = G.tourney || !!G.seedRun; if (G.seedRun) { G.trng = mulberry(G.seedRun * 7919 + 29); G.decorSeed = (G.seedRun % 900) + 1; for (const sg of segs) sg.userData.k = null; } if (G.tourney) { G.trng = mulberry(weekNum() * 7919 + 17); G.decorSeed = (weekNum() % 900) + 1; for (const sg of segs) sg.userData.k = null; }
+  G.tourney = mode === 'infinite' && !!G.tourneyNext; G.tourneyNext = false; G.seedRun = mode === 'infinite' && !G.tourney && G.seedNext ? G.seedNext : 0; G.seedNext = 0; G.fixed = G.tourney || !!G.seedRun; if (G.seedRun) { G.trng = mulberry(G.seedRun * 7919 + 29); G.decorSeed = (G.seedRun % 900) + 1; for (const sg of segs) sg.userData.k = null; } if (G.tourney) { G.trng = mulberry(gWeek() * 7919 + 17); G.decorSeed = (gWeek() % 900) + 1; for (const sg of segs) sg.userData.k = null; }
   G.eventRun = mode === 'infinite' && !!G.eventNext; G.eventNext = false; G.runTok = 0;
   G.hotd = mode === 'infinite' && !!G.hotdNext && !!G.seedRun; G.hotdNext = false;
   G.daily = mode === 'infinite' && !!G.dailyNext; G.dailyNext = false; G.trip = mode === 'infinite' && !G.daily ? (G.tripNext || null) : null; G.tripNext = null; G.lockTheme = null;
@@ -8655,7 +8658,7 @@ $('bAdBox').onclick = async e => { e && e.stopPropagation && e.stopPropagation()
   if (adBoxLeft() > 0) { toast('Ad Mystery Box', 'Next one in ' + fmtLeft(adBoxLeft()), 1300); return; }
   const ok = await Ads.show('adbox'); if (ok) { save.adBox = Date.now(); persist(); openBox('Mystery Box', () => { syncAdBox(); refreshMenuSoft(); }); } };
 setInterval(() => { if (curScreen === 'sMore' || curScreen === 'sMenu') syncAdBox(); }, 30000);
-$('bTourney').onclick = () => { initAudio(); sfx('click'); { const lk = moreLocked('bLeague'); if (lk) { sfx('deny'); toast('🔒 Weekly Tournament', 'Unlocks after ' + lk + ' more run' + (lk > 1 ? 's' : ''), 1600); return; } } buildTourney(); showScreen('sTourney'); };
+$('bTourney').onclick = () => { initAudio(); sfx('click'); { const lk = moreLocked('bLeague'); if (lk) { sfx('deny'); toast('🔒 Weekly Challenge', 'Unlocks after ' + lk + ' more run' + (lk > 1 ? 's' : ''), 1600); return; } } buildTourney(); showScreen('sTourney'); };
 $('bTrnPlay').onclick = () => { sfx('click'); G.tourneyNext = true; startRun('infinite'); };
 $('bClubs').onclick = () => { initAudio(); sfx('click'); { const lk = moreLocked('bLeague'); if (lk) { sfx('deny'); toast('🔒 Clubs', 'Unlocks after ' + lk + ' more run' + (lk > 1 ? 's' : ''), 1600); return; } } buildClubs(); showScreen('sClubs'); };
 $('bReplay').onclick = () => { sfx('click'); startReplay(); };
@@ -8982,7 +8985,7 @@ function buildSideModes() {
   add('', '🎓', 'Campaign', $('campTxt').textContent || '100 stages, 5 schools', openCampaign);
   try { const dc = dailyChallenge(); add('', '📅', 'Daily Challenge', dc.done ? 'Done today ✓' : 'Beat ' + dc.target.toLocaleString() + ' for 3★', startDaily); } catch (e) {}
   try { const tp = currentTrip(); add('', tp.icon, tp.name, 'Field trip · collect ' + tp.item, startTrip); } catch (e) {}
-  add('', '🏆', 'Weekly Tournament', 'Same hallway for everyone', () => { buildTourney(); showScreen('sTourney'); });
+  add('', '🏆', 'Weekly Challenge', 'Same hallway for everyone', () => { buildTourney(); showScreen('sTourney'); });
   for (const [id, m] of Object.entries(FUN)) if (!m.hide) add('', m.icon, m.name, m.desc, () => startFun(id));
   add('', '🥇', 'Leaderboard', 'Highest scores by difficulty', openRanks, 'L');
 }
@@ -9263,7 +9266,7 @@ const docPath = (c, id) => '/' + c + '/' + encodeURIComponent(id);
 const gDay = () => Math.floor(Date.now() / 86400000), gWeek = () => Math.floor((gDay() + 3) / 7); // shared docs use UTC days so everyone writes to the same one
 /* ---- WORLD GOAL: every runner's meters this week fill one shared bar (worldgoal/w{week} = { m }).
    Each tier it passes gives a prize to everyone who ran at least once that week. Nobody can lose anything. ---- */
-const WG_TIERS = [[250000, { cash: 1000 }, '$1,000'], [1000000, { gs: 2 }, '2 Gold Stars'], [3000000, { heelys: 5, cash: 2000 }, '5 Heel Wheels + $2,000'], [8000000, { gs: 5, cash: 5000 }, '5 Gold Stars + $5,000']];
+const WG_TIERS = [[250000, { cash: 1000 }, '1,000 coins'], [1000000, { gs: 2 }, '2 Gold Stars'], [3000000, { heelys: 5, cash: 2000 }, '5 Heel Wheels + 2,000 coins'], [8000000, { gs: 5, cash: 5000 }, '5 Gold Stars + 5,000 coins']]; // round 57: in-game prizes, named so nobody reads them as real money
 const WG_CAP = 20000; // most meters one run can add (the database rules check this too)
 const WG = { m: null, t: 0, wk: 0 };
 function wgSave() { const wk = gWeek(); if (!save.wg || save.wg.wk !== wk) save.wg = { wk, mine: 0, got: 0 }; return save.wg; }
@@ -9292,7 +9295,7 @@ function syncWorldGoal() {
   const el = $('mWG'); if (!el) return; if (!wgOn()) { el.style.display = 'none'; return; }
   wgFetch().then(m => { if (m === null) { el.style.display = 'none'; return; } el.style.display = ''; const L = wgLine(m);
     $('mWGt').textContent = L.nx ? kmTxt(m) + ' / ' + kmTxt(L.nx[0]) : kmTxt(m) + ' · ALL DONE!'; $('mWGf').style.width = (L.k * 100).toFixed(1) + '%';
-    $('mWGp').textContent = L.nx ? 'Prize for all: ' + L.nx[2] : 'Every prize unlocked this week!'; $('mWGm').textContent = L.mine ? 'You: ' + kmTxt(L.mine) : 'Run once to join'; });
+    $('mWGp').textContent = L.nx ? 'In-game prize: ' + L.nx[2] : 'Every prize unlocked this week!'; $('mWGm').textContent = L.mine ? 'You: ' + kmTxt(L.mine) : 'Run once to join'; });
 }
 function showWorldGoalOver(added) {
   const box = $('oWorld'); if (!wgOn() || !added) { box.style.display = 'none'; return; }
@@ -10547,14 +10550,14 @@ $('bClip').onclick = async () => {
 function r27Hdr() { const pn = document.querySelector('#sShop .panel'), tb = pn && pn.querySelector('.topbar'); if (tb && tb.offsetHeight) pn.style.setProperty('--hdr', tb.offsetHeight + 'px'); }
 { const _ss2 = showScreen; showScreen = function (id) { _ss2.apply(this, arguments); if (id === 'sShop') requestAnimationFrame(r27Hdr); }; window.addEventListener('resize', () => requestAnimationFrame(r27Hdr)); }
 
-/* ---- round 28: one Compete tab. Leaderboards, League, Weekly Tournament, the event, Hallway Heat, Hallway of the Day
+/* ---- round 28: one Compete tab. Leaderboards, League, Weekly Challenge, the event, Hallway Heat, Hallway of the Day
    and live friend races used to be spread over Ranks, Modes and More; now the Ranks button opens all of them together. ---- */
 function buildCompete() { const box = $('competeList'); if (!box) return; box.innerHTML = '';
   const card = (cls, icon, title, desc, em, go) => { const d = document.createElement('button'); d.className = 'modeCard ' + cls; d.innerHTML = '<span class="mi"></span><div><b></b><small></small><em></em></div>';
     d.querySelector('.mi').textContent = icon; d.querySelector('b').textContent = title; d.querySelector('small').textContent = desc; d.querySelector('em').textContent = em || ''; d.onclick = e => { e.stopPropagation(); sfx('click'); moreReturn = false; go(); }; box.appendChild(d); };
   const ev = currentEvent(), es = eventSave();
   card('daily', '🏁', 'Live Race', 'Race up to 3 friends at the same time on the same hallway. Make a room and send the code.', Online.ready() ? 'Make or join a room' : 'Needs the online board (13+)', openRace);
-  card('tourney', '🏆', 'Weekly Tournament', 'Same hallway for everyone this week. Top 3 win Gold Stars.', 'See the board', () => $('bTourney').click());
+  card('tourney', '🏆', 'Weekly Challenge', 'Same hallway for everyone this week. Reach the goal for 3 Heel Wheels.', 'See the board', () => $('bTourney').click());
   card('daily', '📅', 'Hallway of the Day #' + hotdNo(), 'One hallway for the whole world today. Medals for distance.', (() => { const h = hotdSave(), md = hotdMedal(h.best); return (md ? MEDALS[md - 1].i + ' ' : '') + (h.best ? 'Best ' + h.best.toLocaleString() + ' m' : 'Not run yet'); })(), openHotd);
   { const hs = save.heat || {}; card('heat', '🔥', 'Hallway Heat', 'A 6-runner race against ghosts at your level. Outlast them for the podium.', hs.runs ? 'Wins: ' + (hs.wins || 0) + ' · podiums: ' + (hs.pods || 0) : '1st place: +3★ +$800 + league points', startHeat); }
   card('trip', '🛡️', 'League', 'Climb from Bronze up through the divisions every week.', ($('lgBtnTxt') && $('lgBtnTxt').textContent) || '', () => $('bLeague').click());
@@ -10622,15 +10625,15 @@ $('bRaceLeave').onclick = () => { sfx('click'); raceLeave(); };
 
 /* ===================== ROUND 31: FIRST-TIME PLAYER EXPERIENCE =====================
    A brand-new player gets: Tap to Play -> straight into a run, four swipes and nothing else on screen. The extras arrive at the
-   first milestone (see ftueOpen near the top): Clubs, League, Weekly Tournament, Level Maker, Pop Quizzes, then PUSH, the
+   first milestone (see ftueOpen near the top): Clubs, League, Weekly Challenge, Level Maker, Pop Quizzes, then PUSH, the
    Finisher and the Heel Wheels button. Until then PUSH fires by itself when you're on a roll (see ftueAutoPush). */
 for (const id in FTUE_GATED) { const el = $(id); if (!el) continue; const f = el.onclick; el.onclick = function (e) { if (!ftueOpen()) { if (e && e.stopPropagation) e.stopPropagation(); ftueDeny(FTUE_GATED[id]); return; } return f && f.apply(this, arguments); }; }
-// Modes: no Weekly Tournament or Level Maker cards yet
+// Modes: no Weekly Challenge or Level Maker cards yet
 { const bm1 = buildModes; buildModes = function () { const r = bm1.apply(this, arguments); const open = ftueOpen(); $('bTourney').style.display = open ? '' : 'none'; if (!open) document.querySelectorAll('#modeList .mkMode').forEach(d => d.remove()); return r; }; }
-// Compete: the leaderboards, races and Hallway of the Day stay; League and the Weekly Tournament wait, with one card saying when
+// Compete: the leaderboards, races and Hallway of the Day stay; League and the Weekly Challenge wait, with one card saying when
 { const bc1 = buildCompete; buildCompete = function () { const r = bc1.apply(this, arguments); if (ftueOpen()) return r; const box = $('competeList'); if (!box) return r;
-    for (const d of [...box.children]) { const t = d.querySelector('b') && d.querySelector('b').textContent; if (t === 'League' || t === 'Weekly Tournament') d.remove(); }
-    const d = document.createElement('button'); d.className = 'modeCard locked'; d.innerHTML = '<span class="mi">🔒</span><div><b>League, Clubs & Weekly Tournament</b><small></small><em></em></div>';
+    for (const d of [...box.children]) { const t = d.querySelector('b') && d.querySelector('b').textContent; if (t === 'League' || t === 'Weekly Challenge') d.remove(); }
+    const d = document.createElement('button'); d.className = 'modeCard locked'; d.innerHTML = '<span class="mi">🔒</span><div><b>League, Clubs & Weekly Challenge</b><small></small><em></em></div>';
     d.querySelector('small').textContent = 'Run ' + FTUE_M + ' m in one run, or clear Stage ' + FTUE_STAGE + ' of the campaign, to unlock them (and the Level Maker).';
     d.querySelector('em').textContent = 'Your best: ' + Math.floor(Math.max(save.bestDist || 0, save.ftueBest || 0)).toLocaleString() + ' / ' + FTUE_M + ' m';
     d.onclick = e => { e.stopPropagation(); ftueDeny('League, Clubs & Tournament'); }; box.appendChild(d); return r; }; }
@@ -12352,14 +12355,39 @@ function slapUi(on) {
 }
 function slapSay(txt, line) { const el = slapUi(true); const t = el.querySelector('.scTxt'); t.textContent = txt || ''; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); if (line !== undefined) el.querySelector('.scLine').textContent = line; }
 function slapSlow(S) { return S.moore ? (S.t < 0.75 ? 0.6 : 1) : S.t < 0.45 ? 0.6 : S.t < 1.7 ? 0.22 : 0.7; }
-// Ms. Moore's two fingers to her temple. Worked out on her model (W_Suit, idle clip): the upper arm swings out and up first,
+// (round 54-57) Ms. Moore's finger to her temple: upper arm out and up first, then the forearm folds in.
 // then the forearm folds so the index finger rests at the temple. Uses the arm on the camera's side so you can see it.
+// round 58: only her POINTER finger touches her head. Middle, ring and pinky fingers curl into her palm, the thumb tucks
+// over them, the index finger stays straight, and the hand stops a finger's length short of her temple so the fingertip
+// is the only thing touching. Numbers fitted on her model (W_Suit) from close-up renders.
+const MF58 = { L: { ua: 2.34, ux: -1.45, lx: 0.55, ly: -2.37, hx: 0.23, hy: -0.12, hz: -0.65 }, R: { ua: -2.16, ux: -0.88, lx: 0.5, ly: 1.64, hx: 1.2, hy: -0.22, hz: 1.19 }, curl: { L: -1.35, R: 1.35 }, cax: { L: 'x', R: 'z' }, tuck: { L: -0.9, R: -1.1 }, tax: { L: 'x', R: 'x' } }; // the two hands' finger bones bend on different local axes
+function bend58(A, name, ax, ang) { const b = A.bone(name); if (!b || !ang) return; const tw = A._tw || (A._tw = new Map()); if (!tw.has(b)) tw.set(b, b.quaternion.clone()); b.rotation[ax] += ang; b.updateMatrixWorld(true); }
 function mooreFocusPost(A) {
   const S = SLAP, f0 = S && S.moore ? S.fing : 0; if (f0 <= 0.001) return;
-  const f = f0 * f0 * (3 - 2 * f0), a = Math.min(1, f * 1.6), b = Math.max(0, Math.min(1, f * 1.6 - 0.6));
-  if (S.side > 0) { twist(A, 'UpperArmL', 0, 0, 1, 2.1 * a); twist(A, 'UpperArmL', 1, 0, 0, -1.0 * a); twist(A, 'LowerArmL', 1, 0, 0, 0.7 * b); twist(A, 'LowerArmL', 0, 1, 0, -1.7 * b); }
-  else { twist(A, 'UpperArmR', 0, 0, 1, -2.2 * a); twist(A, 'UpperArmR', 1, 0, 0, -0.6 * a); twist(A, 'LowerArmR', 1, 0, 0, 0.8 * b); twist(A, 'LowerArmR', 0, 1, 0, 1.2 * b); }
-  twist(A, 'Head', 0, 0, 1, (S.side > 0 ? 0.12 : -0.12) * f); // a little head tilt into the fingers
+  const f = f0 * f0 * (3 - 2 * f0), a = Math.min(1, f * 1.6), b = Math.max(0, Math.min(1, f * 1.6 - 0.6)), sd = S.side > 0 ? 'L' : 'R', M = MF58[sd];
+  twist(A, 'UpperArm' + sd, 0, 0, 1, M.ua * a); twist(A, 'UpperArm' + sd, 1, 0, 0, M.ux * a); twist(A, 'LowerArm' + sd, 1, 0, 0, M.lx * b); twist(A, 'LowerArm' + sd, 0, 1, 0, M.ly * b);
+  twist(A, 'Hand' + sd, 1, 0, 0, M.hx * b); twist(A, 'Hand' + sd, 0, 1, 0, M.hy * b); twist(A, 'Hand' + sd, 0, 0, 1, M.hz * b);
+  // a pointing hand: three fingers curled in, thumb tucked, index straight
+  const c = Math.min(1, f * 1.5);
+  for (const fg of ['Middle', 'Ring', 'Pinky']) for (const k of [1, 2, 3]) bend58(A, fg + k + sd, MF58.cax[sd], MF58.curl[sd] * c * (k === 1 ? 1 : 0.9));
+  for (const k of [2, 3]) bend58(A, 'Thumb' + k + sd, MF58.tax[sd], MF58.tuck[sd] * c);
+  twist(A, 'Head', 0, 0, 1, (S.side > 0 ? 0.12 : -0.12) * f); // a little head tilt into the finger
+}
+// round 58: the runner's slap is ONE open hand swung sideways across at face height, not the two-handed shove clip:
+// wind up (arm out to the side, hand back by the ear, shoulders turned away), a fast flat swing across, follow through, relax.
+// Against Ms. Moore the swing stops where she catches it, and the arm is held there until she lets go.
+const sm58 = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+function slapHandPost(A) {
+  const S = SLAP; if (!S) return; const t = S.t;
+  let up, yaw, elb, ch, fade;
+  if (S.moore) { const w = sm58(t / 0.5), s = sm58((t - 0.5) / 0.2); up = 1; yaw = -0.45 * w + 0.9 * s; elb = -1.5 * w + 1.2 * s; ch = -0.3 * w + 0.4 * s; fade = 1 - sm58((t - 1.5) / 0.4); }
+  else { const w = sm58(t / 0.55), s = sm58((t - 0.55) / 0.16); up = 1; yaw = -0.45 * w + 2.0 * s; elb = -1.5 * w + 1.5 * s; ch = -0.3 * w + 0.7 * s; fade = 1 - sm58((t - 1.25) / 0.5); }
+  const r = Math.min(sm58(t / 0.25), fade); if (r <= 0.001) return;
+  twist(A, 'Chest', 0, 1, 0, ch * r);
+  twist(A, 'UpperArmR', 0, 0, 1, -1.5 * up * r);      // arm out to the side, at face height
+  twist(A, 'UpperArmR', 0, 1, 0, yaw * r);            // then swung flat: back for the wind-up, across the front for the slap
+  twist(A, 'LowerArmR', 0, 0, 1, elb * r);            // forearm folded up, hand by the ear, then straight at the hit
+  twist(A, 'HandR', 1, 0, 0, 0.35 * r);               // flat open palm leading
 }
 // the "hit" clip stopped halfway: the runner stays squashed against the locker instead of falling over
 function mooreFreeze(a) { a.pose('hit', 0, 0.05); const ca = a.actions && a.actions[a.cur]; if (ca) { const d = ca.getClip().duration; if (ca.time > d * 0.5) ca.time = d * 0.5; ca.timeScale = 0; a._m56 = ca; } }
@@ -12373,13 +12401,13 @@ function startSlap(o, msg) {
   sfx('whistle'); vibrate(40);
 }
 function slapEnd() {
-  const S = SLAP; if (!S) return; SLAP = null; slapUi(false);
+  const S = SLAP; if (!S) return; SLAP = null; slapUi(false); if (player && player.act) player.act.post = null;
   camera.fov = baseFov; camera.updateProjectionMatrix();
   const st = stats(); st.slaps = (st.slaps || 0) + (S.moore ? 0 : 1); if (S.moore) st.mooreCaught = (st.mooreCaught || 0) + 1;
   if (S.moore) { // her mind push put you in the lockers: the run ends there, and you stay pinned to the locker
     const A = S.o.acts && S.o.acts[0]; if (A) A.post = S.post0 || null;
     P.x = S.lx; P.y = 0; P.vy = 0; P.lane = S.side > 0 ? -1 : 1; G.mooreSlam = S.side;
-    crashRaw54(null, "Ms. Moore caught your slap, said \"Don't mess with the little teacher!\", touched two fingers to her head and pushed you into the lockers without lifting a hand.");
+    crashRaw54(null, "Ms. Moore caught your slap, said \"Don't mess with the little teacher!\", touched one finger to her temple and pushed you into the lockers without lifting a hand.");
     if (!G.dying) G.mooreSlam = 0; else { G.flash = 0; G.shake = 0.12; } // a save (shield, skates) caught it: carry on as normal
     return;
   }
@@ -12401,7 +12429,7 @@ var crashRaw54 = crash;
     if (S.step >= 1) { S.flyX += S.vx * w; S.flyY += S.vy * w; S.vy -= 25 * w; S.rot += 8 * w; if (S.flyY < 0 && S.vy < 0) { S.flyY = 0; S.vy = 0; } }
     if (S.step === 1 && S.t > 1.4) { S.step = 2; slapSay('OUT OF THE WAY!'); }
   } else {
-    // round 56: she catches the slap, touches two fingers to her temple, and a mind push throws you sideways into a locker
+    // round 56: she catches the slap, touches one finger to her temple, and a mind push throws you sideways into a locker
     const fast = S.skip ? 5 : 1;
     if (S.step === 0 && S.t > 0.75) { S.step = 1; slapSay('✋ CAUGHT!', "Don't mess with the little teacher!"); sfx('clang'); G.shake = 0.15; vibrate(50); }
     if (S.step === 1 && S.t > 1.55) { S.step = 2; slapSay('FOCUS...'); sfx('whistle'); }
@@ -12429,7 +12457,8 @@ var crashRaw54 = crash;
     else { const q = Math.min(1, (S.t - S.hitT) / 0.22); px = S.lx + S.side * 0.1 * Math.sin(q * Math.PI); py = S.py * (1 - q); pp.wrap.rotation.set(0, 0, S.side * lerp(0.35, 0.16, q)); mooreFreeze(a); }
   }
   else if (S.moore && S.step >= 1) a.pose('idle', S.step === 1 ? 0.4 : 0.8, 0.2); // she has your hand, then lets go
-  else a.pose('push', S.moore ? 0.9 : 1.1, 0.12);
+  else a.pose('idle', 1, 0.12); // round 58: a one-hand slap (slapHandPost), not the two-handed shove clip
+  a.post = !(S.moore && S.step >= 3) ? slapHandPost : null;
   pp.wrap.position.set(px, py, 0); a.update(adt);
   // the teacher stands right in front of you for the shot
   const tz = -1.05, m = o.mesh;
@@ -12929,6 +12958,231 @@ hotStart = function () {
   try { return ph0.apply(this, arguments); } finally { if (hold) G.juiced = false; }
 }; }
 { const sr0 = startRun; startRun = function () { G.mooreSlam = 0; G.run56 = performance.now(); G.pop56 = 0; G.toast56 = 0; return sr0.apply(this, arguments); }; }
+
+
+/* ===================== ROUND 57: WEEKLY CHALLENGE, % OF YOUR BEST, THE IMPROVED BOARD =====================
+   - Weekly Challenge (was the Weekly Tournament): one hallway for the whole world each UTC week (Normal, Normal speed),
+     so distances are a fair comparison. Online players (13+) get a real board, wkc/{uid}_{week} = your best distance
+     this week; rows are never deleted, each week just has its own. A weekly goal gives 3 Heel Wheels once. Under-13s
+     and offline players keep the practice board on this device.
+   - % of your best: the game-over screen shows how far this run went next to your best distance on that setting.
+   - Improved board (📈 on the leaderboard): your last 10 runs against your first 10, by average distance. Random
+     hallways even out over 10 runs, so it measures you getting better, not one lucky run. It never resets on its own;
+     only the owner can start it over (Owner panel > Switches), which bumps config/imp.s. 20 runs to get on it.
+   - The Computer vs App line only compares when both sides have 10+ runners. World Goal prizes are named as coins. */
+const WKC_GOALS57 = [600, 800, 1000, 1200], WKC_RW57 = { heelys: 3 };
+function wkcGoal57() { return WKC_GOALS57[Math.floor(hash(gWeek(), 21) * WKC_GOALS57.length) % WKC_GOALS57.length]; }
+function wkcSave57() { const w = gWeek(); if (!save.wkc57 || save.wkc57.w !== w) save.wkc57 = { w, best: 0, tries: 0, got: 0 }; return save.wkc57; }
+function wkcLeft57() { return (gWeek() + 1) * 7 * 86400000 - 3 * 86400000 - Date.now(); }
+const WKC57 = { rows: null, w: -1, loading: false, err: '' };
+const wkcWhere57 = w => ({ fieldFilter: { field: { fieldPath: 'w' }, op: 'EQUAL', value: { integerValue: String(w) } } });
+async function wkcLoad57() {
+  if (!Online.ready() || WKC57.loading) return; WKC57.loading = true; WKC57.err = ''; const w = gWeek();
+  try { WKC57.rows = (await fsQuery('wkc', wkcWhere57(w), null, 300)).filter(r => !r.hid && !isBlocked(r.uid)).sort((a, b) => (b.m || 0) - (a.m || 0)); WKC57.w = w; }
+  catch (e) { WKC57.err = e.status === 403 ? 'The world board for the Weekly Challenge opens once the new database rules are published.' : 'Couldn\'t load the board. Check your connection.'; }
+  WKC57.loading = false; if (curScreen === 'sTourney') buildTourney(); syncWkcHome57();
+}
+async function wkcSubmit57(m) {
+  if (!Online.ready() || G.cheated || boardLock37()) return;
+  try { const a = await Online.token(), name = await Online.claimName(), w = gWeek();
+    await fsReq('PATCH', docPath('wkc', a.uid + '_' + w), a.idToken, fsEnc({ uid: a.uid, name: safeName(name || save.name), school: mySchool(), w, m: Math.floor(m), ts: Date.now() }));
+    WKC57.rows = null; } catch (e) {}
+}
+{ const bt0 = buildTourney; buildTourney = function () {
+  if (!Online.ready()) { const r = bt0.apply(this, arguments); const W = wkcSave57(), g = wkcGoal57();
+    $('trnSub').textContent = 'Everyone gets the same hallway this week (Normal, Normal speed). This week\'s goal: ' + g.toLocaleString() + ' m for 3 Heel Wheels' + (W.got ? ' (done!)' : '') + '. Your best: ' + W.best.toLocaleString() + ' m. This practice board stays on this device. Ends in ' + fmtLeft(wkcLeft57()) + '.'; return r; }
+  const W = wkcSave57(), g = wkcGoal57(), box = $('trnList'); box.innerHTML = '';
+  $('trnSub').textContent = 'Same hallway for the whole world this week (Normal, Normal speed), so the farthest run really is the best one. Goal: ' + g.toLocaleString() + ' m for 3 Heel Wheels' + (W.got ? ' ✅' : '') + ' · your best ' + W.best.toLocaleString() + ' m · ends in ' + fmtLeft(wkcLeft57()) + '.';
+  const add = (rk, n, v, cls) => { const li = mk('li', cls || ''); li.appendChild(mk('span', 'rk', rk)); li.appendChild(mk('span', 'nm', n)); li.appendChild(mk('b', '', v)); box.appendChild(li); };
+  if (WKC57.err) { add('', WKC57.err, '', 'msg'); if (W.best) add('–', '⭐ ' + (save.name || 'You'), W.best.toLocaleString() + ' m', 'me'); return; }
+  if (!WKC57.rows || WKC57.w !== gWeek()) { add('', 'Loading this week\'s board…', '', 'msg'); wkcLoad57(); return; }
+  const myId = save.fbAuth && save.fbAuth.uid; let shown = false;
+  WKC57.rows.slice(0, 50).forEach((r, i) => { const me = r.uid === myId; if (me) shown = true; add(String(i + 1), (me ? '⭐ ' : '') + (r.name || 'Runner'), (r.m || 0).toLocaleString() + ' m', (me ? 'me ' : '') + (i < 3 ? 'up' : '')); });
+  if (!shown && W.best) add('–', '⭐ ' + (save.name || 'You'), W.best.toLocaleString() + ' m', 'me');
+  if (!WKC57.rows.length && !W.best) add('', 'Nobody has run this week\'s hallway yet. Be first!', '', 'msg');
+  requestAnimationFrame(() => { const me = box.querySelector('.me'); me && me.scrollIntoView({ block: 'center' }); });
+}; }
+// the home screen's Records column (wide screens only, so phones stay simple): this week's challenge in one line
+function syncWkcHome57() {
+  let el = $('mWkc'); const slot = $('mRecSlot'); if (!slot) return;
+  if (!el) { el = mk('button', 'card small worldCard sideCard'); el.id = 'mWkc'; el.innerHTML = '<div class="ico">🏆</div><div class="cTxt"><small>Weekly Challenge</small><b id="mWkcTxt">–</b></div>'; el.onclick = e => { e.stopPropagation(); $('bTourney').click(); }; slot.appendChild(el); }
+  if (el.parentNode !== slot) slot.appendChild(el);
+  const on = document.body.classList.contains('homeWide') && ftueOpen(); el.style.display = on ? '' : 'none'; if (!on) return;
+  const W = wkcSave57(), g = wkcGoal57(), top = WKC57.rows && WKC57.w === gWeek() && WKC57.rows[0];
+  $('mWkcTxt').textContent = top ? '#1 ' + (top.name || 'Runner') + ' ' + (top.m || 0).toLocaleString() + ' m · you ' + W.best.toLocaleString() + ' m' : 'Goal ' + g.toLocaleString() + ' m · you ' + W.best.toLocaleString() + ' m';
+  if (Online.ready() && !WKC57.rows && !WKC57.err && !WKC57.loading && !syncWkcHome57.tried) { syncWkcHome57.tried = 1; wkcLoad57(); }
+}
+{ const sh0 = syncHomeSide; syncHomeSide = function () { const r = sh0.apply(this, arguments); try { syncWkcHome57(); } catch (e) {} return r; }; }
+
+/* ---- % of your best + the Improved board ---- */
+const IMP57 = { rows: null, s: null, loading: false, err: '' };
+function impSave57() { if (!save.imp57) save.imp57 = { f: [], r: [], n: 0, s: 0 }; return save.imp57; }
+const avg57 = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+function impNow57() { const I = impSave57(); if (I.n < 20 || I.f.length < 10 || I.r.length < 10) return null; const a = Math.round(avg57(I.f)), b = Math.round(avg57(I.r)); if (a < 30) return null; return { a, b, imp: Math.round(b * 100 / a), n: I.n }; }
+const impTxt57 = imp => (imp >= 100 ? '+' : '−') + Math.abs(imp - 100) + '%';
+async function impSeason57() { if (IMP57.s !== null) return IMP57.s; try { const d = fsDoc(await fsReq('GET', '/config/imp')); IMP57.s = +d.s || 0; } catch (e) { if (e.status === 404) IMP57.s = 0; else return null; } const I = impSave57(); if (I.s !== IMP57.s) { save.imp57 = { f: [], r: [], n: 0, s: IMP57.s }; persist(); } return IMP57.s; }
+function impCount57(m) { const I = impSave57(); m = Math.floor(m); if (I.f.length < 10) I.f.push(m); else { I.r.push(m); if (I.r.length > 10) I.r.shift(); } I.n++; persist(); }
+async function impSubmit57() {
+  if (!Online.ready() || G.cheated || boardLock37()) return; const v = impNow57(); if (!v || v.imp > 2000) return;
+  try { const s = await impSeason57(); if (s === null) return; const v2 = impNow57(); if (!v2 || v2.imp > 2000) return; const a = await Online.token(), name = await Online.claimName();
+    await fsReq('PATCH', docPath('imp', a.uid), a.idToken, fsEnc({ name: safeName(name || save.name), school: mySchool(), a: v2.a, b: v2.b, imp: v2.imp, n: v2.n, s, ts: Date.now() })); IMP57.rows = null; } catch (e) {}
+}
+async function impLoad57() {
+  if (!Online.ready() || IMP57.loading) return; IMP57.loading = true; IMP57.err = '';
+  try { const s = await impSeason57(); IMP57.rows = (await fsQuery('imp', null, 'imp', 300)).filter(r => (r.s || 0) === (s || 0) && (r.n || 0) >= 20 && !r.hid && !isBlocked(r.id)).sort((x, y) => (y.imp || 0) - (x.imp || 0)); }
+  catch (e) { IMP57.err = e.status === 403 ? 'The Improved board opens once the new database rules are published.' : 'Couldn\'t load the board. Check your connection.'; }
+  IMP57.loading = false; if (boardMode === 'improved' && curScreen === 'sRanks') buildBoard();
+}
+function buildImpBoard57(ol) {
+  ol.innerHTML = ''; const I = impSave57(), v = impNow57(), myId = save.fbAuth && save.fbAuth.uid;
+  const mine = v ? 'You: ' + impTxt57(v.imp) + ' (' + v.a.toLocaleString() + ' m → ' + v.b.toLocaleString() + ' m average)' : 'You: ' + Math.min(I.n, 20) + ' of 20 runs counted';
+  $('boardSub').textContent = 'Most improved: your last 10 runs against your first 10 (average distance). One lucky hallway can\'t win it, and it never resets. ' + mine + '.';
+  const add = (rk, n, sub, val, cls) => { const li = mk('li', cls || ''); li.appendChild(mk('span', 'rk', rk)); const nm = mk('span', 'nm', n); if (sub) nm.appendChild(mk('small', '', sub)); li.appendChild(nm); li.appendChild(mk('b', '', val)); ol.appendChild(li); };
+  if (!Online.ready()) { add('', save.age === 'child' ? 'This board is for players 13 and up. Your own progress is above.' : 'The Improved board needs the online leaderboard.', '', '', 'msg'); return; }
+  if (IMP57.err) { add('', IMP57.err, '', '', 'msg'); return; }
+  if (!IMP57.rows) { add('', 'Loading…', '', '', 'msg'); impLoad57(); return; }
+  let shown = false; const rows = IMP57.rows.slice(0, 100);
+  rows.forEach((r, i) => { const me = r.id === myId; if (me) shown = true; add(String(i + 1), (me ? '⭐ ' : '') + (r.name || 'Runner'), (r.a || 0).toLocaleString() + ' m → ' + (r.b || 0).toLocaleString() + ' m', impTxt57(r.imp || 0), me ? 'me' : ''); });
+  if (!shown && v) add('–', '⭐ ' + (save.name || 'You'), v.a.toLocaleString() + ' m → ' + v.b.toLocaleString() + ' m', impTxt57(v.imp), 'me');
+  if (!rows.length && !v) add('', 'Nobody has 20 runs on this board yet. Keep running!', '', '', 'msg');
+  addReportBtns(ol, rows.map(r => ({ n: r.name, uid: r.id, me: r.id === myId })));
+}
+{ const bb0 = buildBoard; buildBoard = function () {
+  if (boardMode !== 'improved') return bb0.apply(this, arguments);
+  document.querySelectorAll('[data-board]').forEach(x => x.classList.toggle('on', x.dataset.board === 'improved'));
+  for (const id of ['schoolBox', 'friendBox', 'geoBox', 'platBox', 'boardSpd', 'boardDiff', 'boardPer', 'allBest', 'toBeat', 'groupBox', 'boardLvl', 'refRow']) if ($(id)) $(id).style.display = 'none';
+  buildImpBoard57($('boardList'));
+}; }
+{ const t = document.querySelector('[data-board="improved"]'); if (t) t.onclick = () => { boardMode = 'improved'; sfx('click'); buildBoard(); }; }
+// the Computer vs App line only when both sides have enough runners to compare (3 phone runners against 74 computer ones isn't a comparison)
+{ const pb0 = platBox; platBox = function (rows, redraw) { const out = pb0.apply(this, arguments); try { const n = { web: 0, app: 0 }; for (const r of rows || []) if (n[r.pl] !== undefined) n[r.pl]++; if (n.web < 10 || n.app < 10) { const v = document.querySelector('#platBox .pcVerdict'); if (v) v.remove(); } } catch (e) {} return out; }; }
+// a player the owner wipes also leaves the Improved and Weekly Challenge boards
+{ const mw0 = modWipe; modWipe = async function (uid, tok) { const r = await mw0.apply(this, arguments); try { await fsReq('DELETE', docPath('imp', uid), tok).catch(() => {}); const ws = await fsQuery('wkc', fsEq('uid', uid), null, 100, tok).catch(() => []); await Promise.all(ws.map(x => fsReq('DELETE', docPath('wkc', x.id), tok).catch(() => {}))); } catch (e) {} return r; }; }
+// Owner panel > Switches: start the Improved board over (the only way it ever resets)
+{ const or0 = ownRender; ownRender = async function () { const r = await or0.apply(this, arguments); try { if (ownTab !== 'switches') return r; IMP57.s = null; const s = await impSeason57(), L = $('ownList'); if (!L) return r;
+  L.appendChild(ownRow('📈 Improved board: round ' + ((s || 0) + 1), 'It never resets by itself. Starting it over clears everyone\'s place, and each player needs 20 new runs to get back on.', [chipBtn('Start over', () => { if (confirm('Start the Improved board over for everyone?')) ownDo('Improved board started over', t => fsReq('PATCH', '/config/imp', t, fsEnc({ s: (s || 0) + 1 })).then(() => { IMP57.s = null; IMP57.rows = null; })); })])); } catch (e) {} return r; }; }
+
+/* ---- after each run: the challenge, % of your best, the Improved count ---- */
+{ const er0 = endRun; endRun = function () {
+  let pre = null; try { if (G.mode === 'infinite' && !G.fun && !G.cheated) { const dk = runBK(); save.bd57 = save.bd57 || {}; pre = { dk, b: Math.max(save.bd57[dk] || 0, ((bestFor(dk) || {}).d) || 0), m: Math.floor(G.dist || 0), tour: !!G.tourney }; } } catch (e) {}
+  const r = er0.apply(this, arguments);
+  try { const el = $('oPct57') || (() => { const d = mk('div', 'rankNote pct57'); d.id = 'oPct57'; const os = document.querySelector('#sOver .overScore'); if (os) os.after(d); return d; })(); el.style.display = 'none';
+    if (pre && pre.m >= 5) {
+      const pct = pre.b > 0 ? Math.round(pre.m / pre.b * 100) : 0;
+      el.textContent = !pre.b ? '📏 ' + pre.m.toLocaleString() + ' m · your first run on this setting' : pre.m > pre.b ? '📏 New best distance! ' + pct + '% of your old best' : '📏 ' + pre.m.toLocaleString() + ' m · ' + pct + '% of your best distance';
+      el.style.display = ''; save.bd57[pre.dk] = Math.max(save.bd57[pre.dk] || 0, pre.m);
+      impCount57(pre.m); impSubmit57();
+      if (pre.tour) { const W = wkcSave57(); W.tries++; if (pre.m > W.best) { W.best = pre.m; wkcSubmit57(pre.m); }
+        if (!W.got && pre.m >= wkcGoal57()) { W.got = 1; grant(WKC_RW57); setTimeout(() => toast('🏆 WEEKLY CHALLENGE GOAL!', wkcGoal57().toLocaleString() + ' m · +' + rewardText(WKC_RW57), 2400), 1600); sfx('win'); } }
+      persist();
+    } } catch (e) {}
+  return r;
+}; }
+// "Delete all my data" also deletes your Improved row and your Weekly Challenge rows
+{ const rm57 = Online.remove; Online.remove = async function () { if (save.fbAuth && Online.ready()) { try { const a = await Online.token(), ws = await fsQuery('wkc', fsEq('uid', a.uid), null, 100).catch(() => []); await Promise.allSettled(ws.map(x => fsReq('DELETE', docPath('wkc', x.id), a.idToken)).concat([fsReq('DELETE', docPath('imp', a.uid), a.idToken)])); } catch (e) {} } return rm57.apply(this, arguments); }; }
+
+/* ===================== ROUND 58: EASIER TO LEARN, ONE HAND BUTTON, TAP OUTSIDE TO CLOSE, LEADERBOARD FIXES =====================
+   - Tap or click the dimmed area around a popup (Upgrades, Settings, the Leaderboard, Missions...) and it closes the same
+     way its Back / Close button does. In Ms. Moore's Room a tap on empty floor steps back out: from a station to the whole
+     room, and from the whole room to the hallway. Popups you have to answer (age, name, revive, a reward) stay put.
+   - One hand button: ✋ pushes kids, and turns pink and says SLAP when a teacher is in reach and the slap is charged.
+     The separate 🖐 button is gone (Z still slaps on a keyboard, Q does either). The 🔔 messages switch moved from the
+     run screen into the pause menu.
+   - Tutorial: 6 short steps (lanes, jump, slide, go around people, a power-up, Heel Wheels), each one line. The side-bump
+     and chase lessons are gone from it (the game still explains a chase the first time it happens).
+   - Leaderboard: rank numbers 4 and down were white on white; the tabs scroll on phones instead of being cut to "M…";
+     the setting filters fold into one "Filters" button; unnamed players show as "Runner" plus the start of their friend
+     code, so a page of identical "Runner" rows can be told apart. */
+
+/* ---- tap outside a popup = Back ---- */
+const NO_OUTSIDE58 = { sMenu: 1, sOver: 1, sPause: 1, sMkEdit: 1, sMoore: 1 };
+const MODAL_CLOSE58 = { chalRes: 'bChDone', geoModal: 'geoCancel', clipModal: 'clipCancel', duelModal: 'duelClose', ctrlModal: 'ctrlClose', adminModal: 'admClose', saveModal: 'saveCancel', storeModal: 'storeClose', oddsModal: 'oddsOk', raceWait: 'raceCancel', delModal: 'delNo', backModal: 'backOk', spinModal: 'spinClose', starterModal: 'stClose', csModal: 'csClose', tmrwModal: 'tmrwOk', streakModal: 'streakClose', reportModal: 'repCancel', mkLvModal: 'mkLvClose', mkPubModal: 'mkPubOk', mkSetModal: 'mkSetOk', schoolIntro: 'siSkip', schoolRules: 'rulesNo', ownerLogin: 'ownCancel', ownerModal: 'ownClose' };
+let out58 = null; // the press has to start AND end on the backdrop, so dragging a slider out of a panel never closes it
+addEventListener('pointerdown', e => { out58 = e.target; }, true);
+addEventListener('click', e => {
+  const t = e.target, start = out58; out58 = null; if (!t || !t.classList || t !== start) return;
+  if (t.classList.contains('modal') && t.classList.contains('show')) {
+    const b = MODAL_CLOSE58[t.id] && $(MODAL_CLOSE58[t.id]);
+    if (b && b.offsetParent !== null) { e.stopPropagation(); b.click(); }
+    return;
+  }
+  if (t.classList.contains('screen') && t.id === curScreen && !NO_OUTSIDE58[t.id] && !document.querySelector('.modal.show')) {
+    const b = t.querySelector('[data-back]'); if (b) { e.stopPropagation(); b.click(); }
+  }
+}, true);
+// Ms. Moore's Room: a tap that finds no computer and not Ms. Moore steps back out
+{ const tap0 = mrTapAt; mrTapAt = function () {
+  let hit = false; const sf = sfx; sfx = function (n) { if (n === 'click') hit = true; return sf.apply(this, arguments); };
+  try { tap0.apply(this, arguments); } finally { sfx = sf; }
+  if (hit || !mrOpen()) return;
+  if (mrSel >= 0) { sfx('click'); mrItemSel = null; mrSel = -1; mrRender(); }
+  else { const b = document.querySelector('#sMoore [data-back]'); if (b) b.click(); }
+}; }
+
+/* ---- one hand button: push, or slap when a teacher is in reach ---- */
+const slapNow58 = () => !SLAP && slapAllowed() && !G.dying && slapReady() && !!slapTarget();
+$('pushBtn').onclick = tapOnly(() => { if (slapNow58()) doSlap(); else doPush(); });
+addEventListener('keydown', e => { if ((e.code === 'KeyQ' || e.code === 'KeyF') && G.scene === 'play' && slapNow58()) { e.stopImmediatePropagation(); e.preventDefault(); doSlap(); } }, true);
+{ const st = document.createElement('style');
+  st.textContent = '#slapBtn{display:none!important}' +
+    '#pushBtn.slap58{background:#ff4d6d!important;color:#fff;animation:tutPulse .55s ease-in-out infinite}body.lowA #pushBtn.slap58{animation:none}' +
+    '#bMsgs{display:none!important}' +
+    '.board li .rk{background:#e6e9f2;color:#1d2340}' +
+    '.boardTabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}.boardTabs .tab{flex:0 0 auto!important;min-width:auto!important;padding:8px 11px!important;overflow:visible!important;white-space:nowrap}@media (max-width:600px){.boardTabs{scrollbar-width:none}.boardTabs::-webkit-scrollbar{display:none}.boardTabs .tab{font-size:12px!important}}' +
+    '#sRanks:not(.filt58) #boardLvl,#sRanks:not(.filt58) #boardDiff,#sRanks:not(.filt58) #boardSpd,#sRanks:not(.filt58) #platBox{display:none!important}' +
+    '#filt58{display:block;margin:6px auto;padding:7px 14px;border-radius:999px;border:2px solid var(--ink);background:#fff;font:inherit;font-weight:800;font-size:13px;cursor:pointer}' +
+    '.how58{display:flex;flex-direction:column;gap:4px;padding:10px 12px;margin:6px 0 10px;border:2px solid var(--ink);border-radius:12px;background:#fff7d6}.how58 b{font-size:16px}.how58 span{font-size:15px}.how58 small{opacity:.7}';
+  document.head.appendChild(st); }
+// keep the hand button in step: pink "Slap" when it would slap
+{ const up0 = update; update = function () {
+  const r = up0.apply(this, arguments);
+  try { const b = $('pushBtn'), on = G.scene === 'play' && slapNow58(); if (b._s58 !== on) { b._s58 = on; b.classList.toggle('slap58', on); const sm = b.querySelector('small'), hw = b.querySelector('.hw'); if (sm) sm.textContent = on ? 'Slap' : 'Push'; if (hw) hw.textContent = on ? '🖐' : '✋'; } } catch (e) {}
+  return r;
+}; }
+// the slap toasts point at the one button now
+{ const to0 = toast; toast = function (t, sub) { if (/SLAP IS READY/.test(String(t))) { arguments[1] = KBD48 ? 'Press Q when a teacher is just ahead' : 'Tap ✋ when it turns pink'; } return to0.apply(this, arguments); }; }
+{ const pu0 = popup; popup = function (t) { if (String(t) === 'TAP 🖐 TO SLAP!') arguments[0] = 'TAP ✋ TO SLAP!'; return pu0.apply(this, arguments); }; }
+// controls card: one line for the hand button
+const QC58 = () => KBD48 ? '<span><kbd>←</kbd><kbd>→</kbd> Move</span><span><kbd>↑</kbd> Jump</span><span><kbd>↓</kbd> Slide</span><span><kbd>Q</kbd> Push · slap</span>' + (ftueOpen() ? '<span><kbd>E</kbd> Wheels ×' + (save.heelys || 0) + '</span>' : '') + '<span><kbd>P</kbd> Pause</span>'
+  : '<span>👈👉 Swipe to move</span><span>👆 Up: jump</span><span>👇 Down: slide</span><span>✋ Push · slap teachers</span>' + (ftueOpen() ? '<span>👟 Wheels ×' + (save.heelys || 0) + '</span>' : '');
+{ const qs0 = quickCtlStart; quickCtlStart = function () { const r = qs0.apply(this, arguments);
+  try { if (G.mode !== 'tutorial') { $('qcList').innerHTML = QC58(); syncQuickPanel(); } } catch (e) {}
+  return r; }; }
+// the 🔔 messages switch lives in the pause menu now
+{ const row = document.querySelector('#sPause .soundRow'); if (row && !$('bMsgs2')) { const c = document.createElement('button'); c.className = 'chip'; c.id = 'bMsgs2'; row.appendChild(c);
+  const sync = () => { c.textContent = save.msgsOff ? '🔕 Messages off' : '🔔 Messages on'; }; sync();
+  c.onclick = e => { e.stopPropagation(); $('bMsgs').click(); sync(); };
+  const sp0 = togglePause; togglePause = function () { const r = sp0.apply(this, arguments); sync(); return r; }; } }
+
+/* ---- a shorter tutorial ---- */
+TUT_STEPS.splice(4, 2); // no side-bump or chase lessons
+Object.assign(TUT_STEPS[0], { title: 'Swipe LEFT or RIGHT', sub: 'Change lanes. Grab the coins!' });
+Object.assign(TUT_STEPS[1], { title: 'Swipe UP to JUMP', sub: 'Hop over low stuff' });
+Object.assign(TUT_STEPS[2], { title: 'Swipe DOWN to SLIDE', sub: 'Duck under banners' });
+Object.assign(TUT_STEPS[3], { title: 'People ahead!', sub: 'Switch lanes to get around them' });
+Object.assign(TUT_STEPS[4], { title: 'Grab the Hall Pass!', sub: 'It makes you invincible for a bit' });
+Object.assign(TUT_STEPS[5], { title: 'Tap 👟 for Heel Wheels', sub: 'They save you from one crash' });
+Object.assign(TUT_CARDS, {
+  block: ['Head-on = caught', 'Switch lanes to get around people.'],
+  low: ['Tripped!', 'Swipe UP to jump low stuff.'],
+  high: ['Bonk!', 'Swipe DOWN to slide under it.'],
+  caught: ['Caught!', 'Bumping into things gets you caught. Try again.'],
+  chase: ['They\'re chasing you!', 'Hit nothing for 10 seconds to get away.'],
+  escaped: ['You escaped!', 'Nice.'],
+  heely: ['Saved by your wheels!', 'Heel Wheels take one crash for you.'],
+  done: ['You\'re ready!', 'Coins buy upgrades in Ms. Moore\'s Room. Here\'s $100 and 1 Heel Wheels to start!']
+});
+{ const tp0 = tutPrompt; tutPrompt = function (step) { const r = tp0.apply(this, arguments); try { if (KBD48 && step && step.heely) $('tutTitle').textContent = 'Press E for Heel Wheels'; } catch (e) {} return r; }; }
+// first-run hints: shorter lines
+FR_HINTS.low[1] = 'Hop over it'; FR_HINTS.high[1] = 'Duck under it'; FR_HINTS.block[1] = 'Go around people';
+
+/* ---- leaderboard: tell unnamed players apart, fold the filters ---- */
+const runnerTag58 = r => { if (!r || r.me || (r.n && r.n !== 'Runner')) return r; const c = String(r.code || r.uid || '').replace(/[^a-z0-9]/gi, '').slice(0, 3).toUpperCase(); if (c) r.n = 'Runner ' + c; return r; };
+{ const br0 = boardRow; boardRow = function (r) { try { runnerTag58(r); } catch (e) {} return br0.apply(this, arguments); }; }
+{ const ip = $('allBest'); if (ip && !$('filt58')) { const b = document.createElement('button'); b.id = 'filt58'; b.type = 'button';
+  const sync = () => { const on = $('sRanks').classList.contains('filt58'); b.textContent = on ? '⚙️ Hide filters ▲' : '⚙️ Filters: ' + bkName(boardDK || 'all') + ' ▼'; };
+  b.onclick = e => { e.stopPropagation(); sfx('click'); $('sRanks').classList.toggle('filt58'); sync(); };
+  ip.after(b); const bb0 = buildBoard; buildBoard = function () { const r = bb0.apply(this, arguments); try { sync(); b.style.display = /^(friends|groups|improved|local)$/.test(boardMode) ? 'none' : ''; const on = document.querySelector('.boardTabs .tab.on'); if (on && on.parentNode.scrollWidth > on.parentNode.clientWidth) on.parentNode.scrollLeft = Math.max(0, on.offsetLeft - on.parentNode.offsetLeft - 40); } catch (e) {} return r; }; } }
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->

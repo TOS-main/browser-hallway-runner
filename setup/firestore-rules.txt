@@ -2,6 +2,7 @@ rules_version = '2';
 // Hallway Dash database rules. Paste this whole file into Firebase console > Firestore Database > Rules > Publish.
 // Steps (and what each collection is for) are in FIREBASE_SETUP.md.
 // Round 48 (playtest fix): stats/ rule rewritten so it fits Firestore's rule-step limit (every stats write was refused).
+// Round 57: adds wkc/ (Weekly Challenge board) and imp/ (Improved board; only the owner's config/imp.s starts it over).
 // Round 43: adds chal/ and chalP/ (live Challenge a Friend: two players, one room, positions only, no chat).
 // Round 37 (pre-launch security pass): score sanity checks. Every run starts with a server-stamped run ticket (runTix/),
 //   and any new best on players/, runs/, scores/, hotd/ (Hallway of the Day = "Daily Bell"), ghosts/ (duel + daily ghosts),
@@ -589,6 +590,39 @@ service cloud.firestore {
         && !existsAfter(memberPath(request.auth.uid));
       allow write: if isOwner();                                // moderation: rename, close
     }
+    // ===== ROUND 54: GROUPS. groups/{CODE} = { name, div, host, max, m: [uids], ts }. A leaderboard of just the people in
+    // it (the board reads their players/ rows). Names come from word lists in the game. 2 to 50 people, picked by the maker.
+    // Same division only (school-age players never land in an adult group). Joining adds only yourself; leaving removes
+    // only you (the maker can also remove someone). Under-13s never reach this: the game keeps them offline.
+    match /groups/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && notBanned() && cfgOn('groups') && code.matches('[A-HJ-NP-Z2-9]{6}')
+        && request.resource.data.keys().hasOnly(['name', 'div', 'host', 'max', 'm', 'ts'])
+        && request.resource.data.name is string && request.resource.data.name.matches('[A-Za-z ]{3,24}')
+        && request.resource.data.div == myDiv()
+        && request.resource.data.host == request.auth.uid
+        && request.resource.data.max is int && request.resource.data.max >= 2 && request.resource.data.max <= 50
+        && request.resource.data.m == [request.auth.uid]
+        && request.resource.data.ts == request.time;
+      // join: the list grows by exactly one (you), never past the size the maker picked
+      allow update: if signedIn() && notBanned() && cfgOn('groups')
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m'])
+        && resource.data.div == myDiv()
+        && !(request.auth.uid in resource.data.m)
+        && request.auth.uid in request.resource.data.m
+        && request.resource.data.m.size() == resource.data.m.size() + 1
+        && request.resource.data.m.hasAll(resource.data.m)
+        && request.resource.data.m.size() <= resource.data.max;
+      // leave, or the maker removes someone: the list shrinks by exactly one
+      allow update: if signedIn()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['m'])
+        && request.resource.data.m.size() == resource.data.m.size() - 1
+        && resource.data.m.hasAll(request.resource.data.m)
+        && (resource.data.host == request.auth.uid
+          || ((request.auth.uid in resource.data.m) && !(request.auth.uid in request.resource.data.m)));
+      allow delete: if signedIn() && resource.data.host == request.auth.uid;
+      allow write: if isOwner();                                // moderation: rename, close
+    }
     match /teamMembers/{uid} {
       allow read: if signedIn();
       allow create: if signedIn() && request.auth.uid == uid && notBanned() && cfgOn('teams')
@@ -681,6 +715,46 @@ service cloud.firestore {
 
     // emergency switches (school boards on/off, new schools on/off, approve new schools first, level sharing on/off,
     // approve new levels first, round 34: teams on/off and teamMax = the most players per team)
+    // ===== ROUND 57 =====
+    // WEEKLY CHALLENGE: wkc/{uid}_{week} = your best distance on this UTC week's shared hallway (always Normal, Normal speed).
+    // Same checks as the Hallway of the Day: your own row, this week only, only raised, inside a live run ticket.
+    // Rows are kept (each week has its own); only the owner or the player can delete one.
+    match /wkc/{id} {
+      allow read: if true;
+      allow create, update: if signedIn() && notBanned()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'school', 'w', 'm', 'ts'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.w is int && request.resource.data.w == int((int(request.time.toMillis() / 86400000) + 3) / 7)
+        && id == request.auth.uid + '_' + string(request.resource.data.w)
+        && okName(request.resource.data.name) && nameIs(request.resource.data.name)
+        && okSchool(request.resource.data.get('school', ''))
+        && request.resource.data.m is int && request.resource.data.m >= 0 && request.resource.data.m < 200000
+        && (resource == null || request.resource.data.m >= resource.data.m)
+        && notOwnerAcct() && (!bestRose('m') || distOk(request.resource.data.m, 'normal'));
+      allow delete: if isOwner() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+    // IMPROVED BOARD: imp/{uid} = average distance of your first 10 runs (a) and your last 10 (b), imp = b as a % of a,
+    // n = runs counted (20+ to be on it), s = the board's round (config/imp.s, which only the owner can change: that is
+    // the only way the board ever starts over). imp has to match a and b, and n can only go up.
+    match /imp/{uid} {
+      allow read: if true;
+      allow create, update: if signedIn() && request.auth.uid == uid && notBanned()
+        && request.resource.data.keys().hasOnly(['name', 'school', 'a', 'b', 'imp', 'n', 's', 'ts'])
+        && okName(request.resource.data.name) && nameIs(request.resource.data.name)
+        && okSchool(request.resource.data.get('school', ''))
+        && request.resource.data.a is int && request.resource.data.a >= 30 && request.resource.data.a < 100000
+        && request.resource.data.b is int && request.resource.data.b >= 0 && request.resource.data.b < 100000
+        && request.resource.data.imp is int && request.resource.data.imp >= 0 && request.resource.data.imp <= 2000
+        && request.resource.data.imp * request.resource.data.a <= request.resource.data.b * 100 + request.resource.data.a
+        && request.resource.data.imp * request.resource.data.a + request.resource.data.a >= request.resource.data.b * 100
+        && request.resource.data.n is int && request.resource.data.n >= 20 && request.resource.data.n < 10000000
+        && request.resource.data.s is int && request.resource.data.s >= 0 && request.resource.data.s < 100000
+        && request.resource.data.ts is int
+        && (resource == null || request.resource.data.s != resource.data.s || request.resource.data.n >= resource.data.n)
+        && notOwnerAcct();
+      allow delete: if isOwner() || (signedIn() && request.auth.uid == uid);
+    }
+
     match /config/{doc} {
       allow read: if true;
       allow write: if isOwner();
