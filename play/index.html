@@ -943,6 +943,56 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 .mrItem .btn{width:auto;min-width:92px;margin:0;flex:none}
 .mrItem .btn:disabled{opacity:.7;cursor:default}
 @media (max-aspect-ratio:1/1){.mrPanel{left:10px;right:10px;width:auto;top:auto;height:52%;bottom:max(10px,env(safe-area-inset-bottom))}.mrTitle{font-size:20px}.mrTop .pills{display:none}}
+
+/* ---- round 54: phone fit pass (Ilan's screenshots: banner over the pause menu, big power-up boxes, crowded top bar) ---- */
+#toast{line-height:1.08}#toast small{line-height:1.25;margin-top:4px}
+#hudStack #toast.onCard.show{line-height:1.15}
+#sPause{background:rgba(8,12,30,.86)!important;overflow-y:auto!important;justify-content:safe center}
+#sPause .menuBox{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+#sPause .menuBox>.btn,#sPause .menuBox>.chip{margin:0}
+#sPause .logo{font-size:clamp(38px,12vw,56px)!important;margin-bottom:4px}
+@media (max-height:680px){#sPause .menuBox .btn{padding-top:9px;padding-bottom:9px;font-size:18px}#sPause .logo{font-size:clamp(32px,10vw,44px)!important}}
+#pwSide #hPw{gap:6px}
+#pwSide .hudBox.pw{font-size:20px;min-width:0;padding:4px 6px;gap:3px;line-height:1}
+#pwSide .pw .pbar{width:40px;height:7px}
+#pwSide .hudBox.pw.shieldBox{font-size:22px;padding:5px 7px}
+@media (max-width:480px){
+  .savePill{display:none!important}
+  .simpleHome .iconBtn{width:44px;height:44px;border-radius:14px}
+  .simpleHome .iconBtn .ic{width:24px;height:24px}
+  .simpleHome .mTopR{gap:6px}
+  .mWallet .mCash{font-size:14px!important;padding:3px 5px 3px 4px!important}
+  .mWallet .coinIco,.mWallet .starIco{width:20px;height:20px}
+}
+@media (max-width:360px){.simpleHome .iconBtn{width:40px;height:40px}.simpleHome .mTopR .fsChip{display:none}}
+
+/* round 54: slow-mo slap scene (letterbox bars, big comic word, Ms. Moore's line) */
+#slapCut{position:fixed;inset:0;z-index:8;pointer-events:none;display:none}
+#slapCut.show{display:block}
+#slapCut .scBar{position:absolute;left:0;right:0;top:0;height:11vh;background:#000;transform:translateY(-100%);animation:scIn .3s forwards}
+#slapCut .scBar.b{top:auto;bottom:0;transform:translateY(100%)}
+@keyframes scIn{to{transform:none}}
+#slapCut .scTxt{position:absolute;left:0;right:0;top:15vh;text-align:center;font-family:'Luckiest Guy',sans-serif;font-size:clamp(40px,13vw,84px);color:#ffd60a;-webkit-text-stroke:3px #1d2340;paint-order:stroke fill;text-shadow:0 6px 0 #ef476f;line-height:1}
+#slapCut .scTxt.pop{animation:scPop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes scPop{from{transform:scale(.3) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+#slapCut .scLine{position:absolute;left:12px;right:12px;bottom:calc(11vh + 14px);text-align:center;font:900 clamp(18px,5.4vw,30px)/1.2 system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #1d2340}
+#slapCut .scLine:empty{display:none}
+#slapCut .scLine::before{content:'Ms. Moore: ';color:#ffd60a}
+#slapCut .scSkip{position:absolute;right:12px;bottom:calc(11vh - 46px);pointer-events:auto;background:rgba(255,255,255,.15);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:12px;font:800 14px system-ui;padding:6px 12px}
+body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,body.inSlap #finBtn,body.inSlap #chaseMeter,body.inSlap #goalRail,body.inSlap #hudStack{visibility:hidden}
+
+/* round 54: her room is the Locker now. Five areas: on phones the area buttons scroll sideways in one row so the list keeps its room */
+.mrTabs{grid-template-columns:1fr 1fr 1fr}
+@media (max-aspect-ratio:1/1){.mrTabs{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px;scroll-snap-type:x mandatory}.mrTab{flex:0 0 auto;min-width:128px;scroll-snap-align:start}.mrPanel{height:50%}.mrItem .btn{min-width:80px}}
+@media (max-width:380px){.mrTitle small{display:none}.mrTop .mrBack{padding:8px 10px}}
+
+/* round 54: leaderboard sorting by school level, and groups */
+.seg.boardLvl{margin-top:4px}.seg.boardLvl button{font-size:12px}
+@media (max-width:420px){.seg.boardLvl button{font-size:10.5px;padding-left:4px;padding-right:4px}}
+#groupBox .gRow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+#groupBox .gRow input{flex:1;min-width:120px;text-transform:uppercase;font:800 16px system-ui;padding:8px 10px;border:3px solid var(--ink);border-radius:12px}
+#groupBox .gHint{font-size:12px;opacity:.8;margin:2px 0 6px}
+#groupBox .gSize button.on{background:#ffd60a}
 </style>
 <meta name="description" content="Play Hallway Dash free in your browser: dodge crowds, teachers and bosses in a 3D school hallway. No download needed.">
 <link rel="canonical" href="https://hallwaydash.org/play/">
@@ -1127,7 +1177,7 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
     <div class="setRow"><b>💾 Your save</b><small>Progress saves by itself in this browser / on this phone (device ID <b id="saveDev"></b>). On the website, sign in with Google (tap Saved at the top of the home screen) to carry it to other browsers, or use a save code.</small><div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px;margin-top:4px"><button class="chip" id="saveCopy">📋 Copy save code</button><button class="chip" id="saveFile">⬇️ Download save</button><button class="chip" id="saveLoad">⬆️ Load save code</button></div></div>
     <div class="setRow"><b>🔑 Secret codes</b><div class="frow"><input id="codeIn" maxlength="24" placeholder="Type a code" autocomplete="off" autocapitalize="characters"><button class="btn gold small" id="codeGo">Enter</button></div><small id="codeState"></small><button class="chip" id="bAdmin" style="display:none">🛠 Admin panel</button></div>
     <div class="setRow"><b>🚩 Blocked players</b><small id="blockState"></small><div class="soundRow" style="justify-content:flex-start;flex-wrap:wrap;gap:6px"><button class="chip" id="blockClear">Unblock everyone</button><button class="chip" id="bOwner">🛡 Owner sign-in</button></div></div>
-    <div class="setRow"><b>Controls</b><button class="chip" onclick="toggleControls(true)" style="margin:4px 0">⌨️ Show all controls</button><button class="chip" id="bQuickCtl" style="margin:4px 0 4px 6px">🎮 Quick controls on screen</button><button class="chip" onclick="showScreen(null);startTutorial()" style="margin:4px 0 4px 6px">🎓 Replay tutorial</button><button class="chip" id="bTourAgain" style="margin:4px 0 4px 6px">🗺 App tour</button><button class="chip" id="bBtnEdit" style="margin:4px 0 4px 6px">✋ Move run buttons</button><button class="chip" id="bQuiz" style="margin:4px 0 4px 6px">➗ Pop quizzes (math)</button><div class="soundRow" style="justify-content:flex-start"><button class="chip off" id="bLefty">🫲 Left-handed buttons</button></div><small>Swipe anywhere, even starting on a button. Buttons only react to taps.</small></div>
+    <div class="setRow"><b>Controls</b><button class="chip" onclick="toggleControls(true)" style="margin:4px 0">⌨️ Show all controls</button><button class="chip" id="bQuickCtl" style="margin:4px 0 4px 6px">🎮 Quick controls on screen</button><button class="chip" onclick="showScreen(null);startTutorial()" style="margin:4px 0 4px 6px">🎓 Replay tutorial</button><button class="chip" id="bTourAgain" style="margin:4px 0 4px 6px">🗺 App tour</button><button class="chip" id="bBtnEdit" style="margin:4px 0 4px 6px">✋ Move run buttons</button><button class="chip" id="bQuiz" style="margin:4px 0 4px 6px">➗ Pop quizzes (math)</button><div class="soundRow" style="justify-content:flex-start"><button class="chip off" id="bLefty">🫲 Left-handed buttons</button><button class="chip" id="bSlapCut" style="margin:4px 0 4px 6px">🖐 Teacher slap scenes</button><button class="chip" id="bDblTap" style="margin:4px 0 4px 6px">👟 Double-tap for skates</button></div><small>Swipe anywhere, even starting on a button. Buttons only react to taps.</small></div>
     <div class="setRow" id="remindRow"><b>🔔 Daily reminder</b><div class="soundRow" style="justify-content:flex-start"><button class="chip" id="bRemind">🔔 Remind me once a day</button></div><small>Phone app only. One notification a day when your free spin is ready, skipped if you already played.</small></div>
     <div class="setRow"><b>Power-up timers</b><div class="seg" id="pwSideSeg"><button data-ps="left">Left side</button><button data-ps="right">Right side</button></div><small>Where your power-up timers show during a run.</small></div>
     <div class="setRow"><b>Vibration</b><div class="seg" id="vibeSeg"><button data-v="off">Off</button><button data-v="light">Light</button><button data-v="full">Full</button></div><small>Light = only crashes, bumps and pushes.</small></div>
@@ -1147,9 +1197,11 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 <div class="screen" id="sRanks">
   <div class="panel">
     <div class="topbar"><h2>🏆 Leaderboard</h2><span class="bankPill" id="rBest">0</span></div>
-    <div class="tabs boardTabs"><button class="tab" data-board="school">🏫 My school</button><button class="tab" data-board="region" style="display:none">📍 State</button><button class="tab" data-board="world">🌍 World</button><button class="tab" data-board="schools">🏆 Schools</button><button class="tab" data-board="rivals" style="display:none">⚔️ Campus Rivals</button><button class="tab" data-board="friends">👥 Friends</button><button class="tab" data-board="local">🎒 Classmates</button></div>
+    <div class="tabs boardTabs"><button class="tab" data-board="school">🏫 My school</button><button class="tab" data-board="region" style="display:none">📍 State</button><button class="tab" data-board="world">🌍 World</button><button class="tab" data-board="schools">🏆 Schools</button><button class="tab" data-board="rivals" style="display:none">⚔️ Campus Rivals</button><button class="tab" data-board="friends">👥 Friends</button><button class="tab" data-board="groups">🧑‍🤝‍🧑 Groups</button><button class="tab" data-board="local">🎒 Classmates</button></div>
     <div class="friendBox schoolBox" id="schoolBox"></div>
     <div class="friendBox schoolBox geoBox" id="geoBox" style="display:none"></div>
+    <div class="friendBox schoolBox" id="groupBox" style="display:none"></div>
+    <div class="seg boardLvl" id="boardLvl" style="display:none"><button data-bl="all">Everyone</button><button data-bl="college">🎓 College</button><button data-bl="high">🏫 High school</button><button data-bl="middle">📚 Middle school</button></div>
     <div class="friendBox" id="friendBox"><div>You're <b id="myUser">Runner</b> · friend code <b>#<span id="myCode">------</span></b></div><div style="margin-top:8px" id="chalNow"></div><div class="frow"><button class="btn green small" id="chalLive">⏱ Race now (same time)</button><button class="btn blue small" id="chalNew">🎲 New challenge hallway</button><button class="btn gold small" id="chalCopy">📋 Copy my code</button><button class="btn purple small" id="chalShare">📤 Share / Challenge</button></div><div class="frow" id="refRow" style="display:none"><button class="btn green small" id="refInvite">🎁 Invite a friend</button><small id="refNote" style="flex:1">You both get +$500 and a Mystery Box when they finish a 300 m run.</small></div><small style="display:block;margin:4px 0">Codes work between phones and the browser. A code with a 3rd part (MAYA-5K2-AB3) gives your friend the exact same hallway.</small><div class="frow"><input id="chalIn" maxlength="16" placeholder="e.g. MAYA-5K2" autocomplete="off"><button class="btn gold small" id="chalAdd">Accept</button></div><div class="frow"><input id="friendIn" maxlength="14" placeholder="Friend's username or code" autocomplete="off"><button class="btn blue small" id="friendAdd">Add</button></div><div id="friendPick"></div></div>
     <div class="allBest" id="allBest"></div>
     <div class="seg boardDiff" id="boardDiff"><button data-bd="all">All settings</button><button data-bd="easy">Easy</button><button data-bd="normal">Normal</button><button data-bd="hard">Hard</button><button data-bd="insane">Insane</button></div>
@@ -1198,9 +1250,12 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
     <p>⬆️ <b>Jump</b> over low stuff: trash cans, wet-floor signs, dropped backpacks, mop buckets.</p>
     <p>⬇️ <b>Slide</b> under high stuff: spirit banners, posters kids are carrying, swinging mops.</p>
     <p>↔️ <b>Switch lanes</b> around people: chatting groups, pairs walking and talking, kids at their lockers, classes walking in line, janitor carts, hall monitors and teachers, who may step into your lane yelling "NO RUNNING!"</p>
-    <p>⚡ <b>Agility bonus:</b> everyone starts with full-speed jumps, lane switches and slides. Lighter packs and runners in the Locker Room add agility for good (quicker lane switches and slide recovery), and every power-up you grab adds +10 more for the rest of that run.</p>
+    <p>⚡ <b>Agility bonus:</b> everyone starts with full-speed jumps, lane switches and slides. Lighter packs and runners from Ms. Moore's Room add agility for good (quicker lane switches and slide recovery), and every power-up you grab adds +10 more for the rest of that run.</p>
     <p>🎫 <b>Hall Pass:</b> invincible for 6s. &nbsp;📝 <b>Cheat Sheet:</b> time slows 50%, score keeps full speed. &nbsp;🧃 <b>Juice Box:</b> speed boost + coin magnet.</p>
-    <p>🪙 Coins = $1, 💵 Bills = $5. Spend them in the Locker Room. Bumping something from the side makes you stumble; stumble twice and you get caught!</p>
+    <p>🪙 Coins = $1, 💵 Bills = $5. Spend them in <b>Ms. Moore's Room</b> (the 🖥️ Ms. Moore button): upgrades at her computer stations, and runners, outfits and sidekicks at the lockers in the corner. Bumping something from the side makes you stumble; stumble twice and you get caught!</p>
+    <p>👟 <b>Heel Wheels:</b> tap the 👟 button, or double-tap the hallway with two quick taps in the same spot. Swiping never turns them on by accident, and you can switch double-tap off in Settings.</p>
+    <p>🖐 <b>Teacher slap:</b> now and then, running into a strict teacher plays a slow-mo scene where you slap them out of the way and keep going. Never try it on Ms. Moore: she catches it. Don't mess with the little teacher! (Turn the scenes off in Settings.)</p>
+    <p>🏆 <b>Leaderboards:</b> your school, your state and country, the world, and School vs School. Sort the World and Schools boards by college, high school or middle school, or make a 🧑‍🤝‍🧑 Group for your class, team or friends (2 to 50 people) and share its code.</p>
     <button class="btn gray" data-back>Back</button>
   </div>
 </div>
@@ -2302,7 +2357,21 @@ const QKEY = AUTO_Q ? detectQuality() : save.quality;
 const Q = QUALITY_PRESETS[QKEY];
 let curPr = Q.pr;
 THREE.ColorManagement.legacyMode = false;
-const renderer = new THREE.WebGLRenderer({ canvas: glCanvas, antialias: Q.aa, powerPreference: 'high-performance' });
+// round 54: a browser with 3D graphics turned off (some school Chromebooks, old phones) used to sit on "Loading students…"
+// forever. Now it says why. For testing the menus without 3D, ?debug=1&nogl=1 swaps in a renderer that draws nothing.
+function noGlStub(canvas) { const fn = function () {}; let px;
+  const fixed = { domElement: canvas, getPixelRatio: () => 1, getContext: () => null, capabilities: { getMaxAnisotropy: () => 1, isWebGL2: false, maxTextureSize: 4096 },
+    getSize: v => (v ? v.set(canvas.clientWidth || 1, canvas.clientHeight || 1) : { width: 1, height: 1 }), getDrawingBufferSize: v => (v ? v.set(1, 1) : { width: 1, height: 1 }) };
+  px = new Proxy(fn, { get: (t, k) => k === Symbol.toPrimitive ? () => 0 : k in fixed ? fixed[k] : k === 'then' ? undefined : px, set: () => true, apply: () => px });
+  return px; }
+function makeRenderer(o) {
+  try { return new THREE.WebGLRenderer(o); } catch (e) {
+    if (/[?&]nogl=1\b/.test(location.search)) return noGlStub(o.canvas);
+    const ld = document.getElementById('loading'); if (ld) { const sm = ld.querySelector('small'); if (sm) sm.textContent = 'This browser has 3D graphics turned off'; const bar = ld.querySelector('.ldBar'); if (bar) bar.style.display = 'none';
+      const p = document.createElement('p'); p.style.cssText = 'max-width:320px;text-align:center;font-weight:700;opacity:.85;line-height:1.4;margin:0 16px';
+      p.textContent = 'Hallway Dash needs WebGL. Try turning on "Use graphics acceleration" in your browser settings, updating the browser, or playing on another device.'; ld.appendChild(p); }
+    throw e; } }
+const renderer = makeRenderer({ canvas: glCanvas, antialias: Q.aa, powerPreference: 'high-performance' });
 renderer.outputEncoding = THREE.sRGBEncoding;
 if (Q.shadows) { renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
 renderer.setClearColor(0x1b1f3b);
@@ -4419,7 +4488,7 @@ function syncObjs() {
     if (o.flying) { m.position.set(o.x + o.fx, o.fy, zr); m.rotation.set(o.rot * 0.6, 0, o.rot); continue; }
     m.position.set(o.x, o.y || 0, G.replay ? zr - (G.replayOff || 0) : zr);
     // hide things once they're behind the runner so they never block the camera
-    m.visible = o.z < Q.view + PZ && o.z + (o.len || 0) > PZ - CAMD - 1.5; if (!m.visible) continue;
+    m.visible = o.z < Q.view + PZ && o.z + (o.len || 0) > (G.scene === 'menu' ? PZ + 0.6 : PZ - CAMD - 1.5); if (!m.visible) continue; // round 54: on the home screen the camera sits close, so coins drop out before they pass the runner (they used to fill the screen)
     if (o.wallMats) { const inside = o.z < PZ + CAMD + 1 && o.z + o.len > PZ - 1, op = inside ? 0.22 : 1; for (const mt of o.wallMats) { mt.opacity += (op - mt.opacity) * 0.2; mt.depthWrite = mt.opacity > 0.9; } } // see inside the shortcut tunnel // stays until it's behind the camera
     const sc = clamp((SPAWN_Z + 4 - o.z) / 7, 0.01, 1); m.scale.setScalar(sc);
     if (o.K.anim && !(o.acts && o.acts.length === 0) && !o.knocked && !(o.pushed && o.pushed.t < 0.8)) o.K.anim(o, o.t);
@@ -4736,7 +4805,7 @@ function drawOverlay() {
 let prev = null;
 function ensurePrev() {
   if (!prev) {
-    const r = new THREE.WebGLRenderer({ canvas: $('preview'), antialias: true, alpha: true });
+    const r = makeRenderer({ canvas: $('preview'), antialias: true, alpha: true });
     r.outputEncoding = THREE.sRGBEncoding; r.setPixelRatio(1); r.setSize(300, 300, false);
     const sc = new THREE.Scene(); sc.add(new THREE.HemisphereLight(0xffffff, 0x8888aa, 0.9)); const d = new THREE.DirectionalLight(0xffffff, 0.9); d.position.set(2, 4, 5); sc.add(d);
     const cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
@@ -6560,7 +6629,7 @@ const TUT_STEPS = [
     spawn() { coinLine(P.lane, PZ + 12, PZ + 40); return null; }, ok: () => G.stumble <= 0 },
   { title: 'Grab power-ups!', sub: 'The Hall Pass makes you invincible. Gold Stars revive you.', hint: null,
     spawn() { addObj('gstar', P.lane, PZ + 20, { y: 1.0 }); return addObj('pass', P.lane, PZ + 30, { y: 1.0 }); }, ok: () => G.pw.pass > 0 },
-  { title: 'Put on your Heel Wheels!', sub: 'Double-tap the screen (or press E). Jump for tricks; they save you from one crash.', hint: 'tap', heely: true,
+  { title: 'Put on your Heel Wheels!', sub: 'Tap the 👟 button, or two quick taps on the hallway (or press E). They save you from one crash.', hint: 'tap', heely: true,
     spawn() { save.heelys = Math.max(1, save.heelys || 0); persist(); return addObj('trash', P.lane, PZ + 44); }, ok: () => G.heely > 0 || G.tut.saved },
 ];
 const TUT_CARDS = {
@@ -6570,8 +6639,8 @@ const TUT_CARDS = {
   caught: ['CAUGHT!', 'While someone is chasing you, any other hit gets you caught. Stay clean for 10 seconds to escape.'],
   chase: ['They\'re chasing you!', 'Bumping something from the SIDE doesn\'t end your run, but whatever you hit chases you for 10 seconds. Hit anything else in that time and you\'re caught. Swiping into the lockers does the same.'],
   escaped: ['You escaped!', 'Ten clean seconds and they give up. Nice.'],
-  heely: ['Heel Wheels saved you!', 'The wheels popped off instead of you getting caught. Get more Heel Wheels in the Locker Room or from mystery boxes.'],
-  done: ['You\'re ready!', 'Missions raise your score multiplier, the daily word and login streak give free rewards, and events unlock exclusive runners. +$100 and 1 pair of Heel Wheels to start!']
+  heely: ['Heel Wheels saved you!', 'The wheels popped off instead of you getting caught. Get more Heel Wheels in Ms. Moore\'s Room or from mystery boxes.'],
+  done: ['You\'re ready!', 'Spend your cash in Ms. Moore\'s Room (the 🖥️ button). Missions raise your score multiplier and the daily word gives free rewards. Watch out for Ms. Moore in the hallway: never mess with the little teacher! +$100 and 1 pair of Heel Wheels to start!']
 };
 function startTutorial() {
   startRun('tutorial'); $('tutSkip').classList.add('show');
@@ -7162,7 +7231,7 @@ function startRun(mode, idx) {
   clearObjs(); setCamera(); rebuildPlayer();
   Object.assign(G, { dist: 0, score: 0, coins: 0, nextRow: 30, rowId: 0, rowCount: 0, prevSafe: 0, jz: {}, idleSafe: 0, lastPower: 0, stumble: 0, dying: false, finishSpawned: false, popups: [], lastStarD: -9999, zoneNow: 'hall', cafeT: undefined, shake: 0, flash: 0, paused: false, bellWarned: false, smashed: 0, endT: 0 });
   G.pw = { pass: 0, cheat: 0, energy: 0, spring: 0, gloves: 0 };
-  G.fetchT = 25; G.juiced = false; G.foxSaved = false; G.loadoutDone = false; G.replayBuf = new ReplayRing(300);
+  G.fetchT = 25; G.juiced = false; G.foxSaved = false; G.slapUsed = false; G.loadoutDone = false; G.replayBuf = new ReplayRing(300);
 G.lastQuiz = 0; G.lastShortcut = 0; G.lastLetter = -999; G.tpStart = undefined; G.tpPushed = G.tpLane = G.tpBump = false;
   G.adminSlow = false; G.chain = 0; G.chainT = 0; G.bestChain = 0; G.comboBonus = 0; G.hunt = null; G.nextHunt = 1400 + Math.random() * 600;
   G.runT = 0; if (save.ghost) { delete save.ghost; }
@@ -7601,7 +7670,7 @@ window.addEventListener('keydown', e => {
 // direction (left then up = lane change + jump) without lifting. Same direction again needs a fresh swipe, so a long
 // drag can't skip two lanes by accident.
 let touch = null;
-window.addEventListener('touchstart', e => { initAudio(); if (G.scene !== 'play' || G.paused) return; if (touch && e.touches) { for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === touch.id) return; } /* first finger still down: ignore the extra one */ const t = e.changedTouches[0]; touch = { id: t.identifier, x: t.clientX, y: t.clientY, t0: e.timeStamp || performance.now(), done: false, last: '' }; }, { passive: true });
+window.addEventListener('touchstart', e => { initAudio(); if (G.scene !== 'play' || G.paused) return; if (touch && e.touches) { for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === touch.id) return; } /* first finger still down: ignore the extra one */ const t = e.changedTouches[0]; touch = { id: t.identifier, x: t.clientX, y: t.clientY, sx: t.clientX, sy: t.clientY, ts: performance.now(), t0: e.timeStamp || performance.now(), done: false, last: '', onUi: !!(e.target && e.target.closest && e.target.closest('button, a, input, .hud button, .btn, .chip, [onclick], #pwSide, #pwBtns')) }; }, { passive: true });
 function touchOf(e) { if (!touch) return null; const l = e.changedTouches; for (let i = 0; i < l.length; i++) if (l[i].identifier === touch.id) return l[i]; return null; }
 window.addEventListener('touchmove', e => {
   const t = touchOf(e); if (!t) return;
@@ -7613,13 +7682,29 @@ window.addEventListener('touchmove', e => {
     if (a === touch.last) return; touch.last = a; touch.done = true; G.swipeAt = performance.now(); act(a);
   }
 }, { passive: true });
-window.addEventListener('touchend', e => { if (!touchOf(e) && touch && e.touches && e.touches.length) return; if (touch && !touch.done && G.scene === 'play') { const now = performance.now(); if (now - lastTap < 320) { useHeelys(); lastTap = 0; } else lastTap = now; } touch = null; }, { passive: true });
+// Double-tap for skates has to be on purpose: two SHORT, STILL taps on the open play area (not on a button), close
+// together in time (under 300 ms apart) and in place (within 60 px), with no swipe just before. A tap that lingers,
+// drifts, lands on a button, or comes right after a swipe never counts, so fast swiping can't turn skates on.
+let lastTapPos = null;
+window.addEventListener('touchend', e => {
+  if (!touchOf(e) && touch && e.touches && e.touches.length) return;
+  const t = touchOf(e);
+  if (touch && t && !touch.done && !touch.onUi && G.scene === 'play' && !G.paused && !(G.countdown > 0)) {
+    const now = performance.now(), held = now - touch.ts, moved = Math.hypot(t.clientX - touch.sx, t.clientY - touch.sy);
+    const clean = !save.dblTapOff && held < 220 && moved < 14 && !(now - (G.swipeAt || 0) < 350);
+    if (!clean) { lastTap = 0; lastTapPos = null; }
+    else if (lastTap && now - lastTap < 300 && lastTapPos && Math.hypot(t.clientX - lastTapPos.x, t.clientY - lastTapPos.y) < 60) { useHeelys(); lastTap = 0; lastTapPos = null; }
+    else { lastTap = now; lastTapPos = { x: t.clientX, y: t.clientY }; }
+  } else if (touch && touch.done) { lastTap = 0; lastTapPos = null; }
+  touch = null;
+}, { passive: true });
 window.addEventListener('touchcancel', () => { touch = null; }, { passive: true });
 document.addEventListener('touchmove', e => { if (G.scene === 'play' && !G.paused) e.preventDefault(); }, { passive: false });
 // mouse drag swipe for desktop testing
 let mdown = null;
 glCanvas.addEventListener('mousedown', e => { initAudio(); mdown = { x: e.clientX, y: e.clientY }; });
-glCanvas.addEventListener('dblclick', () => useHeelys());
+let lastTouchAt = 0; window.addEventListener('touchstart', () => { lastTouchAt = performance.now(); }, { passive: true, capture: true });
+glCanvas.addEventListener('dblclick', () => { if (performance.now() - lastTouchAt < 1500) return; /* a phone's own double-tap event, already handled above */ useHeelys(); });
 window.addEventListener('mouseup', e => { if (!mdown) return; const dx = e.clientX - mdown.x, dy = e.clientY - mdown.y; mdown = null; if (Math.max(Math.abs(dx), Math.abs(dy)) < 25) return; if (Math.abs(dx) > Math.abs(dy)) act(dx > 0 ? 'right' : 'left'); else act(dy > 0 ? 'slide' : 'jump'); });
 // leaving the tab/window pauses the run. On the phone app it counts you back in by itself (3-2-1); in a browser it
 // stays on the pause screen until you press Resume, so you never come back to a crash
@@ -7641,6 +7726,7 @@ window.addEventListener('pagehide', appHidden);
 window.addEventListener('blur', () => { if (G.adOpen) return; if (IS_WEB) autoPause(); if (document.hidden) appHidden(); });
 
 function togglePause(force) {
+  try { if (!G.paused) { clearTimeout(toastTimer); $('toast').classList.remove('show'); } } catch (e) {} // round 54: clear any banner as the pause menu opens
   if (G.scene !== 'play') return;
   G.paused = force !== undefined ? force : !G.paused;
   if (G.paused) showScreen('sPause'); else showScreen(null);
@@ -8019,7 +8105,7 @@ function updateHUD() {
   const pws = [['gloves', '🥊', '#ff7b00', GLOVES_T], ['spring', '🦘', '#3ccf6e', 10], ['pass', '🎫', '#ffd60a', pwTime('pass') + 2], ['cheat', '✈️', '#9bf6ff', pwTime('cheat') + 3], ['energy', '🧃', '#ff8fab', pwTime('energy') + 3]];
   if (G.heely > 0) html += '<div class="hudBox pw' + (G.heely < 3 ? ' low' : '') + '">👟<div class="pbar"><i style="width:' + (G.heely / (G.heelyMax || HEELY_TIME) * 100).toFixed(0) + '%;background:#ffb703"></i></div></div>';
   for (const [k, ic, col, d] of pws) if (G.pw[k] > 0) html += '<div class="hudBox pw' + (G.pw[k] < 2 ? ' low' : '') + '">' + ic + '<div class="pbar"><i style="width:' + (G.pw[k] / d * 100).toFixed(0) + '%;background:' + col + '"></i></div></div>';
-  if (G.shield) html += '<div class="hudBox pw">🛡 Shield</div>'; }
+  if (G.shield) html += '<div class="hudBox pw shieldBox" title="Shield">🛡</div>'; }
   // being chased now shows as the HALL MONITOR bar at the top of the screen (round 18)
   if (hudCache.pw !== html) { hudCache.pw = html; $('hPw').innerHTML = html; $('pwSide').classList.toggle('show', !!html); }
 }
@@ -8057,7 +8143,8 @@ function toast(title, sub, ms) {
   if (save.msgsOff && G.scene === 'play' && !/REVIVE|BACK IN|PAUSED|GO!|FINISH|LATE|HUNTING/i.test(title)) return; // in-run messages muted (🔔 button)
   layoutStack(true); const el = $('toast'); el.innerHTML = ''; el.appendChild(document.createTextNode(title));
   if (sub) { const s = document.createElement('small'); s.textContent = sub; el.appendChild(s); }
-  el.classList.toggle('onCard', G.scene !== 'play' && !!curScreen); // playtest fix: over a menu card (e.g. the game-over score) it gets a dark backing so it doesn't mash into the card's text
+  if (G.paused && G.scene === 'play' && !/PAUSED|BACK IN|REVIVE/i.test(title)) return; // round 54: nothing pops over the pause menu (a record banner was covering Restart on phones)
+  el.classList.toggle('onCard', (G.scene !== 'play' && !!curScreen) || !!G.paused); // playtest fix: over a menu card (e.g. the game-over score) it gets a dark backing so it doesn't mash into the card's text
   el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), ms || 1500);
 }
 
@@ -12098,6 +12185,314 @@ for (const [id, bid, label] of [['racewalk', 'bRaceWalk', 'Race Walk'], ['cutup'
 // "beat my time" links straight into a mode: /play/?rw and /play/?cut (they wait for the home screen like the other links)
 try { const q = new URLSearchParams(location.search), k = q.has('rw') ? 'rw' : q.has('cut') ? 'cut' : null; if (k) { q.delete(k); history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); runDeepLink({ kind: k }); } } catch (e) {}
 { const od0 = openDeepLink; openDeepLink = function (dl) { if (dl && (dl.kind === 'rw' || dl.kind === 'cut')) { const id = dl.kind === 'rw' ? 'racewalk' : 'cutup'; toast(FUN[id].icon + ' ' + FUN[id].name.toUpperCase(), 'Someone challenged you. Go!', 1600); setTimeout(() => startFun(id), 900); return; } return od0.apply(this, arguments); }; }
+
+/* ===================== ROUND 54: SLOW-MO TEACHER SLAP =====================
+   Now and then, when you run straight into a strict teacher, the camera cuts to a side view in slow motion and you
+   slap them out of the way (cartoon style: they spin off, nobody gets hurt) and the run goes on. Ms. Moore is the one
+   teacher it never works on: she catches the slap mid-air, says "Don't mess with the little teacher!", and with an air
+   slap (she never touches you) the gust blows you into the lockers. That ends the run.
+   When: only on a head-on crash into a teacher, never in the tutorial, the level maker, Hardcore or while being caught.
+   At most once per run for the save, and never when a shield, skates or another save would have caught it anyway. */
+const SLAP_TEACHERS = { teacher: 1, professor: 1, coach: 1 };
+let SLAP = null;
+function slapOtherSave() { return !!(G.shield || G.heely > 0 || (adminOn() && ADM.god) || (petDef().help === 'guard' && !G.foxSaved && G.mode !== 'maker') || (G.easyRun && !G.frSaved && G.dist < 900)); }
+function slapWanted(o) {
+  if (!o || !o.mesh || G.scene !== 'play' || G.dying || G.caught || G.replay || G.photo) return false;
+  if (G.mode === 'tutorial' || G.mode === 'maker' || save.slapCut === false) return false;
+  if (o.kind === 'moore') return !slapOtherSave() && Math.random() < 0.6;
+  if (!SLAP_TEACHERS[o.kind] || G.fun === 'hardcore' || G.slapUsed || slapOtherSave() || G.dist < 120) return false;
+  return Math.random() < 0.4;
+}
+function slapUi(on) {
+  let el = $('slapCut');
+  if (!el) { el = document.createElement('div'); el.id = 'slapCut'; el.innerHTML = '<i class="scBar"></i><i class="scBar b"></i><div class="scTxt"></div><div class="scLine"></div><button type="button" class="scSkip">Skip ▶</button>'; document.body.appendChild(el);
+    el.querySelector('.scSkip').onclick = e => { e.stopPropagation(); if (SLAP) SLAP.skip = true; }; }
+  el.classList.toggle('show', !!on); document.body.classList.toggle('inSlap', !!on);
+  if (!on) { el.querySelector('.scTxt').textContent = ''; el.querySelector('.scLine').textContent = ''; }
+  return el;
+}
+function slapSay(txt, line) { const el = slapUi(true); const t = el.querySelector('.scTxt'); t.textContent = txt || ''; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); if (line !== undefined) el.querySelector('.scLine').textContent = line; }
+function startSlap(o, msg) {
+  const moore = o.kind === 'moore', side = P.x <= 0 ? 1 : -1; // camera on the roomier side of the hall
+  SLAP = { o, msg, moore, side, t: 0, step: 0, px: P.x, py: P.y, tx: o.x, flyX: 0, flyY: 0, rot: 0, pFly: 0, dur: moore ? 3.6 : 2.3 };
+  o.knocked = true; o.ignore = true; o.vz = 0; clearChase && clearChase();
+  if (!moore) G.slapUsed = true;
+  slapUi(true); slapSay('SLOW-MO', '');
+  sfx('whistle'); vibrate(40);
+}
+function slapEnd() {
+  const S = SLAP; if (!S) return; SLAP = null; slapUi(false);
+  camera.fov = baseFov; camera.updateProjectionMatrix();
+  const st = stats(); st.slaps = (st.slaps || 0) + (S.moore ? 0 : 1); if (S.moore) st.mooreCaught = (st.mooreCaught || 0) + 1;
+  if (S.moore) { // the gust put you in the lockers: the run ends there
+    P.x = S.side * -(HW - 0.55); P.lane = S.side > 0 ? -1 : 1;
+    crashRaw54(S.o, "Ms. Moore caught your slap, said \"Don't mess with the little teacher!\" and her air slap blew you into the lockers.");
+    return;
+  }
+  const o = S.o; o.flying = true; o.fx = S.flyX; o.fy = S.flyY; o.rot = S.rot; o.fvx = -S.side * 9; o.fvy = 4; // keeps spinning off down the hall
+  G.pw.pass = Math.max(G.pw.pass || 0, 1.4); G.stumble = 0; P.x = S.px; P.y = S.py;
+  const pts = 150; G.score += pts * scoreMult(); addChain(2); popup('TEACHER SLAPPED ASIDE! +' + pts, '#ffd60a'); sfx('power');
+  try { mission('slaps', 1); } catch (e) {}
+}
+var crashRaw54 = crash;
+{ const cr0 = crash; crashRaw54 = cr0; crash = function (o, msg) { if (SLAP) return; if (slapWanted(o)) { startSlap(o, msg); return; } return cr0.apply(this, arguments); }; }
+{ const up0 = update; update = function (dt) {
+  if (!SLAP || G.scene !== 'play') return up0.apply(this, arguments);
+  const S = SLAP; if (G.adOpen || G.paused) return;
+  // the scene runs in real time; what's on screen moves at slow-mo speed between the wind-up and the hit
+  S.t += dt * (S.skip ? 6 : 1); G.t += dt; if (G.shake > 0) G.shake -= dt; if (G.flash > 0) G.flash -= dt;
+  const slow = S.t < 0.45 ? 0.6 : S.t < 1.7 ? 0.22 : 0.7, w = dt * slow * (S.skip ? 4 : 1);
+  if (!S.moore) {
+    if (S.step === 0 && S.t > 0.7) { S.step = 1; slapSay('SLAP!'); sfx('smash'); G.flash = 0.35; G.shake = 0.25; vibrate(60); S.o.say = pick(['MY GRADEBOOK!', 'Whoa-oa-oa!', 'DETENTION... later!', 'My coffee!']); S.o.shout = 3; S.vx = -S.side * 9; S.vy = 7; }
+    if (S.step >= 1) { S.flyX += S.vx * w; S.flyY += S.vy * w; S.vy -= 25 * w; S.rot += 8 * w; if (S.flyY < 0 && S.vy < 0) { S.flyY = 0; S.vy = 0; } }
+    if (S.step === 1 && S.t > 1.4) { S.step = 2; slapSay('OUT OF THE WAY!'); }
+  } else {
+    if (S.step === 0 && S.t > 0.75) { S.step = 1; slapSay('✋ CAUGHT!', "Don't mess with the little teacher!"); sfx('clang'); G.shake = 0.15; vibrate(50); }
+    if (S.step === 1 && S.t > 2.05) { S.step = 2; slapSay('AIR SLAP!'); sfx('whistle'); G.flash = 0.25; }
+    if (S.step >= 2) { S.pFly = Math.min(1, S.pFly + w * 3.2); if (S.step === 2 && S.pFly >= 1) { S.step = 3; slapSay('CLANG!'); sfx('clang'); sfx('locker'); G.shake = 0.5; vibrate(160); } }
+  }
+  if (S.t >= S.dur) slapEnd();
+}; }
+{ const rd0 = render; render = function () {
+  if (!SLAP || G.scene !== 'play') return rd0.apply(this, arguments);
+  const S = SLAP, o = S.o, rdt = FRAME_DT0 > 0 ? FRAME_DT0 : 1 / 60, slow = S.t < 0.45 ? 0.6 : S.t < 1.7 ? 0.22 : 0.7, adt = rdt * slow;
+  try { updParts(adt); } catch (e) {}
+  // the runner: wind up and swing (the shove clip, played slowly), or get blown into the lockers
+  const pp = player, a = pp.act; pp.root.rotation.y = Math.PI; pp.wrap.rotation.set(0, 0, 0);
+  let px = S.px, py = S.py;
+  if (S.moore && S.step >= 2) { const k = S.pFly, e = k * k * (3 - 2 * k), tx = S.side * -(HW - 0.55); px = lerp(S.px, tx, e); py = S.py + Math.sin(k * Math.PI) * 0.9; pp.wrap.rotation.set(0, 0, -S.side * e * 1.1); a.pose(S.step >= 3 ? 'die' : 'hit', 1, 0.1); }
+  else if (S.moore && S.step === 1) a.pose('idle', 0.4, 0.2); // frozen mid-slap: she has your hand
+  else a.pose('push', S.moore ? 0.9 : 1.1, 0.12);
+  pp.wrap.position.set(px, py, 0); a.update(adt);
+  // the teacher stands right in front of you for the shot
+  const tz = -1.05, m = o.mesh;
+  if (m) {
+    m.visible = true; m.scale.setScalar(1);
+    if (!S.moore) { m.position.set(S.tx + S.flyX, S.flyY, tz - S.flyY * 0.15); m.rotation.set(S.rot * 0.6, 0, S.rot); if (o.acts && o.acts[0]) { o.acts[0].pose(S.step >= 1 ? 'hit' : 'idle', 1, 0.1); } }
+    else { m.position.set(S.tx, 0, tz); m.rotation.set(0, 0, 0); if (o.acts && o.acts[0]) o.acts[0].pose(S.step === 1 ? 'talk' : S.step >= 2 ? 'push' : 'idle', S.step >= 2 ? 1.2 : 1, 0.12); }
+    if (o.acts) for (const ac of o.acts) ac.update(adt);
+  }
+  // side-on camera at hip height, a little in front so both faces show
+  const mx = (px + S.tx) / 2, k = Math.min(1, S.t / 0.35), e = k * k * (3 - 2 * k);
+  const portrait = W < H, dist = portrait ? 5.6 : 4.4;
+  const cx = mx + S.side * dist, cy = 1.3, cz = -0.25 + (S.moore && S.step >= 2 ? 0.3 : 0);
+  camera.fov = lerp(baseFov, portrait ? 52 : 40, e); camera.updateProjectionMatrix();
+  camera.position.set(lerp(CAMX, Math.max(-HW + 0.3, Math.min(HW - 0.3, cx)), e) + (G.shakeX || 0), lerp(Math.min(CAMY, WALLH - 1.2), cy, e) + (G.shakeY || 0), lerp(CAMD, cz, e));
+  camera.lookAt(lerp(CAMX, mx, e), lerp(1.2, 1.05, e), lerp(-4, -0.5, e));
+  renderer.render(scene, camera);
+  try { octx.clearRect(0, 0, W, H); } catch (e) {}
+}; }
+// tapping anywhere during the scene skips to the end
+window.addEventListener('pointerdown', e => { if (SLAP && SLAP.t > 0.6 && !(e.target && e.target.closest && e.target.closest('.scSkip'))) SLAP.skip = true; }, { passive: true });
+{ const act0 = act; act = function () { if (SLAP) return; return act0.apply(this, arguments); }; } // no lane changes or jumps queue up while the scene plays
+{ const uh0 = useHeelys; useHeelys = function () { if (SLAP) return; return uh0.apply(this, arguments); }; }
+// leaving a run mid-scene (quit, ad, revive screen) never leaves it half-played
+{ const gm0 = goMenu; goMenu = function () { if (SLAP) { SLAP = null; slapUi(false); } return gm0.apply(this, arguments); }; }
+
+// settings: slap scenes on/off, and the double-tap skates shortcut on/off (the 👟 button always works)
+function syncSlapChips() { const a = $('bSlapCut'), b = $('bDblTap'); if (a) a.classList.toggle('off', save.slapCut === false); if (b) b.classList.toggle('off', save.dblTapOff === true); }
+if ($('bSlapCut')) $('bSlapCut').onclick = () => { save.slapCut = save.slapCut === false; persist(); syncSlapChips(); sfx('click'); toast(save.slapCut === false ? 'Slap scenes off' : 'Slap scenes on', '', 900); };
+if ($('bDblTap')) $('bDblTap').onclick = () => { save.dblTapOff = !save.dblTapOff; persist(); syncSlapChips(); sfx('click'); toast(save.dblTapOff ? 'Double-tap skates off' : 'Double-tap skates on', save.dblTapOff ? 'Use the 👟 button instead' : 'Two quick taps on the hallway', 1200); };
+{ const bs0 = buildSettings; buildSettings = function () { const r = bs0.apply(this, arguments); try { syncSlapChips(); } catch (e) {} return r; }; }
+
+/* ===================== ROUND 54: MS. MOORE'S ROOM REPLACES THE LOCKER ROOM =====================
+   The Locker button (and "Locker Room" on the score screen) now walk you into Ms. Moore's Room. She's the chill teacher,
+   so her room is where you shop: the four upgrade stations, plus a 5th area, a row of lockers in the corner, for your
+   runners, outfits, sidekicks and the rest (it opens the same screens the Locker Room had, and Back brings you to her room).
+   Every area has its name on a sign standing just below it, sized to fit, and you can tap an area in the 3D room itself. */
+MR_STATIONS.push({ id: 'locker', n: 5, name: 'My Locker', ico: '🔐', col: '#ef476f', x: 4.15, z: -4.45, locker: true, items: () => [],
+  line: 'Station 5 is your locker: runners, outfits, sidekicks and more. Looking sharp!' });
+const MR_LOCKER_LINKS = [['char', '🏃', 'Runners', 'Pick who runs'], ['inv', '👕', 'Outfits & My Locker', 'Your outfits and items'], ['pet', '🐾', 'Sidekicks', 'A buddy that runs with you'],
+  ['hat', '🧢', 'Hats', ''], ['shoe', '👟', 'Shoes', ''], ['pack', '🎒', 'Backpacks', ''], ['trail', '✨', 'Trails', ''], ['wheel', '🛞', 'Skate wheels', ''], ['plane', '✈️', 'Paper planes', ''], ['hall', '🏫', 'Hallway style', 'Paint your school']];
+function mrLabelTex(s) {
+  return canvasTex('mrLbl' + s.id, 512, 150, (x, w, h) => {
+    x.fillStyle = '#1b1f3b'; x.beginPath(); x.roundRect ? x.roundRect(4, 4, w - 8, h - 8, 26) : x.rect(4, 4, w - 8, h - 8); x.fill();
+    x.fillStyle = s.col; x.beginPath(); x.roundRect ? x.roundRect(14, 14, w - 28, h - 28, 18) : x.rect(14, 14, w - 28, h - 28); x.fill();
+    x.fillStyle = '#fff'; x.beginPath(); x.arc(72, h / 2, 40, 0, 7); x.fill(); fitText(x, String(s.n), 72, h / 2 + 3, 60, 56, '#1b1f3b');
+    fitText(x, s.name.toUpperCase(), 300, 60, 360, 50, '#fff', '#1b1f3b');
+    fitText(x, s.locker ? 'RUNNERS · OUTFITS · PETS' : s.boost ? 'ONE-RUN BOOSTS' : 'TAP TO UPGRADE', 300, 112, 330, 26, '#ffe066');
+  });
+}
+function mrStandSign(parent, s, x, z) { // a sign on two little legs, standing on the floor just in front of (below) the area
+  const g = grp(parent, x, 0, z); g.rotation.x = -0.18;
+  box(g, 0.05, 0.42, 0.05, '#495057', -0.7, 0.21, 0); box(g, 0.05, 0.42, 0.05, '#495057', 0.7, 0.21, 0);
+  mesh(GEO.plane, new THREE.MeshBasicMaterial({ map: mrLabelTex(s) }), g, 0, 0.5, 0.03, 1.75, 0.51, 1);
+  return g;
+}
+{ const b0 = buildMooreRoom; buildMooreRoom = function () {
+  const extra = MR_STATIONS.splice(4); let R; try { R = b0.apply(this, arguments); } finally { MR_STATIONS.push(...extra); }
+  for (const x of R.userData.st) { // swap the flat floor painting for a standing, fitted sign below each station
+    const flat = mrSignTex(x.s); x.g.traverse(m => { if (m.material && m.material.map === flat) m.visible = false; });
+    x.label = mrStandSign(x.g, x.s, 0, 1.55);
+  }
+  for (const s of extra) { // the locker corner: a row of four lockers against the front wall, right of the whiteboard
+    const g = grp(R, s.x, 0, s.z), d = grp(g), cols = ['#7b2cbf', '#3a8dff', '#7b2cbf', '#3a8dff'];
+    const mat = mesh(GEO.plane, new THREE.MeshBasicMaterial({ color: s.col, transparent: true, opacity: 0.2, depthWrite: false }), g, 0, 0.012, 0.55, 2.4, 1.6, 1); mat.rotation.x = -Math.PI / 2;
+    cols.forEach((c, i) => { const lx = -0.78 + i * 0.52; box(d, 0.5, 1.95, 0.46, c, lx, 0.975, -0.6); box(d, 0.44, 1.85, 0.02, c, lx, 0.975, -0.36);
+      for (let v = 0; v < 3; v++) box(d, 0.26, 0.025, 0.01, '#1b1f3b', lx, 1.7 - v * 0.06, -0.345); box(d, 0.04, 0.12, 0.03, '#d9d9d9', lx + 0.15, 1.0, -0.34); });
+    box(d, 2.1, 0.06, 0.5, '#1b1f3b', 0, 1.98, -0.6); // top trim
+    const bench = grp(d, 0, 0, 0.35); box(bench, 1.6, 0.07, 0.34, '#c58940', 0, 0.42, 0); box(bench, 0.07, 0.42, 0.3, '#6f4a28', -0.7, 0.21, 0); box(bench, 0.07, 0.42, 0.3, '#6f4a28', 0.7, 0.21, 0);
+    const label = mrStandSign(g, s, 0, 1.0);
+    R.userData.st.push({ s, g, d, mons: [], mat, label });
+  }
+  return R;
+}; }
+// tapping an area in the 3D room picks it (the panel's tabs still work the same)
+let MR_HIT = [];
+{ const r0 = renderMooreRoom; renderMooreRoom = function (dt) {
+  r0.apply(this, arguments);
+  try { // where each area sits on screen, with the same picture shift the room used
+    const pn = document.querySelector('#sMoore .mrPanel'), pr = pn && pn.getBoundingClientRect(), portrait = W < H;
+    if (pr && pr.width) { if (portrait) camera.setViewOffset(W, H, 0, Math.max(0, H - pr.top) / 2, W, H); else camera.setViewOffset(W, H, Math.max(0, W - pr.left) / 2, 0, W, H); camera.updateProjectionMatrix(); }
+    MR_HIT = MR_STATIONS.map((s, i) => { _mrV.set(s.x, 0.9, s.z + (s.locker ? 0 : 0.2)).add(MR_POS); const [sx, sy, , vz] = projWorld(_mrV); return { i, sx, sy, ok: vz < 1 }; });
+    camera.clearViewOffset(); camera.updateProjectionMatrix();
+  } catch (e) {}
+}; }
+$('sMoore').addEventListener('click', e => {
+  if (e.target.closest('.mrPanel, .mrTop, button')) return;
+  let best = null, bd = 1e9; for (const h of MR_HIT) { if (!h.ok) continue; const d = Math.hypot(h.sx - e.clientX, h.sy - e.clientY); if (d < bd) { bd = d; best = h; } }
+  if (best && bd < Math.max(110, Math.min(W, H) * 0.18)) { sfx('click'); mrSel = best.i; mooreSays(MR_STATIONS[best.i].line); mrRender(); }
+});
+// station 5's panel: shortcuts into the outfit screens
+let mrFromLocker = false;
+function mrOpenShopTab(tab) { mrFromLocker = true; shopTab = tab; document.querySelectorAll('#sShop .tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab)); buildShop(); showScreen('sShop'); }
+{ const mr0 = mrRender; mrRender = function () {
+  mr0.apply(this, arguments);
+  const tabs = $('mrTabs'); if (tabs) [...tabs.children].forEach((b, i) => { const s = MR_STATIONS[i]; if (s && s.locker) b.querySelector('small').textContent = 'Runners & outfits'; });
+  const s = MR_STATIONS[Math.max(0, mrSel)]; if (!s || !s.locker) return;
+  const box = $('mrItems'); box.innerHTML = '';
+  for (const [tab, ic, name, sub] of MR_LOCKER_LINKS) {
+    if (!document.querySelector('#sShop .tab[data-tab="' + tab + '"]')) continue;
+    const d = document.createElement('div'); d.className = 'item mrItem';
+    d.innerHTML = '<div class="mrIco"></div><div class="mrTxt"><b></b><small></small></div>'; d.querySelector('.mrIco').textContent = ic; d.querySelector('b').textContent = name; d.querySelector('small').textContent = sub;
+    const b = document.createElement('button'); b.className = 'btn small blue'; b.textContent = 'Open ›'; b.onclick = ev => { ev.stopPropagation(); sfx('click'); mrOpenShopTab(tab); };
+    d.onclick = () => b.click(); d.appendChild(b); box.appendChild(d);
+  }
+}; }
+// Back from an outfit screen opened here returns to her room, at the locker
+{ const gm0 = goMenu; goMenu = function () { const back = mrFromLocker && curScreen === 'sShop'; mrFromLocker = false; const r = gm0.apply(this, arguments); if (back) openMoore(4); return r; }; }
+// the Locker button and the score screen's "Locker Room" now open her room
+$('bShop').onclick = () => { initAudio(); openMoore(save.mooreSeen ? Math.max(0, Math.min(mrSel, MR_STATIONS.length - 1)) : 0); };
+{ const lb = $('bShop').querySelector('span'); if (lb) lb.textContent = 'Ms. Moore'; }
+$('bOverShop').textContent = "Ms. Moore's Room";
+$('bOverShop').onclick = () => { sfx('click'); G.scene = 'menu'; clearObjs(); Object.assign(P, { y: 0, slide: 0, fall: 0 }); goMenu(); openMoore(0); };
+try { const t = TOUR_STEPS.find(r => r[0] === 'bShop'); if (t) { t[1] = "Ms. Moore's Room"; t[2] = 'Upgrades, runners, outfits and pets, all in her room.'; } } catch (e) {}
+
+/* ===================== ROUND 54: LEADERBOARD SORTING + GROUPS =====================
+   1. School level: on the World and Schools boards, a row of chips (Everyone · College · High school · Middle school)
+      keeps only runners / schools of that kind. A school's level comes from its kind (college) or its name ("... Middle
+      School", "Junior High", "... High School", "Academy"); a school whose name doesn't say stays under Everyone.
+   2. Groups: make a group of 2 to 50 people (you pick the size), share its 6-letter code, and the Groups tab ranks just
+      the people in it. Names come from word lists, members are signed-in players 13+ (the online boards are already off for
+      younger players, so no group ever holds a child's details). Needs the groups/ rules in firestore.rules deployed;
+      until then the tab says so instead of failing. Country and state boards were already here (📍 tab). */
+let boardLvl = 'all';
+function schoolLevel(s) {
+  if (!s) return ''; if (s.kind === 'college') return 'college';
+  const n = ' ' + String(s.name || '').toLowerCase() + ' ';
+  if (/ middle | junior high | jr\.? high | intermediate | ms /.test(n)) return 'middle';
+  if (/ high | hs | secondary | prep | academy /.test(n)) return 'high';
+  if (/ college | university | univ | institute | community /.test(n)) return 'college';
+  return '';
+}
+const schoolLevelId = id => { const s = id && SCHOOLS.list.find(x => x.id === id); return s ? schoolLevel(s) : ''; };
+const LVL_NAME = { college: 'college', high: 'high school', middle: 'middle school' };
+function syncBoardLvl() {
+  const el = $('boardLvl'); if (!el) return; const on = Online.ready() && (boardMode === 'world' || boardMode === 'schools');
+  el.style.display = on ? '' : 'none'; el.querySelectorAll('[data-bl]').forEach(b => b.classList.toggle('on', b.dataset.bl === boardLvl));
+}
+document.querySelectorAll('#boardLvl [data-bl]').forEach(b => b.onclick = () => { boardLvl = b.dataset.bl; sfx('click'); loadSchools().catch(() => {}).then(() => buildBoard()); });
+{ const pb0 = platBox; platBox = function (rows, redraw) { rows = pb0.apply(this, arguments); if (boardLvl !== 'all' && boardMode === 'world') rows = rows.filter(r => schoolLevelId(r.sch) === boardLvl); return rows; }; }
+{ const ds0 = divSchools; divSchools = function () { if (boardLvl !== 'all' && boardMode === 'schools' && curScreen === 'sRanks') return SCHOOLS.list.filter(s => schoolLevel(s) === boardLvl); return ds0.apply(this, arguments); }; }
+{ const sv0 = svsLoad; svsLoad = async function () { const r = await sv0.apply(this, arguments); if (r && boardLvl !== 'all' && boardMode === 'schools') return r.filter(t => schoolLevelId(t.id) === boardLvl); return r; }; }
+
+// ---- groups ----
+const GROUP_SIZES = [2, 3, 5, 10, 20, 30, 50];
+const GRP = { sel: null, rows: null, doc: null, size: 5 };
+const myGroups = () => (save.groups = (save.groups || []).filter(g => teamCodeOk(g.code)).slice(0, 6));
+function groupNameNew() { return pick(TEAM_ADJ) + ' ' + pick(['Crew', 'Squad', 'Club', 'Gang', 'Team', 'Pack', 'Bunch', 'Posse']); }
+async function groupGet(code) { const a = await Online.token(); const d = await fsReq('GET', docPath('groups', code), a.idToken); const o = fsDoc(d); o.m = ((d.fields.m || {}).arrayValue || {}).values ? d.fields.m.arrayValue.values.map(v => v.stringValue) : []; return o; }
+async function groupMake(max) {
+  if (!Online.ready()) return; const a = await Online.token(); await ensureDiv().catch(() => {});
+  const name = groupNameNew();
+  for (let k = 0; k < 4; k++) {
+    const code = teamCodeNew();
+    try {
+      await fsReq('POST', ':commit', a.idToken, { writes: [{ update: { name: docName('groups', code), fields: Object.assign(fsEnc({ name, div: myDiv(), host: a.uid, max }), { m: { arrayValue: { values: [{ stringValue: a.uid }] } } }) },
+        updateTransforms: [{ fieldPath: 'ts', setToServerValue: 'REQUEST_TIME' }], currentDocument: { exists: false } }] });
+      myGroups().unshift({ code, name }); save.groups = save.groups.slice(0, 6); persist(); GRP.sel = code; sfx('win');
+      toast('Group made: ' + name, 'Code ' + code + ' · up to ' + max + ' people', 2400); return code;
+    } catch (e) { if (e.status === 409) continue; groupErr(e); return null; }
+  }
+  return null;
+}
+async function groupJoin(raw) {
+  const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!teamCodeOk(code)) { sfx('deny'); toast('Group codes are 6 letters and numbers', 'Like K7QF3M', 1600); return; }
+  if (myGroups().find(g => g.code === code)) { GRP.sel = code; buildBoard(); return; }
+  try {
+    const a = await Online.token(); await ensureDiv().catch(() => {}); const g = await groupGet(code);
+    if (g.div && g.div !== myDiv()) { toast('That group is in the other division', g.div === 'college' ? 'It\'s for college / adult players' : 'It\'s for school-age players', 2000); return; }
+    if (!g.m.includes(a.uid)) {
+      if (g.m.length >= (g.max || 2)) { sfx('deny'); toast('That group is full', g.m.length + ' of ' + g.max + ' people', 1800); return; }
+      await fsReq('POST', ':commit', a.idToken, { writes: [{ transform: { document: docName('groups', code), fieldTransforms: [{ fieldPath: 'm', appendMissingElements: { values: [{ stringValue: a.uid }] } }] }, currentDocument: { exists: true } }] });
+    }
+    myGroups().unshift({ code, name: g.name || 'Group' }); save.groups = save.groups.slice(0, 6); persist(); GRP.sel = code; sfx('win'); toast('You joined ' + (g.name || 'the group') + '!', 'Your best runs now count on its board', 2000); buildBoard();
+  } catch (e) { if (e.status === 404) { sfx('deny'); toast('No group with that code', 'Check the letters and try again', 1600); } else groupErr(e); }
+}
+async function groupLeave(code) {
+  try { const a = await Online.token(); await fsReq('POST', ':commit', a.idToken, { writes: [{ transform: { document: docName('groups', code), fieldTransforms: [{ fieldPath: 'm', removeAllFromArray: { values: [{ stringValue: a.uid }] } }] }, currentDocument: { exists: true } }] }); } catch (e) {}
+  save.groups = myGroups().filter(g => g.code !== code); persist(); GRP.sel = null; buildBoard();
+}
+function groupErr(e) { sfx('deny'); toast(e && e.status === 403 ? 'Groups aren\'t switched on yet' : 'Couldn\'t reach groups', e && e.status === 403 ? 'They turn on with the next server update' : 'Check your connection and try again', 2000); }
+async function groupScores(uids, per) {
+  const K = perKeys(), out = [];
+  for (let i = 0; i < uids.length; i += 30) {
+    const part = uids.slice(i, i + 30), q = { from: [{ collectionId: 'players' }], where: { fieldFilter: { field: { fieldPath: '__name__' }, op: 'IN', value: { arrayValue: { values: part.map(u => ({ referenceValue: docName('players', u) })) } } } }, limit: 30 };
+    const rows = await fsReq('POST', ':runQuery', null, { structuredQuery: q });
+    for (const x of rows) { if (!x.document) continue; const f = fsDoc(x.document), s = per === 'all' ? f.best || 0 : f[per] === K[per] ? f[per + 'S'] || 0 : 0;
+      out.push({ n: f.name || 'Runner', s, d: per === 'all' ? f.bestDist || 0 : 0, uid: f.id, sch: f.school || '', me: !!(save.fbAuth && f.id === save.fbAuth.uid) }); }
+  }
+  return out.filter(r => !isBlocked(r.uid)).sort((a, b) => b.s - a.s);
+}
+async function buildGroupBoard(ol) {
+  const box = $('groupBox'); box.innerHTML = ''; box.style.display = 'block'; ol.innerHTML = ''; $('toBeat').style.display = 'none';
+  if (!Online.ready()) { $('boardSub').textContent = save.age === 'child' ? 'Groups are for players 13 and up. You can still race your classmates on this device in 🎒 Classmates.' : 'Groups need the online leaderboard.'; return; }
+  const gs = myGroups(); if (GRP.sel && !gs.find(g => g.code === GRP.sel)) GRP.sel = null; if (!GRP.sel && gs[0]) GRP.sel = gs[0].code;
+  // pick a group, make one, or join with a code
+  if (gs.length) { const r = mk('div', 'gRow'); for (const g of gs) r.appendChild(chipBtn(g.name, () => { GRP.sel = g.code; buildBoard(); }, g.code === GRP.sel ? 'on' : '')); box.appendChild(r); }
+  const mkRow = mk('div', 'gRow gSize'); mkRow.appendChild(mk('b', '', 'New group for')); GROUP_SIZES.forEach(n => mkRow.appendChild(chipBtn(String(n), () => { GRP.size = n; buildBoard(); }, GRP.size === n ? 'on' : '')));
+  mkRow.appendChild(mk('span', '', 'people')); mkRow.appendChild(chipBtn('➕ Make it', async () => { if (await groupMake(GRP.size)) buildBoard(); })); box.appendChild(mkRow);
+  const jr = mk('div', 'gRow'), inp = mk('input'); inp.placeholder = 'Group code'; inp.maxLength = 8; inp.autocomplete = 'off'; inp.onkeydown = e => { if (e.key === 'Enter') groupJoin(inp.value); };
+  jr.appendChild(inp); jr.appendChild(chipBtn('Join', () => groupJoin(inp.value))); box.appendChild(jr);
+  box.appendChild(mk('div', 'gHint', 'A group is just the people you invite: a class, a team, your friends. Share the code; only first names from the game show.'));
+  if (!GRP.sel) { $('boardSub').textContent = 'Make a group and share its code, or join one with a code from a friend.'; return; }
+  const code = GRP.sel, per = boardPer(); $('boardSub').textContent = 'Loading your group...';
+  try {
+    const g = await groupGet(code); if (boardMode !== 'groups' || GRP.sel !== code) return;
+    const top = mk('div', 'gRow'); top.appendChild(mk('b', '', '🧑‍🤝‍🧑 ' + (g.name || 'Group') + ' · ' + g.m.length + '/' + (g.max || '?') + ' · code ' + code));
+    top.appendChild(chipBtn('📋 Copy code', async () => { const ok = await copyText('Join my Hallway Dash group! Code: ' + code); toast(ok ? 'Code copied' : 'Code: ' + code, ok ? 'Send it to your group' : '', 1600); }));
+    top.appendChild(chipBtn('Leave', () => { if (confirm('Leave ' + (g.name || 'this group') + '?')) groupLeave(code); }));
+    box.appendChild(top);
+    const rows = await groupScores(g.m, per); if (boardMode !== 'groups' || GRP.sel !== code) return;
+    ol.innerHTML = ''; rows.forEach((r, i) => ol.appendChild(boardRow(r, i))); addReportBtns(ol, rows);
+    $('boardSub').textContent = (g.name || 'Group') + ' · best runs · ' + BOARD_PER[per] + (rows.length < g.m.length ? ' · ' + (g.m.length - rows.length) + ' haven\'t run yet' : '');
+  } catch (e) {
+    if (e.status === 404) { save.groups = myGroups().filter(x => x.code !== code); persist(); GRP.sel = null; $('boardSub').textContent = 'That group was closed.'; return; }
+    $('boardSub').textContent = e.status === 403 ? 'Groups turn on with the next server update.' : 'Couldn\'t load the group. Check your connection and try again.';
+  }
+}
+{ const bb0 = buildBoard; buildBoard = function () {
+  const gb = $('groupBox'); if (gb) gb.style.display = 'none';
+  if (boardMode === 'groups') {
+    document.querySelectorAll('[data-board]').forEach(x => x.classList.toggle('on', x.dataset.board === 'groups'));
+    for (const id of ['schoolBox', 'friendBox', 'geoBox', 'platBox', 'boardSpd']) if ($(id)) $(id).style.display = 'none';
+    if ($('boardDiff')) $('boardDiff').style.display = 'none'; if ($('allBest')) $('allBest').style.display = 'none'; syncBoardLvl();
+    buildGroupBoard($('boardList')); return;
+  }
+  if ($('allBest')) $('allBest').style.display = '';
+  const r = bb0.apply(this, arguments); syncBoardLvl(); return r;
+}; }
+{ const t = document.querySelector('[data-board="groups"]'); if (t) t.onclick = () => { boardMode = 'groups'; sfx('click'); buildBoard(); }; }
 
 </script>
 <!-- SITE-CONTENT:START (added by tools/play_page_content.py; edit it there) -->
