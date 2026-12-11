@@ -195,6 +195,8 @@ h2{font-size:24px;font-weight:900;text-transform:uppercase}
 .modal{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:rgba(8,12,34,.6);padding:16px}.modal.show{display:flex}
 /* round 45 retention: greeting on the menu, tomorrow card */
 .hello45{font-size:14px;font-weight:900;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.45);margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:94vw}
+.hGoal .hello45{margin:0;font-size:13px;background:rgba(29,35,64,.6);padding:2px 12px;border-radius:999px;text-shadow:none;max-width:min(86vw,360px)}
+body.homeWide .mSide .wgCard{display:block;text-align:left;padding:6px 10px!important}body.homeWide .mSide .wgCard .wgTop{display:flex;justify-content:space-between;gap:6px;font-size:12px}
 .tmrwList{display:flex;flex-direction:column;gap:8px;margin:12px 0}.tmrwRow{display:flex;align-items:center;gap:10px;text-align:left;border:2px solid var(--ink);border-radius:14px;padding:8px 10px;background:#fff;color:var(--ink)}.tmrwRow span{font-size:26px}.tmrwRow b{display:block;font-size:15px}.tmrwRow small{display:block;font-size:13px;opacity:.8}
 #tmrwModal.show{animation:mFade45 .18s ease-out}#tmrwModal.show .mPanel{animation:mPop45 .24s cubic-bezier(.2,1.25,.5,1)}
 /* round 45: first-start username prompt (kids pick a preset name, nothing typed) + soft modal in/out */
@@ -4884,13 +4886,38 @@ function photoCam() { const ph = G.photo; const t = new THREE.Vector3(P.x, P.y +
 const PHOTO_POSES = ['idle', 'dance', 'talk', 'jump', 'run'];
 function startPhoto() { G.photoHideObs = false; G.photo = { yaw: 2.6, pitch: 0.18, dist: 3.2, pose: 0 }; showScreen(null); $('hud').classList.remove('show'); $('photoBar').classList.add('show'); }
 function endPhoto() { G.photo = null; $('photoBar').classList.remove('show'); $('hud').classList.add('show'); showScreen('sPause'); }
+// round 55: the start-screen camera frames the runner in the open space between the title/best score and "Tap to Play",
+// so no text or card ever sits on top of the runner. It measures that gap on the page and solves for the camera
+// distance and tilt that fit the runner's whole body in it (cached until the screen size or the layout changes).
+const MENU_FIT = { k: '', cz: 4.2, cy: 1.3, pitch: 0.013, t: 0 }, _mfC = new THREE.PerspectiveCamera(), _mfV = new THREE.Vector3(), MENU_YAW = 0.123;
+function menuBand() {
+  const sm = $('sMenu'); if (!sm || !sm.classList.contains('show')) return null;
+  const tp = sm.querySelector('.tapPlay'), hg = sm.querySelector('.hGoal'), wm = sm.querySelector('.wordmark'); if (!tp || !hg) return null;
+  let top = 0; for (const el of [wm, ...hg.children]) { if (!el) continue; const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) top = Math.max(top, r.bottom); }
+  const tr = tp.getBoundingClientRect(); if (!tr.height) return null;
+  let bot = tr.top - 6; top += 10;
+  if (bot - top < H * 0.26) top = bot - H * 0.26; // very short screens: keep the runner a sensible size even if a card gets close
+  return { top, bot };
+}
+function menuProj(cx, cy, cz, pitch, out) {
+  _mfC.position.set(cx, cy, cz); _mfV.set(cx + MENU_YAW * 7.7, cy + Math.tan(pitch) * 7.7, cz - 7.7); _mfC.lookAt(_mfV); _mfC.updateMatrixWorld(); _mfC.matrixWorldInverse.copy(_mfC.matrixWorld).invert();
+  _mfV.set(P.x || 0, 0, 0).project(_mfC); out[0] = (1 - _mfV.y) / 2 * H; _mfV.set(P.x || 0, 1.86, 0).project(_mfC); out[1] = (1 - _mfV.y) / 2 * H; return out;
+}
+function menuSolve(b, cy) {
+  _mfC.fov = camera.fov; _mfC.aspect = camera.aspect; _mfC.near = camera.near; _mfC.far = camera.far; _mfC.updateProjectionMatrix();
+  const pr = [0, 0], feetAt = cz => { let lo = -0.7, hi = 0.5; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; menuProj(-0.35, cy, cz, m, pr); if (pr[0] > b.bot) hi = m; else lo = m; } return (lo + hi) / 2; }; // tilting up moves the feet down the screen
+  let lo = 2.2, hi = 16, pitch = 0;
+  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2, pt = feetAt(m); menuProj(-0.35, cy, m, pt, pr); if (pr[1] < b.top) lo = m; else hi = m; } // farther away = a shorter runner
+  const cz = (lo + hi) / 2; pitch = feetAt(cz); return { cz, pitch };
+}
 function renderMenuCamera() {
   const aspect = W / Math.max(1, H), portrait = aspect < 1;
-  camera.fov = portrait ? 58 : 42; camera.updateProjectionMatrix();
-  const sway = Math.sin(G.t * 0.2) * 0.12;
-  // runner stands bottom-right, big, with the hallway behind (buttons sit above their head)
-  camera.position.set(-0.35 + sway, 1.3, portrait ? 4.0 : 4.2);
-  MENU_LOOK.set(portrait ? 0.62 : 0.6, portrait ? 1.95 : 1.4, -3.5); camera.lookAt(MENU_LOOK);
+  camera.fov = portrait ? 58 : 42; camera.aspect = aspect; camera.updateProjectionMatrix();
+  const sway = Math.sin(G.t * 0.2) * 0.12, now = performance.now();
+  if (now - MENU_FIT.t > 400) { MENU_FIT.t = now; const b = menuBand(); // the layout is measured a couple of times a second, never every frame
+    if (b) { const k = W + 'x' + H + ':' + Math.round(b.top) + ':' + Math.round(b.bot); if (k !== MENU_FIT.k) { MENU_FIT.k = k; MENU_FIT.cy = portrait ? 1.45 : 1.25; const r = menuSolve(b, MENU_FIT.cy); MENU_FIT.cz = r.cz; MENU_FIT.pitch = r.pitch; } } }
+  camera.position.set(-0.35 + sway, MENU_FIT.cy, MENU_FIT.cz);
+  MENU_LOOK.set(camera.position.x + MENU_YAW * 7.7, MENU_FIT.cy + Math.tan(MENU_FIT.pitch) * 7.7, MENU_FIT.cz - 7.7); camera.lookAt(MENU_LOOK);
   sun.target.position.set(1, 0, -3); sun.position.set(-3, 12, 3);
 }
 
@@ -8579,7 +8606,7 @@ $('nameModal').addEventListener('mousedown', e => { if (e.target.closest('button
    - Early unlock: if a new player still has no sidekick after their 2nd game-over, they get the Husky Mascot (equipped).
    - "See you tomorrow" card on the 3rd game-over of a player's first day: tomorrow's login reward + daily challenge.
    All local, nothing online, so it's the same for kids. */
-function hello45() { const el = $('mHello'); if (!el) return; const runs = stats().runs || 0, best = save.bestDist || 0;
+function hello45() { const el = $('mHello'); if (!el) return; { const hb = document.querySelector('#sMenu .hBest'); if (hb && el.previousElementSibling !== hb) hb.after(el); } /* round 55: under the best score, never on top of the runner */ const runs = stats().runs || 0, best = save.bestDist || 0;
   if (!runs || !best) { el.style.display = 'none'; return; } const nm = save.name || '';
   const first = !hello45.seen; hello45.seen = 1;
   el.textContent = (first ? 'Welcome back' + (nm ? ', ' + nm : '') + '! ' : nm ? nm + ' · ' : '') + 'Best ' + best.toLocaleString() + ' m'; el.style.display = ''; }
@@ -9009,6 +9036,8 @@ function placeHomeCards() { const wide = IS_WEB && WIDE_MQ.matches, slot = $('mR
   document.body.classList.toggle('homeWide', wide);
   // the world and school record cards move into the left column (both show there); back in the middle on small screens
   for (const id of wide ? ['mWorld', 'mSchool'] : ['mSchool', 'mWorld']) { const el = $(id), to = wide ? slot : hg; if (el && el.parentNode !== to) to.appendChild(el); }
+  // round 55: the world goal and Hallway of the Day cards go to the side columns too, so nothing sits over the runner
+  { const qs = $('mSideR'), sm = $('mSideMore'); for (const [id, to, before] of [['mWG', slot, null], ['mHotd', qs, sm]]) { const el = $(id); if (!el) continue; if (wide) { if (el.parentNode !== to) to.insertBefore(el, before); } else if (el.parentNode !== hg) hg.appendChild(el); } }
   if (wide && $('mQuick') && !$('mQuick').children.length) buildQuick(); }
 function buildQuick() { const g = $('mQuick'); if (!g) return; g.innerHTML = ''; for (const b of HOME_QUICK) { const tl = MORE_TILES.find(x => x[2] === b); if (tl && $(b)) g.appendChild(moreTile(tl, true)); } syncMore(); }
 function syncHomeSide() { if (!document.body.classList.contains('homeWide')) return;
@@ -11724,7 +11753,7 @@ function mrFloorTex() { return canvasTex('mrFloor', 256, 256, (x, w) => { for (l
 // windows), so the whole-room view shows a school instead of empty space. Outer walls hide like the room's own walls
 // whenever the camera is outside them, so nothing ever blocks the classroom.
 function mrHallTex() {
-  return canvasTex('mrHallFloor', 128, 128, (x, w, h) => { x.fillStyle = '#d9dee6'; x.fillRect(0, 0, w, h); x.fillStyle = '#c3cad6'; x.fillRect(0, 0, w / 2, h / 2); x.fillRect(w / 2, h / 2, w / 2, h / 2);
+  return canvasTex('mrHallFloor', 128, 128, (x, w, h) => { x.fillStyle = '#93c3f2'; x.fillRect(0, 0, w, h); x.fillStyle = '#7fb3ea'; x.fillRect(0, 0, w / 2, h / 2); x.fillRect(w / 2, h / 2, w / 2, h / 2);
     x.strokeStyle = 'rgba(80,90,110,.25)'; x.lineWidth = 2; x.strokeRect(0, 0, w, h); x.strokeRect(0, 0, w / 2, h / 2); });
 }
 function mrRoomSignTex() {
@@ -11735,7 +11764,7 @@ function mrBuildSchool(R) {
   const O = R.userData.outer = { l: grp(R), b: grp(R), f: grp(R), nl: grp(R), nr: grp(R), r: grp(R) }, sg = grp(R), HT = 3.4, WALL = '#cfd8e3';
   // ground: grass all around, the school's tiled hallway floor, and the next classroom's floor
   const gr = mesh(GEO.plane, M('#8cc65f'), sg, 2, -0.06, -2, 140, 140, 1); gr.rotation.x = -Math.PI / 2;
-  const ht = mrHallTex(); ht.wrapS = ht.wrapT = THREE.RepeatWrapping; ht.repeat.set(8, 13);
+  const ht = mrHallTex(); ht.wrapS = ht.wrapT = THREE.RepeatWrapping; ht.repeat.set(16, 25);
   const hf = mesh(GEO.plane, MT(ht, 'mrHall', 0.5), sg, -2.3, -0.02, -1.8, 15.8, 25.2, 1); hf.rotation.x = -Math.PI / 2;
   const nf = mesh(GEO.plane, M('#e6d6b8'), sg, 0.05, -0.01, -10.2, 11.1, 8.4, 1); nf.rotation.x = -Math.PI / 2;
   const path = mesh(GEO.plane, M('#d8cfbf'), sg, 9.5, -0.04, 8.4, 9, 2.2, 1); path.rotation.x = -Math.PI / 2; // a sidewalk out to the courtyard
@@ -11768,6 +11797,10 @@ function mrBuildSchool(R) {
   for (const [x, z, r] of [[8.6, -3.2, 1.1], [9.4, 3.0, 1.3], [12.6, -9.0, 1.2], [13.4, 5.5, 1.0], [8.2, -11.5, 0.9], [15.5, -2.0, 1.4]]) { cyl(sg, 0.16, 1.5, '#7f5539', x, 0.75, z); ball(sg, r, '#2d6a4f', x, 1.5 + r * 0.8, z); ball(sg, r * 0.7, '#40916c', x + r * 0.35, 1.7 + r * 0.9, z - r * 0.25); }
   box(sg, 1.6, 0.08, 0.45, '#9c6644', 8.0, 0.45, 0.2); box(sg, 1.6, 0.4, 0.06, '#9c6644', 8.0, 0.7, 0.42); for (const bx of [7.35, 8.65]) box(sg, 0.08, 0.45, 0.4, '#495057', bx, 0.22, 0.2);
   cyl(sg, 0.05, 6, '#adb5bd', 11.5, 3, 1.0); box(sg, 1.0, 0.6, 0.02, '#7b2cbf', 12.0, 5.6, 1.0);
+  // low wall stubs that stay when a wall is cut away, so you can still see where every room and hallway ends
+  const sb = (w, d, x, z, c) => box(sg, w, 0.34, d, c || '#8d99ae', x, 0.17, z);
+  sb(0.14, 25.2, -10.22, -1.8); sb(15.8, 0.14, -2.3, 10.86); sb(15.8, 0.14, -2.3, -14.46); sb(0.12, 8.4, -5.55, -10.2, '#b7ab8e'); sb(0.12, 8.4, 5.6, -10.2, '#b7ab8e'); sb(0.12, 4.8, 5.62, 8.45);
+  sb(11.2, 0.12, 0, 6.05, '#7b2cbf'); sb(0.12, 12.1, -5.55, 0, '#7b2cbf'); sb(0.12, 12.1, 5.55, 0, '#7b2cbf'); // Ms. Moore's own walls, in her purple
   bake(sg, true); for (const k in O) bake(O[k], true);
 }
 function buildMooreRoom() {
