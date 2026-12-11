@@ -4890,35 +4890,41 @@ function endPhoto() { G.photo = null; $('photoBar').classList.remove('show'); $(
 // round 55: the start-screen camera frames the runner in the open space between the title/best score and "Tap to Play",
 // so no text or card ever sits on top of the runner. It measures that gap on the page and solves for the camera
 // distance and tilt that fit the runner's whole body in it (cached until the screen size or the layout changes).
-const MENU_FIT = { k: '', cz: 4.2, cy: 1.3, pitch: 0.013, t: 0 }, _mfC = new THREE.PerspectiveCamera(), _mfV = new THREE.Vector3(), MENU_YAW = 0.123;
+const MENU_FIT = { k: '', cz: 4.2, cy: 1.3, pitch: 0.013, yaw: 0.123, t: 0 }, _mfC = new THREE.PerspectiveCamera(), _mfV = new THREE.Vector3(), MENU_YAW = 0.123;
 function menuBand() {
   const sm = $('sMenu'); if (!sm || !sm.classList.contains('show')) return null;
   const tp = sm.querySelector('.tapPlay'), hg = sm.querySelector('.hGoal'), wm = sm.querySelector('.wordmark'); if (!tp || !hg) return null;
   let top = 0; for (const el of [wm, ...hg.children]) { if (!el) continue; const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0) top = Math.max(top, r.bottom); }
   const tr = tp.getBoundingClientRect(); if (!tr.height) return null;
   let bot = tr.top - 6; top += 10;
+  if (W > H && H < 520) { const mt = sm.querySelector('.mTop'), nv = sm.querySelector('.mNav'); const a = mt ? mt.getBoundingClientRect().bottom : 50, z = nv ? nv.getBoundingClientRect().top : H - 90; return { top: a + 8, bot: z - 8, side: true }; } // phones turned sideways: the runner stands to the right of the title instead of under it
   if (bot - top < H * 0.26) top = bot - H * 0.26; // very short screens: keep the runner a sensible size even if a card gets close
   return { top, bot };
 }
-function menuProj(cx, cy, cz, pitch, out) {
-  _mfC.position.set(cx, cy, cz); _mfV.set(cx + MENU_YAW * 7.7, cy + Math.tan(pitch) * 7.7, cz - 7.7); _mfC.lookAt(_mfV); _mfC.updateMatrixWorld(); _mfC.matrixWorldInverse.copy(_mfC.matrixWorld).invert();
-  _mfV.set(P.x || 0, 0, 0).project(_mfC); out[0] = (1 - _mfV.y) / 2 * H; _mfV.set(P.x || 0, 1.86, 0).project(_mfC); out[1] = (1 - _mfV.y) / 2 * H; return out;
+function menuProj(cx, cy, cz, pitch, out, yaw) {
+  _mfC.position.set(cx, cy, cz); _mfV.set(cx + (yaw === undefined ? MENU_YAW : yaw) * 7.7, cy + Math.tan(pitch) * 7.7, cz - 7.7); _mfC.lookAt(_mfV); _mfC.updateMatrixWorld(); _mfC.matrixWorldInverse.copy(_mfC.matrixWorld).invert();
+  _mfV.set(P.x || 0, 0, 0).project(_mfC); out[0] = (1 - _mfV.y) / 2 * H; out[2] = (_mfV.x + 1) / 2 * W; _mfV.set(P.x || 0, 1.86, 0).project(_mfC); out[1] = (1 - _mfV.y) / 2 * H; return out;
 }
 function menuSolve(b, cy) {
   _mfC.fov = camera.fov; _mfC.aspect = camera.aspect; _mfC.near = camera.near; _mfC.far = camera.far; _mfC.updateProjectionMatrix();
-  const pr = [0, 0], feetAt = cz => { let lo = -0.7, hi = 0.5; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; menuProj(-0.35, cy, cz, m, pr); if (pr[0] > b.bot) hi = m; else lo = m; } return (lo + hi) / 2; }; // tilting up moves the feet down the screen
-  let lo = 2.2, hi = 16, pitch = 0;
-  for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2, pt = feetAt(m); menuProj(-0.35, cy, m, pt, pr); if (pr[1] < b.top) lo = m; else hi = m; } // farther away = a shorter runner
-  const cz = (lo + hi) / 2; pitch = feetAt(cz); return { cz, pitch };
+  const pr = [0, 0, 0]; let yaw = MENU_YAW, cz = 4.2, pitch = 0;
+  for (let pass = 0; pass < (b.side ? 3 : 1); pass++) {
+    const feetAt = z => { let lo = -0.7, hi = 0.5; for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2; menuProj(-0.35, cy, z, m, pr, yaw); if (pr[0] > b.bot) hi = m; else lo = m; } return (lo + hi) / 2; }; // tilting up moves the feet down the screen
+    let lo = 2.2, hi = 16;
+    for (let i = 0; i < 18; i++) { const m = (lo + hi) / 2, pt = feetAt(m); menuProj(-0.35, cy, m, pt, pr, yaw); if (pr[1] < b.top) lo = m; else hi = m; } // farther away = a shorter runner
+    cz = (lo + hi) / 2; pitch = feetAt(cz);
+    if (b.side) { let a = -0.7, c = 0.7; for (let i = 0; i < 18; i++) { const m = (a + c) / 2; menuProj(-0.35, cy, cz, pitch, pr, m); if (pr[2] < W * 0.8) c = m; else a = m; } yaw = (a + c) / 2; } // turning right moves the runner left
+  }
+  return { cz, pitch, yaw };
 }
 function renderMenuCamera() {
   const aspect = W / Math.max(1, H), portrait = aspect < 1;
   camera.fov = portrait ? 58 : 42; camera.aspect = aspect; camera.updateProjectionMatrix();
   const sway = Math.sin(G.t * 0.2) * 0.12, now = performance.now();
   if (now - MENU_FIT.t > 400) { MENU_FIT.t = now; const b = menuBand(); // the layout is measured a couple of times a second, never every frame
-    if (b) { const k = W + 'x' + H + ':' + Math.round(b.top) + ':' + Math.round(b.bot); if (k !== MENU_FIT.k) { MENU_FIT.k = k; MENU_FIT.cy = portrait ? 1.45 : 1.25; const r = menuSolve(b, MENU_FIT.cy); MENU_FIT.cz = r.cz; MENU_FIT.pitch = r.pitch; } } }
+    if (b) { const k = W + 'x' + H + ':' + Math.round(b.top) + ':' + Math.round(b.bot); if (k !== MENU_FIT.k) { MENU_FIT.k = k; MENU_FIT.cy = portrait ? 1.45 : 1.25; const r = menuSolve(b, MENU_FIT.cy); MENU_FIT.cz = r.cz; MENU_FIT.pitch = r.pitch; MENU_FIT.yaw = r.yaw; } } }
   camera.position.set(-0.35 + sway, MENU_FIT.cy, MENU_FIT.cz);
-  MENU_LOOK.set(camera.position.x + MENU_YAW * 7.7, MENU_FIT.cy + Math.tan(MENU_FIT.pitch) * 7.7, MENU_FIT.cz - 7.7); camera.lookAt(MENU_LOOK);
+  MENU_LOOK.set(camera.position.x + MENU_FIT.yaw * 7.7, MENU_FIT.cy + Math.tan(MENU_FIT.pitch) * 7.7, MENU_FIT.cz - 7.7); camera.lookAt(MENU_LOOK);
   sun.target.position.set(1, 0, -3); sun.position.set(-3, 12, 3);
 }
 
