@@ -3791,7 +3791,10 @@ function setCamera() {
   const dWidth = (laneW * 1.06) / (t * aspect);      // outer lanes touch the screen edges at the runner (closer camera, bigger runner)
   const dHeight = 1.75 / (0.24 * 2 * t);              // runner about 24% of screen height
   CAMD = clamp(Math.max(dWidth, dHeight), 4.5, 11);
-  const horizon = 0.33, feet = 0.76;
+  // round 59: the camera sits higher and looks down a bit more (runner's feet 80% down instead of 76% and horizon 30% instead of 33% on phones; 83% / 27% on wide screens),
+  // so the runner's body no longer hides low obstacles just ahead. Same zoom and distance: the runner stays the same size,
+  // the outer lanes still reach the screen edges, and the strip hidden behind the runner shrinks by a quarter (phones) to 40% (wide screens).
+  const horizon = aspect < 1 ? 0.30 : 0.27, feet = aspect < 1 ? 0.80 : 0.83;
   PITCH = Math.atan((0.5 - horizon) * 2 * t);
   const theta = PITCH + Math.atan((feet - 0.5) * 2 * t);
   CAMY = Math.min(CAMD * Math.tan(theta), WALLH - 2.6); // stay well below the ceiling (jumps add up to ~1m)
