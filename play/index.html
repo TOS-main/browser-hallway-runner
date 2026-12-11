@@ -11801,9 +11801,8 @@ function mrBuildSchool(R) {
   // the end of the back hallway: glass doors out to the courtyard
   box(O.r, 0.1, HT, 4.8, WALL, 5.62, HT / 2, 8.45); const gd = mesh(GEO.plane, MB('#bde0fe'), O.r, 5.68, 1.15, 8.45, 1.8, 2.2, 1); gd.rotation.y = Math.PI / 2; box(O.r, 0.06, 2.2, 0.06, '#495057', 5.7, 1.1, 8.45);
   // the courtyard outside her windows: trees, a bench, a flagpole
-  for (const [x, z, r] of [[8.6, -3.2, 1.1], [9.4, 3.0, 1.3], [12.6, -9.0, 1.2], [13.4, 5.5, 1.0], [8.2, -11.5, 0.9], [15.5, -2.0, 1.4]]) { cyl(sg, 0.16, 1.5, '#7f5539', x, 0.75, z); ball(sg, r, '#2d6a4f', x, 1.5 + r * 0.8, z); ball(sg, r * 0.7, '#40916c', x + r * 0.35, 1.7 + r * 0.9, z - r * 0.25); }
+  for (const [x, z, r] of [[8.4, -4.2, 0.75], [9.2, 2.6, 0.85], [12.6, -9.0, 0.8], [8.2, -11.5, 0.65], [14.5, -3.0, 0.9]]) { cyl(sg, 0.12, 1.3, '#7f5539', x, 0.65, z); ball(sg, r, '#2d6a4f', x, 1.3 + r * 0.8, z); ball(sg, r * 0.7, '#40916c', x + r * 0.35, 1.45 + r * 0.9, z - r * 0.25); }
   box(sg, 1.6, 0.08, 0.45, '#9c6644', 8.0, 0.45, 0.2); box(sg, 1.6, 0.4, 0.06, '#9c6644', 8.0, 0.7, 0.42); for (const bx of [7.35, 8.65]) box(sg, 0.08, 0.45, 0.4, '#495057', bx, 0.22, 0.2);
-  cyl(sg, 0.05, 6, '#adb5bd', 11.5, 3, 1.0); box(sg, 1.0, 0.6, 0.02, '#7b2cbf', 12.0, 5.6, 1.0);
   // low wall stubs that stay when a wall is cut away, so you can still see where every room and hallway ends
   const sb = (w, d, x, z, c) => box(sg, w, 0.34, d, c || '#8d99ae', x, 0.17, z);
   sb(0.14, 25.2, -10.22, -1.8); sb(15.8, 0.14, -2.3, 10.86); sb(15.8, 0.14, -2.3, -14.46); sb(0.12, 8.4, -5.55, -10.2, '#b7ab8e'); sb(0.12, 8.4, 5.6, -10.2, '#b7ab8e'); sb(0.12, 4.8, 5.62, 8.45);
