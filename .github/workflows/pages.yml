@@ -1,6 +1,6 @@
 name: Publish Hallway Dash (GitHub Pages)
 
-# Backup copy of the game at https://tos-main.github.io/browser-hallway-runner/ (the main site, hallwaydash.org, is on Cloudflare Pages)
+# tos-main.github.io/browser-hallway-runner/ is only redirects to hallwaydash.org now (duplicate copies hurt AdSense review)
 # One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
 on:
   push:

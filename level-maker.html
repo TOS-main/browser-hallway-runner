@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-9841041313313334">
+<!-- ADSENSE-TAG:START (added by tools/adsense_head_tag.py; edit it there). Child-directed + non-personalized ads (COPPA-safe for visitors whose age we don't know). -->
+<script>(window.adsbygoogle = window.adsbygoogle || []).requestNonPersonalizedAds = 1;</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9841041313313334"
+     crossorigin="anonymous" data-tag-for-child-directed-treatment="1"></script>
+<!-- ADSENSE-TAG:END -->
+<!-- Google Analytics (GA4): visits and active players. One first-party cookie holds the game's anonymous player id; no Google signals or ad features. It only runs for people who told the game they're 16+. -->
+<script>window.GA_MEASUREMENT_ID = 'G-8XZRP9PG7J';
+(function (id) {
+  if (!id || location.protocol !== 'https:' || /; wv\)/.test(navigator.userAgent)) return; // website only, never the Android app
+  var sv = null; try { sv = JSON.parse(localStorage.getItem('hallwayRush.save.v1') || 'null'); } catch (e) {}
+  if (!sv || sv.age !== 'adult' || (sv.privacy && sv.privacy.analytics === false)) return; // only players who told the game they're 16+ and left usage stats on
+  window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', id, { client_id: sv.pid || undefined, cookie_flags: 'SameSite=Lax;Secure', cookie_expires: 34128000, allow_google_signals: false, allow_ad_personalization_signals: false }); // the game's anonymous player id, kept in GA's first-party cookie, so a returning player counts as returning instead of a new user on every page
+  var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id); document.head.appendChild(s);
+  window.GA_LOADED = true;
+})(window.GA_MEASUREMENT_ID);</script>
+<title>Hallway Dash Level Maker Guide: Build, Test and Share Your Own Hallway</title>
+<meta name="description" content="How the Hallway Dash Level Maker works: every piece you can place, editor controls and shortcuts, fair physics, testing, publishing, practice mode and tips for levels people enjoy.">
+<link rel="canonical" href="https://hallwaydash.org/level-maker">
+<meta name="theme-color" content="#1b1f3b">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hallway Dash">
+<meta property="og:title" content="Hallway Dash Level Maker Guide: Build, Test and Share Your Own Hallway">
+<meta property="og:description" content="How the Hallway Dash Level Maker works: every piece you can place, editor controls and shortcuts, fair physics, testing, publishing, practice mode and tips for levels people enjoy.">
+<meta property="og:url" content="https://hallwaydash.org/level-maker">
+<meta property="og:image" content="https://hallwaydash.org/img/og-image.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/"><img src="/img/icon-192.png" alt="" width="34" height="34">Hallway Dash</a>
+<nav class="nav" aria-label="Main">
+<a href="/how-to-play">How to Play</a>
+<a href="/guides">Guides</a>
+<a href="/tips">Tips</a>
+<a href="/daily">Daily Puzzle</a>
+<a href="/updates">Updates</a>
+<a href="/faq">FAQ</a>
+<a href="/parents">Parents &amp; Teachers</a>
+<a class="cta" href="/play/">▶ Play free</a>
+</nav>
+</div></header>
+<section class="phead"><div class="wrap"><div class="crumbs"><a href="/">Home</a> › <a href="/guides">Guides</a></div><h1>Level Maker Guide</h1><p>Build your own hallway piece by piece, beat it yourself, then share it so other players can try.</p></div></section>
+<main class="content wrap">
+<p class="lead">The Level Maker turns Hallway Dash from a game you play into a game you design. You lay out a hallway on a top-down map of the three lanes, run it to see how it feels, fix what's unfair, and publish it with a short ID your friends can type in. This guide covers every part of it, from opening the editor for the first time to building a level that people actually finish.</p>
+
+<h2>How to open the Level Maker</h2>
+<p>The Level Maker unlocks once you know the basics. Run <strong>500 m in a single run</strong>, or clear <strong>Stage 3</strong> of the campaign, and the game tells you it has unlocked along with the League, Clubs and the Weekly Challenge. After that you can open it three ways: the 🛠️ Level Maker card on the Modes screen (right after the Campaign), the Level Maker tile under More, or the <kbd>G</kbd> key on the home screen on a computer.</p>
+<p>The hub has two tabs. <strong>Play levels</strong> lists levels other players shared, with a Featured list picked by hand. <strong>My levels</strong> holds your own drafts, which are saved in this browser on this device.</p>
+
+<h2>The editor at a glance</h2>
+<p>The editor shows the hallway from above: three lanes running up the screen, with a ruler in meters down the side and a mini-map of the whole level. The bottom of the map is the start line. The first 4 m always stay clear, so every attempt begins on open floor.</p>
+<p>Pick a group from the palette, pick a piece, then tap or click a lane to drop it. The bar at the top shows how many things are in the level, its length, its speed and whether you've beaten it yet. A level can hold up to 1,500 pieces and run up to 5,000 m, which is far more than most good levels need.</p>
+
+<h3>The six groups of pieces</h3>
+<table>
+<tr><th>Group</th><th>What you do</th><th>Pieces</th></tr>
+<tr><td>⤴ Jump</td><td>Jump over it</td><td>Lunch tray, wet floor sign, hurdle, mop, trash can, basketball, puddle, rolling chair, fire hose, sprinkler, volcano, robot, lunch table</td></tr>
+<tr><td>⤵ Slide</td><td>Slide under it</td><td>Banner, poster board, painter plank, locker door (outer lanes only)</td></tr>
+<tr><td>⛔ Dodge</td><td>Change lanes</td><td>Student, little kid, teacher, hall monitor, coach, professor, group, umbrellas, cheer pyramid, caution tape, swinging door</td></tr>
+<tr><td>➡ Moving</td><td>Time it</td><td>Sprinter, walking pair, janitor cart, AV cart, drummer, class in line, sleepy wobbler, runaway scooter, flying pie</td></tr>
+<tr><td>▭ Platforms</td><td>Run on top or across</td><td>Lunch tables, bleachers, waxed floor, gym-mat trampoline</td></tr>
+<tr><td>★ Pickups</td><td>Collect</td><td>Coin, high coin, hall pass, spring shoes, shove gloves, paper plane</td></tr>
+</table>
+<p>Platforms can be stretched. Lunch tables and bleachers can also get a ramp at the front so runners can climb on without jumping. Waxed floor and trampolines lie flat, so you run across them instead of up onto them.</p>
+
+<h3>Tools</h3>
+<ul>
+<li><strong>Place</strong> drops the chosen piece where you tap.</li>
+<li><strong>Select</strong> picks one or many pieces so you can move, copy, mirror or delete them together.</li>
+<li><strong>Erase</strong> removes whatever you tap.</li>
+<li><strong>Snap</strong> sets how finely pieces line up: 1 m, ½ m or ¼ m. Use ½ m for most building and ¼ m for tight timing.</li>
+<li><strong>Undo / Redo</strong> keep a full history while you edit.</li>
+</ul>
+
+<h3>Keyboard shortcuts on a computer</h3>
+<table>
+<tr><th>Key</th><th>Does</th></tr>
+<tr><td><kbd>P</kbd> or <kbd>B</kbd> / <kbd>S</kbd> / <kbd>E</kbd></td><td>Place, select, erase</td></tr>
+<tr><td><kbd>1</kbd> to <kbd>6</kbd></td><td>Jump to a piece group</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo / redo</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>C</kbd>, <kbd>Ctrl</kbd>+<kbd>V</kbd>, <kbd>Ctrl</kbd>+<kbd>D</kbd></td><td>Copy, paste, duplicate the selection</td></tr>
+<tr><td><kbd>Ctrl</kbd>+<kbd>A</kbd></td><td>Select everything</td></tr>
+<tr><td>Arrow keys</td><td>Move the selection between lanes or along the hall (or scroll when nothing is selected)</td></tr>
+<tr><td><kbd>M</kbd></td><td>Mirror the selection left to right</td></tr>
+<tr><td><kbd>+</kbd> / <kbd>−</kbd></td><td>Zoom in or out</td></tr>
+<tr><td><kbd>T</kbd> or <kbd>Enter</kbd></td><td>Test the level from the start</td></tr>
+<tr><td><kbd>H</kbd></td><td>Test from where you're looking</td></tr>
+<tr><td><kbd>Delete</kbd></td><td>Delete the selection</td></tr>
+</table>
+
+<h2>Level settings</h2>
+<p>Each level has a name, a look and a speed. The name has to be 3 to 24 letters and goes through the same word filter as usernames. The look can be any of the game's hallways: high school, middle school, elementary, college, the gym, the snowy quad, or one of the field trips (museum, aquarium, science center, arcade) and the special weeks. Speed runs from a gentle 10 up to 30, and you can turn the lights down for a dark hallway. You also set a difficulty label from 🙂 Easy to 💀 Impossible so players know what they're getting into.</p>
+
+<h2>Fair physics: why your level plays the same for everyone</h2>
+<p>In a Level Maker hallway every runner gets exactly the same moves. There are no shoes, runner perks, pets, shields, speed boosts, revives, pushes or Heel Wheels. Obstacles are where you put them, never random. People who walk are timed so they reach the exact spot where they sit in the editor on every single attempt. That means if a jump works once, it works every time, and a level's difficulty comes from your design, not from luck or someone's upgrades.</p>
+
+<h2>Testing</h2>
+<p>Press Test to run your level. If you crash, Quit takes you straight back to the editor and scrolls to where you hit, so you can see what went wrong. Test from here (<kbd>H</kbd>) starts the run partway down the hall, which saves a lot of time on long levels. While testing you can also switch to practice mode from the pause menu.</p>
+
+<h2>Publishing and the "beaten first" rule</h2>
+<p>You can only share a level after you have beaten it yourself, from the start, in normal mode. The game records that clear. This one rule means every shared level is possible, however hard it looks. Change anything afterwards and you need to beat it again before the new version goes up.</p>
+<p>Shared levels are for players 13 and up, since sharing is an online feature. Younger players can still build and play their own levels on their own device. Every shared level can be reported, and reported levels are reviewed.</p>
+
+<h2>Playing other people's levels</h2>
+<p>Shared levels are played the hard way: one hit and you start over. The game counts your attempts and remembers your best percentage, so you can see yourself getting closer. If that's too much, practice mode adds checkpoints you can respawn from. Practice runs don't count as a clear, but they're the best way to learn a tough section before going for the real thing.</p>
+<p>To play a friend's level, open Level Maker → Play levels and type the level ID they send you, or open the link they share.</p>
+
+<h2>Class Schedule: 30 levels made with the same pieces</h2>
+<p>If you want to see what the Level Maker can do before building, try the Class Schedule. It's 30 short official levels, one for each class period of the school week, from Monday's Homeroom in an elementary hallway to Friday's Big Game in the gym. Each is built from Level Maker pieces and is the same for every player. You get ★ for finishing, ★★ for grabbing most of the coins and ★★★ for that class's goal: every coin, no sliding, or no jumping.</p>
+
+<h2>Tips for levels people enjoy</h2>
+<ol>
+<li><strong>Start easy.</strong> Give players a few seconds of simple jumps before the hard part. Nobody likes dying in the first 20 m forty times.</li>
+<li><strong>One idea per section.</strong> A run of slides, then a run of lane changes, then a moving cart to time. Mixing everything at once feels random even when it isn't.</li>
+<li><strong>Leave a readable gap.</strong> At speed 16 a runner covers 16 m every second. Pieces closer than a few meters at that speed leave almost no time to react.</li>
+<li><strong>Use coins as a guide.</strong> A line of coins shows the path you meant. High coins over a platform tell players to jump up.</li>
+<li><strong>Test at the speed you publish.</strong> A section that's fine at 13 can be impossible at 26.</li>
+<li><strong>Mirror for variety.</strong> Select a section, duplicate it and press <kbd>M</kbd>. It's quick, and it feels new to the player.</li>
+<li><strong>Label honestly.</strong> If it took you 80 tries, it isn't 🙂 Easy.</li>
+</ol>
+
+<p>Ready to build? <a href="/play/">Open Hallway Dash</a>, reach 500 m or Stage 3, and look for 🛠️ Level Maker. For the moves you'll be designing around, see <a href="/how-to-play">how to play</a> and the <a href="/obstacles">obstacle guide</a>.</p>
+</main>
+<footer class="foot"><div class="wrap">
+<div><h4>Hallway Dash</h4><p style="margin:0">A free 3D endless runner set in school hallways. Dodge crowds, teachers and bosses on the way to class, in any modern browser on phone, tablet or computer.</p><a class="btn" style="margin-top:14px;display:inline-block;color:#1b1f3b" href="/play/">▶ Play now</a></div>
+<div><h4>Learn</h4><a href="/how-to-play">How to play</a><a href="/obstacles">Obstacle guide</a><a href="/power-ups">Power-ups &amp; runners</a><a href="/campaign">Campaign &amp; bosses</a><a href="/game-modes">Game modes</a><a href="/challenges">Challenge modes</a><a href="/level-maker">Level Maker guide</a><a href="/leaderboards">Leaderboards &amp; schools</a><a href="/tips">Tips &amp; strategy</a><a href="/daily">Outfit-dle daily puzzle</a><a href="/settings">Settings &amp; performance</a></div>
+<div><h4>News &amp; help</h4><a href="/updates">Updates</a><a href="/faq">FAQ</a><a href="/parents">Parents &amp; teachers</a><a href="/contact">Contact</a></div>
+<div><h4>Info</h4><a href="/about">About</a><a href="/how-its-made">How it&#x27;s made</a><a href="/privacy">Privacy policy</a><a href="/terms">Terms of service</a><a href="/sitemap.xml">Sitemap</a></div>
+</div><div class="wrap"><small>© 2026 Hallway Dash. Made by an independent student developer. 3D characters, animations and most music are CC0 / public domain; the theme song is original.</small></div></footer>
+</body>
+</html>
