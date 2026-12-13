@@ -7,6 +7,11 @@ at https://tos-main.github.io/browser-hallway-runner/, where those root links po
 site (tos-main.github.io/play/ is a 404). This script copies the site and rewrites root links to
 /browser-hallway-runner/..., and stands in for the Cloudflare-only _redirects rules.
 
+Since Dec 2026 the copy is only a backup of the game, not a second website. AdSense marked hallwaydash.org "low value
+content" while the same pages, with the same ad tag, were also live here: Google sees that as copied content. So here
+every website page is a short forwarding page to the same page on hallwaydash.org (noindex), and the game at /play/ stays
+playable (for school networks that block new domains) but with noindex and no Google ad code.
+
 Usage: python3 tools/github_pages_build.py [out_dir] [base_path]
 """
 import os, re, shutil, sys
@@ -15,7 +20,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, '_site'))
 BASE = (sys.argv[2] if len(sys.argv) > 2 else '/browser-hallway-runner').rstrip('/')
 
-COPY_FILES = ['site.css', 'favicon.png', 'robots.txt', 'sitemap.xml', 'ads.txt', 'app-ads.txt']
+COPY_FILES = ['site.css', 'favicon.png']
 COPY_DIRS = ['img', 'play', 'game-data']
 
 # root-relative URL in an HTML attribute, a CSS url(), or the JS redirects the pages use
@@ -40,13 +45,50 @@ def rewrite_file(path):
             f.write(t)
 
 
+MAIN = 'https://hallwaydash.org'
+ADTAG = re.compile(r'<!-- ADSENSE-TAG:START.*?<!-- ADSENSE-TAG:END -->\n?', re.S)
+TITLE = re.compile(r'<title>(.*?)</title>', re.S)
+
+
+def forward_page(name):
+    """A tiny page that sends visitors (and search engines) to the same page on hallwaydash.org."""
+    with open(os.path.join(ROOT, name), encoding='utf-8') as f:
+        src = f.read()
+    m = TITLE.search(src)
+    title = m.group(1).strip() if m else 'Hallway Dash'
+    slug = '' if name == 'index.html' else name[:-5]
+    url = MAIN + '/' + slug
+    return ('<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">\n'
+            '<title>' + title + '</title>\n'
+            '<meta name="robots" content="noindex">\n'
+            '<link rel="canonical" href="' + url + '">\n'
+            '<meta http-equiv="refresh" content="0; url=' + url + '">\n'
+            '<script>location.replace(' + repr(url) + ' + location.search + location.hash)</script>\n'
+            '</head><body><p>Hallway Dash lives at <a href="' + url + '">' + url + '</a>.</p></body></html>\n')
+
+
+def strip_ads_from_game(path):
+    with open(path, encoding='utf-8') as f:
+        s = f.read()
+    s = ADTAG.sub('', s)
+    s = re.sub(r'<meta name="google-adsense-account"[^>]*>\n?', '', s)
+    s = s.replace("adsenseClient: 'ca-pub-9841041313313334'", "adsenseClient: ''")
+    if '<meta name="robots"' not in s:
+        s = s.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n<meta name="robots" content="noindex">', 1)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(s)
+
+
 def main():
     if os.path.exists(OUT):
         shutil.rmtree(OUT)
     os.makedirs(OUT)
     for name in os.listdir(ROOT):
+        if name == 'adframe.html':
+            continue
         if name.endswith('.html'):
-            shutil.copy2(os.path.join(ROOT, name), OUT)
+            with open(os.path.join(OUT, name), 'w', encoding='utf-8') as f:
+                f.write(forward_page(name))
     for name in COPY_FILES:
         if os.path.exists(os.path.join(ROOT, name)):
             shutil.copy2(os.path.join(ROOT, name), OUT)
@@ -55,7 +97,7 @@ def main():
 
     # Cloudflare _redirects stand-ins: the game loads game-data/ and adframe.html relative to /play/
     shutil.copytree(os.path.join(ROOT, 'game-data'), os.path.join(OUT, 'play', 'game-data'))
-    shutil.copy2(os.path.join(ROOT, 'adframe.html'), os.path.join(OUT, 'play', 'adframe.html'))
+    strip_ads_from_game(os.path.join(OUT, 'play', 'index.html'))
     # /game -> /play/
     os.makedirs(os.path.join(OUT, 'game'))
     with open(os.path.join(OUT, 'game', 'index.html'), 'w', encoding='utf-8') as f:
