@@ -959,7 +959,8 @@ body.newbie .hGoal .worldCard,body.newbie .hGoal .hHot{display:none!important}
 .rmSkip{position:absolute;z-index:2;right:max(12px,env(safe-area-inset-right));top:calc(max(10px,env(safe-area-inset-top)) + 232px);border:3px solid var(--ink);border-radius:999px;background:#fff;box-shadow:0 3px 0 var(--ink);font:900 13px/1 inherit;color:var(--ink);padding:7px 10px;cursor:pointer}
 .rmBoost{position:absolute;z-index:2;left:50%;top:calc(max(10px,env(safe-area-inset-top)) + 104px);transform:translateX(-50%);background:#00e5ff;color:#073b4c;border:3px solid var(--ink);border-radius:999px;padding:4px 12px;font-weight:900;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none}
 .rmBoost.on{opacity:1}
-@media (max-width:520px){.rmTop .mrTitle{font-size:21px}.rmCoins{font-size:13px;padding:4px 8px}.rmMap{width:100px;height:100px}.rmSkip{top:calc(max(10px,env(safe-area-inset-top)) + 212px)}.rmErr{font-size:13px;max-width:calc(100vw - 24px)}}
+.rmCam{top:calc(max(10px,env(safe-area-inset-top)) + 272px)}
+@media (max-width:520px){.rmTop .mrTitle{font-size:21px}.rmCoins{font-size:13px;padding:4px 8px}.rmMap{width:100px;height:100px}.rmSkip{top:calc(max(10px,env(safe-area-inset-top)) + 212px)}.rmCam{top:calc(max(10px,env(safe-area-inset-top)) + 250px)}.rmErr{font-size:13px;max-width:calc(100vw - 24px)}}
 .mrPanel{position:absolute;right:16px;top:78px;bottom:16px;width:min(430px,44vw);display:flex;flex-direction:column;gap:8px;padding:12px;max-height:none}
 .mrTabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .mrTab{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 8px 6px 34px;border:3px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 3px 0 var(--ink)}
@@ -1164,6 +1165,7 @@ body.inSlap #hud,body.inSlap #pwSide,body.inSlap #pushBtn,body.inSlap #heelyBtn,
   <div class="rmErr" id="rmErr"></div>
   <canvas class="rmMap" id="rmMap"></canvas>
   <button class="rmSkip" id="rmSkip">🔀 New run</button>
+  <button class="rmSkip rmCam" id="rmCam">📷 Normal</button>
   <div class="rmBoost" id="rmBoost">⚡ SPEED BURST</div>
   <div class="mrBubble rmBubble" id="rmBubble"></div>
   <div class="rmStick" id="rmStick"><i id="rmKnob"></i></div>
@@ -13476,7 +13478,7 @@ const RM_SAYS = ['Hi!', 'Excuse me!', 'Oops, sorry!', 'Nice shoes', 'Busy day, h
 const ctFmt = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 function openRoam() {
   initAudio(); if (!RM.built) RM.built = rmBuild();
-  RM.pos.set(2, 0, 30); RM.y = 0; RM.vy = 0; RM.cy = 0; RM.face = Math.PI; RM.camP = null; RM.camD = 7; RM.speed = 0; RM.got = 0; RM.boost = 0; RM.keys = {}; RM.stick.id = null; RM.stick.x = RM.stick.y = 0; RM.look.id = null;
+  RM.pos.set(2, 0, 30); RM.y = 0; RM.vy = 0; RM.cy = 0; RM.face = Math.PI; RM.camP = null; RM.camD = 4; RM.speed = 0; RM.got = 0; RM.boost = 0; RM.keys = {}; RM.stick.id = null; RM.stick.x = RM.stick.y = 0; RM.look.id = null;
   for (const w of RM.crowd) if (!w.stand) ctPlace(w, true);
   ctNewRun(ctSave().seen.neon ? null : CT_PLACES[0]);
   showScreen('sRoam'); rmHud(true); const h = $('rmHint'); if (h) { h.textContent = KBD48 ? 'W to run · A/D to turn · drag to look around · Space to jump · Shift to walk' : 'Drag on the left to run · drag on the right to look · ⤒ to jump'; h.classList.add('show'); setTimeout(() => h.classList.remove('show'), 5000); }
@@ -13552,6 +13554,8 @@ function rmStep(dt) {
   if (now - RM.saveT > 5000) { RM.saveT = now; persist(true); }
 }
 const _rmV = new THREE.Vector3(), _rmL = new THREE.Vector3();
+// camera views: [distance, height] on a phone held upright, then [distance, height] on a wide screen. Normal sits close behind you
+const CT_CAMS = [[3.1, 1.9, 2.8, 1.8], [4.4, 2.4, 4.0, 2.2], [6.6, 3.5, 5.8, 3.1]], CT_CAM_N = ['📷 Close', '📷 Normal', '📷 Far'];
 function renderRoam(dt) {
   const R = RM.built || (RM.built = rmBuild()), pp = player || (rebuildPlayer(), player);
   rmStep(Math.min(dt, 0.05));
@@ -13561,13 +13565,13 @@ function renderRoam(dt) {
   pp.wrap.position.set(RM_POS.x + RM.pos.x, RM_POS.y + RM.y, RM_POS.z + RM.pos.z); pp.wrap.rotation.set(0, RM.face + Math.PI, 0); pp.root.rotation.y = Math.PI; if (pp.pivot) pp.pivot.rotation.set(0, 0, 0); pp.wrap.scale.setScalar(runnerScale()); pp.wrap.visible = true;
   if (pp.aura) pp.aura.visible = false; if (pp.wheels) pp.wheels.forEach(w => w.visible = false); pp.act.update(dt); keepAboveFloor(pp, 0); followChest(pp);
   const fog = scene.fog, fogNF = fog ? [fog.near, fog.far] : null; if (fog) { fog.near = 90; fog.far = 240; } const bg0 = scene.background; scene.background = MR_SKY;
-  const portrait = W < H, D = portrait ? 7.8 : 6.8, Hc = portrait ? 4.2 : 3.5; camera.fov = portrait ? 66 : 58; camera.updateProjectionMatrix();
+  const portrait = W < H, CV = CT_CAMS[ctSave().cam === undefined ? 1 : ctSave().cam] || CT_CAMS[1], ks = Math.max(0.8, runnerScale()), D = (portrait ? CV[0] : CV[2]) * ks, Hc = (portrait ? CV[1] : CV[3]) * ks; camera.fov = portrait ? 62 : 56; camera.updateProjectionMatrix();
   // pull the camera in when a building would come between it and you
-  let dFit = D; { const hx = RM.pos.x, hz = RM.pos.z; for (let i = 1; i <= 10; i++) { const f = i / 10, x = hx + Math.sin(RM.cy) * D * f, z = hz + Math.cos(RM.cy) * D * f, y = 1.6 + (Hc - 1.6) * f; if (ctInRect(x, z, y + 0.4)) { dFit = Math.max(2.2, D * (i - 1) / 10); break; } } }
+  let dFit = D; { const hx = RM.pos.x, hz = RM.pos.z; for (let i = 1; i <= 10; i++) { const f = i / 10, x = hx + Math.sin(RM.cy) * D * f, z = hz + Math.cos(RM.cy) * D * f, y = 1.6 + (Hc - 1.6) * f; if (ctInRect(x, z, y + 0.4)) { dFit = Math.max(1.6, D * (i - 1) / 10); break; } } }
   RM.camD += (dFit - RM.camD) * (1 - Math.exp(-dt * (dFit < RM.camD ? 20 : 3))); const Dc = RM.camD, Hk = 1.6 + (Hc - 1.6) * (Dc / D);
   _rmV.set(RM_POS.x + RM.pos.x + Math.sin(RM.cy) * Dc, RM_POS.y + Hk + RM.y * 0.4, RM_POS.z + RM.pos.z + Math.cos(RM.cy) * Dc);
   if (!RM.camP) RM.camP = _rmV.clone(); RM.camP.lerp(_rmV, 1 - Math.exp(-dt * 8)); camera.position.copy(RM.camP);
-  _rmL.set(RM_POS.x + RM.pos.x - Math.sin(RM.cy) * 2.4, RM_POS.y + 1.3 + RM.y * 0.5, RM_POS.z + RM.pos.z - Math.cos(RM.cy) * 2.4); camera.lookAt(_rmL); camera.updateMatrixWorld();
+  _rmL.set(RM_POS.x + RM.pos.x - Math.sin(RM.cy) * 1.6 * ks, RM_POS.y + 1.15 * ks + RM.y * 0.6, RM_POS.z + RM.pos.z - Math.cos(RM.cy) * 1.6 * ks); camera.lookAt(_rmL); camera.updateMatrixWorld();
   sun.target.position.set(RM_POS.x + RM.pos.x, RM_POS.y, RM_POS.z + RM.pos.z - 4); sun.position.set(RM_POS.x + RM.pos.x - 6, RM_POS.y + 30, RM_POS.z + RM.pos.z - 4);
   renderer.render(scene, camera); if (fog) { fog.near = fogNF[0]; fog.far = fogNF[1]; } scene.background = bg0;
   for (let i = 0; i < hide.length; i++) hide[i].visible = was[i]; R.visible = false; pp.wrap.position.copy(wp); pp.wrap.rotation.copy(wr); pp.root.rotation.y = rr; if (pv) pp.pivot.rotation.copy(pv); pp.wrap.scale.setScalar(ws); pp.wrap.visible = wv;
@@ -13592,6 +13596,8 @@ function renderRoam(dt) {
   const up = e => { if (e.pointerId === RM.stick.id) { RM.stick.id = null; RM.stick.x = RM.stick.y = 0; st.classList.remove('on'); } if (e.pointerId === RM.look.id) RM.look.id = null; };
   scr.addEventListener('pointerup', up); scr.addEventListener('pointercancel', up);
   $('rmJump').addEventListener('pointerdown', e => { e.stopPropagation(); e.preventDefault(); RM.jumpQ = true; });
+  const cb = $('rmCam'), camLbl = () => { if (cb) cb.textContent = CT_CAM_N[ctSave().cam === undefined ? 1 : ctSave().cam]; }; camLbl();
+  if (cb) cb.addEventListener('click', e => { e.stopPropagation(); sfx('click'); const c = ctSave(); c.cam = ((c.cam === undefined ? 1 : c.cam) + 1) % 3; camLbl(); persist(true); });
   const sk = $('rmSkip'); if (sk) sk.addEventListener('click', e => { e.stopPropagation(); sfx('click'); ctNewRun(); toast('New run: ' + RM.run.to.ico + ' ' + RM.run.to.name, 'Par ' + ctFmt(RM.run.par), 1400); });
   const KM = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd', ShiftLeft: 'walk', ShiftRight: 'walk' };
   addEventListener('keydown', e => { if (!roamOpen() || /INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return; if (KM[e.code]) { RM.keys[KM[e.code]] = true; e.preventDefault(); } else if (e.code === 'Space') { RM.jumpQ = true; e.preventDefault(); } else if (e.code === 'KeyN') { ctNewRun(); } });
