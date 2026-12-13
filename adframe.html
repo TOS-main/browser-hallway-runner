@@ -5,22 +5,10 @@
 <meta name="robots" content="noindex">
 <title>Ad</title>
 <style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}</style>
-<!-- This page only shows one ad inside Hallway Dash's "watch an ad" popup (players 13+, website only).
-     It is a real page on hallwaydash.org (not an inline frame) because the ad networks check which site the ad is on.
-     The ad codes are written here, not passed in the link, so nobody can make this page run someone else's script. -->
+<!-- This page used to show one ad from Adsterra or BidVertiser inside Hallway Dash's "watch an ad" popup.
+     Those networks were switched off in Dec 2026 (no child-safe controls; see popupAds in play/index.html), and their
+     codes were taken out of the site in the AdSense clean-up, so the site only carries Google's ad code.
+     The page stays so old game builds that still load it get an empty frame. -->
 </head>
-<body>
-<script>
-  var AD = (location.search.match(/[?&]ad=([a-z0-9]+)/) || [])[1];
-  if (AD === 'adsterra300') {
-    atOptions = { 'key': '0314293800c9c4eb2816be5d5e5dc438', 'format': 'iframe', 'height': 250, 'width': 300, 'params': {} };
-    document.write('<script src="https://bauval.org/22/0314293800c9c4eb2816be5d5e5dc438"><\/script>');
-  } else if (AD === 'adsterra') {
-    atOptions = { 'key': '19de1526c59e47abd0f050cb8c216100', 'format': 'iframe', 'height': 60, 'width': 468, 'params': {} };
-    document.write('<script src="https://bauval.org/22/19de1526c59e47abd0f050cb8c216100"><\/script>');
-  } else if (AD === 'bidvertiser') {
-    document.write('<script data-cfasync="false" src="https://bdv.bidvertiser.com/BidVertiser.dbm?pid=945843&bid=2108103"><\/script>');
-  }
-</script>
-</body>
+<body></body>
 </html>
