@@ -3783,7 +3783,7 @@ function fitMenu(force) {
   if (keep) return; _menuSc = sc; apply(sc);
 }
 let PITCH = 0.3;
-const CAM_VIEWS = { close: { w: 0.6, h: 0.36 }, medium: { w: 0.9, h: 0.27 }, far: { w: 1.06, h: 0.24 } };
+const CAM_VIEWS = { close: { w: 0.67, h: 0.33 }, medium: { w: 0.9, h: 0.27 }, far: { w: 1.06, h: 0.24 } };
 function setCamera() {
   // Chase cam like classic lane runners: close behind and above, looking down,
   // runner low in the frame (~75% down), horizon about a third from the top.
@@ -3791,7 +3791,7 @@ function setCamera() {
   camera.fov = vfov; baseFov = vfov; camera.aspect = aspect;
   const t = Math.tan(vfov * Math.PI / 360);
   // round 59: Camera setting (Close / Medium / Far, Close by default). Far is the old camera: the outer lanes touch the screen edges
-  // at the runner and the runner fills ~15% of a phone screen. Close (made nearer on Dec 13 at Ilan's ask) lets the outer lanes run past the edges right at the runner
+  // at the runner and the runner fills ~15% of a phone screen. Close (set between the first and the nearest try on Dec 13, at Ilan's ask) lets the outer lanes run past the edges right at the runner
   // (they are still in full view a few metres ahead, and the camera follows you sideways), so the runner is close to twice as big on a phone.
   const cv = CAM_VIEWS[(typeof save !== 'undefined' && save && save.camView) || 'close'] || CAM_VIEWS.close;
   const dWidth = (laneW * cv.w) / (t * aspect);
